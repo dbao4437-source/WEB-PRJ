@@ -25,3 +25,4 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+-Value'nbackend/node_modules/'n.env
