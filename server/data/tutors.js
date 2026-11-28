@@ -1,4 +1,6 @@
-﻿const tutors = [
+import { LEVEL_OPTIONS } from '../../constants/options.js'
+
+const tutors = [
  {id:'t1',name:'Nguyễn Minh Anh',avatar:'https://i.pravatar.cc/160?img=47',subject:'Toán',levels:['THCS','THPT'],fee:250000,area:'Cầu Giấy, Hà Nội',mode:'Cả hai',rating:4.9,experienceYears:6,bio:'Giúp học sinh hiểu bản chất và tự tin giải bài.',education:'Đại học Bách Khoa Hà Nội',certificates:['Nghiệp vụ sư phạm'],availability:[{day:'Thứ 2',shift:'Tối'},{day:'Thứ 4',shift:'Tối'},{day:'Thứ 7',shift:'Sáng'}]},
  {id:'t2',name:'Trần Hoàng Nam',avatar:'https://i.pravatar.cc/160?img=12',subject:'Vật lý',levels:['THPT','Luyện thi'],fee:300000,area:'Đống Đa, Hà Nội',mode:'Offline',rating:4.8,experienceYears:8,bio:'Chuyên luyện thi tốt nghiệp và đại học.',education:'Đại học Sư phạm Hà Nội',certificates:['Chứng chỉ nghiệp vụ sư phạm'],availability:[{day:'Thứ 3',shift:'Tối'},{day:'Thứ 5',shift:'Tối'}]},
  {id:'t3',name:'Lê Thu Hà',avatar:'https://i.pravatar.cc/160?img=44',subject:'Tiếng Anh',levels:['Tiểu học','THCS','THPT'],fee:220000,area:'Ba Đình, Hà Nội',mode:'Online',rating:5,experienceYears:5,bio:'Lớp học thân thiện, tập trung giao tiếp và nền tảng.',education:'Đại học Ngoại ngữ - ĐHQGHN',certificates:['IELTS 8.0','TESOL'],availability:[{day:'Thứ 2',shift:'Chiều'},{day:'Thứ 6',shift:'Tối'},{day:'Chủ Nhật',shift:'Sáng'}]},
@@ -25,7 +27,7 @@ const details = [
 const multiSubjects={t1:['Toán','Vật lý'],t2:['Vật lý','Toán','Tin học'],t3:['Tiếng Anh','Tiếng Nhật'],t4:['Hóa học','Sinh học','Toán'],t5:['Ngữ văn','Lịch sử'],t6:['Toán','Tin học'],t7:['Tiếng Anh','Tiếng Nhật','Tiếng Trung'],t8:['Vật lý','Hóa học'],t9:['Hóa học','Sinh học','Toán'],t10:['Ngữ văn','GDCD']}
 const areasById={t1:['Cầu Giấy'],t2:['Đống Đa'],t3:['Ba Đình'],t4:['Thanh Xuân'],t5:['Tây Hồ'],t6:['Hoàng Mai'],t7:['Hai Bà Trưng'],t8:['Long Biên'],t9:['Nam Từ Liêm'],t10:['Hà Đông']}
 const schoolsById={t1:'ĐH Bách khoa Hà Nội (HUST)',t2:'ĐH Sư phạm Hà Nội',t3:'ĐH Ngoại ngữ (ULIS)',t4:'ĐH Khoa học Tự nhiên (HUS)',t5:'ĐH Sư phạm Hà Nội',t6:'ĐHQG Hà Nội (VNU)',t7:'ĐH Ngoại thương (FTU)',t8:'ĐHQG Hà Nội (VNU)',t9:'ĐH Y Hà Nội',t10:'ĐH Thương mại'}
-const levelNames={'Tiểu học':'Cấp 1 (Tiểu học)','THCS':'Cấp 2 (THCS)','THPT':'Cấp 3 (THPT)'}
+const levelNames={'Tiểu học':LEVEL_OPTIONS[0],'THCS':LEVEL_OPTIONS[1],'THPT':LEVEL_OPTIONS[2]}
 export default tutors.map((legacy,index)=>{
  const tutor={...legacy,...details[index],subjects:multiSubjects[legacy.id]||[legacy.subject],areas:areasById[legacy.id]||[]}
  tutor.contactEmail=tutor.email
