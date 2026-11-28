@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { createBrowserRouter, Link, Navigate, RouterProvider, useNavigate } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { CalendarDays, ChevronDown, LogOut, Search, Settings, UserRound } from 'lucide-react'
 import Login from './login'
@@ -29,6 +29,19 @@ function Workspace({children}:{children:ReactNode}){
 }
 function Home(){return <div className="login-container"><section className="login-card"><div className="login-left"><h1>Kết nối học viên với <span>gia sư phù hợp</span></h1><p>Tìm kiếm gia sư theo môn học, khung giờ và ngân sách.</p></div><div className="login-right"><h2>Bắt đầu học tập</h2><p className="tc-home-copy">Đăng nhập để quản lý hoặc tiếp tục xem hồ sơ gia sư.</p><Link className="btn-primary-custom" to="/login">Đăng nhập</Link><Link className="btn-outline-custom tc-home-button" to="/tutors">Tiếp tục xem gia sư</Link></div></section></div>}
 function RoleRedirect(){const {user}=useAuth();return <Navigate replace to={user?.role==='admin'?'/admin/tutors':user?.role==='tutor'?'/tutor/schedule':'/tutors'}/>}
-export default function App(){return <BrowserRouter><AuthProvider><Routes><Route path="/" element={<Home/>}/><Route path="/tutors" element={<Workspace><TutorList/></Workspace>}/><Route path="/tutors/:id" element={<Workspace><TutorProfile/></Workspace>}/><Route path="/login" element={<Login/>}/><Route path="/register" element={<Register/>}/><Route path="/tutor/schedule" element={<ProtectedRoute roles={['tutor']}><Workspace><TutorSchedule/></Workspace></ProtectedRoute>}/><Route path="/tutor/account" element={<ProtectedRoute roles={['tutor']}><Workspace><TutorAccount/></Workspace></ProtectedRoute>}/><Route path="/admin/tutors" element={<ProtectedRoute roles={['admin']}><Workspace><AdminTutors/></Workspace></ProtectedRoute>}/><Route path="/bookings" element={<Workspace><BookingManager/></Workspace>}/><Route path="*" element={<RoleRedirect/>}/></Routes></AuthProvider></BrowserRouter>}
+const router = createBrowserRouter([
+ {path:'/',element:<Home/>},
+ {path:'/tutors',element:<Workspace><TutorList/></Workspace>},
+ {path:'/tutors/:id',element:<Workspace><TutorProfile/></Workspace>},
+ {path:'/login',element:<Login/>},
+ {path:'/register',element:<Register/>},
+ {path:'/tutor/schedule',element:<ProtectedRoute roles={['tutor']}><Workspace><TutorSchedule/></Workspace></ProtectedRoute>},
+ {path:'/tutor/account',element:<ProtectedRoute roles={['tutor']}><Workspace><TutorAccount/></Workspace></ProtectedRoute>},
+ {path:'/admin/tutors',element:<ProtectedRoute roles={['admin']}><Workspace><AdminTutors/></Workspace></ProtectedRoute>},
+ {path:'/bookings',element:<Workspace><BookingManager/></Workspace>},
+ {path:'*',element:<RoleRedirect/>},
+])
+
+export default function App(){return <AuthProvider><RouterProvider router={router}/></AuthProvider>}
 
 

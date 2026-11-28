@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useBlocker } from 'react-router-dom'
 import { AREA_OPTIONS, CERTIFICATE_OPTIONS, LEVEL_OPTIONS, SUBJECT_OPTIONS } from '../../constants/options.js'
 import { getMyTutorProfile, updateMyTutorProfile } from '../api/tutorApi.js'
 import ImageUploader from '../components/shared/ImageUploader.jsx'
@@ -24,7 +24,6 @@ function validate(form) {
 }
 export default function TutorAccount() {
   const { updateUser } = useAuth()
-  const navigate = useNavigate()
   const [tutor, setTutor] = useState(null)
   const [form, setForm] = useState(null)
   const [saved, setSaved] = useState('')
@@ -32,7 +31,6 @@ export default function TutorAccount() {
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
-  const [pendingNavigation, setPendingNavigation] = useState('')
 
   useEffect(() => {
     let active = true
@@ -45,20 +43,16 @@ export default function TutorAccount() {
   }, [])
 
   const dirty = useMemo(() => Boolean(form && saved && JSON.stringify(form) !== saved), [form, saved])
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && (
+    currentLocation.pathname !== nextLocation.pathname
+    || currentLocation.search !== nextLocation.search
+    || currentLocation.hash !== nextLocation.hash
+  ))
   useEffect(() => {
     if (!dirty) return
     const beforeUnload = event => { event.preventDefault(); event.returnValue = '' }
-    const confirmLink = event => {
-      const link = event.target.closest?.('a[href]')
-      if (!link || !link.href.startsWith(window.location.origin)) return
-      const destination = new URL(link.href)
-      if (destination.pathname === window.location.pathname) return
-      event.preventDefault()
-      event.stopPropagation()
-      setPendingNavigation(`${destination.pathname}${destination.search}${destination.hash}`)
-    }
-    window.addEventListener('beforeunload', beforeUnload); document.addEventListener('click', confirmLink, true)
-    return () => { window.removeEventListener('beforeunload', beforeUnload); document.removeEventListener('click', confirmLink, true) }
+    window.addEventListener('beforeunload', beforeUnload)
+    return () => window.removeEventListener('beforeunload', beforeUnload)
   }, [dirty])
   const field = (key, value) => setForm(current => ({ ...current, [key]: value }))
   async function saveProfile(event) {
@@ -90,6 +84,6 @@ export default function TutorAccount() {
       <label className="role-form-wide">Giới thiệu<textarea rows="4" value={form.bio} onChange={event=>field('bio',event.target.value)}/></label>
     </div>{message&&<p className={`role-message ${message.startsWith('Đã lưu')?'':'error'}`} role="status">{message}</p>}<button className="btn-primary-custom account-save" disabled={saving}>{saving?'Đang lưu…':'Lưu thông tin'}</button>
     <p className="account-password-note">Cần đổi mật khẩu? Vui lòng liên hệ quản trị viên.</p></form>
-    {pendingNavigation && <ConfirmDialog title="Thay đổi chưa lưu" message="Bạn có thay đổi chưa lưu. Rời trang và bỏ thay đổi?" confirmText="Rời trang" onCancel={() => setPendingNavigation('')} onConfirm={() => navigate(pendingNavigation)} />}
+    {blocker.state === 'blocked' && <ConfirmDialog title="Thay đổi chưa lưu" message="Bạn có thay đổi chưa lưu. Rời trang và bỏ thay đổi?" confirmText="Rời trang" onCancel={() => blocker.reset()} onConfirm={() => blocker.proceed()} />}
   </div>
 }
