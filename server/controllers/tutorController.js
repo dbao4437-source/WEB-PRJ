@@ -1,19 +1,20 @@
 import bcrypt from 'bcryptjs'
 import User from '../models/User.js'
 import Tutor from '../models/Tutor.js'
-import { contactConflict, createTutor, deleteTutor, findAdminTutors, findPublicTutors, findTutorById, findTutorByUserId, normalizeTutorInput, tutorDTO, updateTutor, validateTutorInput } from '../services/tutorService.js'
+import { contactConflict, createTutor, deleteTutor, findAdminTutors, findPublicTutors, findTutorById, findTutorByUserId, normalizePagination, normalizeTutorInput, tutorDTO, updateTutor, validateTutorInput } from '../services/tutorService.js'
 
 const emailIsValid = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim())
 const cleanContact = input => ({ ...input, ...(input.phone !== undefined ? { phone: String(input.phone).replace(/[\s.\-()]/g, '') } : {}), ...(input.contactEmail !== undefined ? { contactEmail: String(input.contactEmail).trim().toLowerCase() } : {}) })
 
 export async function listTutors(req, res, next) {
   try {
+    const pagination = normalizePagination(req.query.page, req.query.limit)
     const dayValue = req.query.day ?? req.query.dayOfWeek
     const legacyDays = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
     const day = dayValue !== undefined && /^\d$/.test(String(dayValue)) ? legacyDays[Number(dayValue)] : dayValue
     const rawFormat = req.query.format || req.query.mode || req.query.teachingMode
     const format = rawFormat === 'online' ? 'Online' : rawFormat === 'offline' ? 'Offline' : rawFormat
-    res.json(await findPublicTutors({ keyword: req.query.keyword || req.query.q || req.query.search, subject: req.query.subject, grade: req.query.grade || req.query.level, area: req.query.area || req.query.location, format, day, shift: req.query.shift || req.query.timeSlot, minFee: req.query.minFee, maxFee: req.query.maxFee, sort: req.query.sort }))
+    res.json(await findPublicTutors({ keyword: req.query.keyword || req.query.q || req.query.search, subject: req.query.subject, grade: req.query.grade || req.query.level, area: req.query.area || req.query.location, format, day, shift: req.query.shift || req.query.timeSlot, minFee: req.query.minFee, maxFee: req.query.maxFee, sort: req.query.sort }, pagination))
   } catch (error) { next(error) }
 }
 export async function getTutor(req, res, next) {
@@ -73,7 +74,12 @@ export async function updateAvailability(req, res, next) {
   } catch (error) { next(error) }
 }
 
-export async function listAdminTutors(_req, res, next) { try { return res.json(await findAdminTutors()) } catch (error) { next(error) } }
+export async function listAdminTutors(req, res, next) {
+  try {
+    const pagination = normalizePagination(req.query.page, req.query.limit)
+    return res.json(await findAdminTutors(pagination))
+  } catch (error) { next(error) }
+}
 export async function createAdminTutor(req, res, next) {
   let account
   try {

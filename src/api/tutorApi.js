@@ -10,7 +10,9 @@ export function getTutors(filters = {}) {
   return request(`/tutors${params.size ? `?${params}` : ''}`)
 }
 export function getTutor(id) { return request(`/tutors/${encodeURIComponent(id)}`) }
-export function getAdminTutors() { return request('/admin/tutors') }
+export function getAdminTutors({ page = 1, limit = 10 } = {}) {
+  return request(`/admin/tutors?page=${page}&limit=${limit}`)
+}
 export function getMyTutorProfile() { return request('/tutors/me') }
 export function createTutor(data) { return request('/admin/tutors', { method:'POST', body:JSON.stringify(data) }) }
 export function updateTutor(id, data) { return request(`/admin/tutors/${encodeURIComponent(id)}`, { method:'PUT', body:JSON.stringify(data) }) }

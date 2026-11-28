@@ -75,7 +75,20 @@ export function validateTutorInput(input, { requireAll = false } = {}) {
   return Object.keys(errors).length ? errors : null
 }
 
-export async function findPublicTutors(filters = {}) {
+export function normalizePagination(pageValue, limitValue) {
+  const positiveInteger = (value, fallback) => {
+    const text = String(value ?? '')
+    if (!/^\d+$/.test(text)) return fallback
+    const parsed = Number(text)
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback
+  }
+  return {
+    page: positiveInteger(pageValue, 1),
+    limit: Math.min(positiveInteger(limitValue, 10), 50),
+  }
+}
+
+export async function findPublicTutors(filters = {}, { page = 1, limit = 10 } = {}) {
   const and = []
   const keyword = String(filters.keyword || '').trim()
   if (keyword) {
@@ -91,11 +104,26 @@ export async function findPublicTutors(filters = {}) {
   else if (filters.shift) and.push({ 'availability.shift': filters.shift })
   if (filters.minFee) and.push({ hourlyRate: { $gte: Number(filters.minFee) } })
   if (filters.maxFee) and.push({ hourlyRate: { $lte: Number(filters.maxFee) } })
-  const sortMap = { 'fee-asc': { hourlyRate: 1 }, 'fee-desc': { hourlyRate: -1 }, 'rating-desc': { rating: -1 }, 'rating-asc': { rating: 1 }, 'experience-desc': { experienceYears: -1 } }
+  const sortMap = {
+    'fee-asc': { hourlyRate: 1, _id: 1 },
+    'fee-desc': { hourlyRate: -1, _id: 1 },
+    'rating-desc': { rating: -1, _id: 1 },
+    'rating-asc': { rating: 1, _id: 1 },
+    'experience-desc': { experienceYears: -1, _id: 1 },
+  }
   const sort = sortMap[filters.sort] || { createdAt: 1, _id: 1 }
   const query = and.length ? { $and: and } : {}
-  const records = await Tutor.find(query).select(publicProjection).sort(sort).lean()
-  return records.map(tutor => tutorDTO(tutor))
+  const [records, total] = await Promise.all([
+    Tutor.find(query).select(publicProjection).sort(sort).skip((page - 1) * limit).limit(limit).lean(),
+    Tutor.countDocuments(query),
+  ])
+  return {
+    data: records.map(tutor => tutorDTO(tutor)),
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  }
 }
 
 export async function findTutorById(id, { includePrivate = false, includeLoginEmail = false } = {}) {
@@ -112,9 +140,18 @@ export async function findTutorByUserId(userId, { includeLoginEmail = false } = 
   if (includeLoginEmail) query = query.populate({ path: 'userId', select: 'loginEmail' })
   return query.lean()
 }
-export async function findAdminTutors() {
-  const records = await Tutor.find().populate({ path: 'userId', select: 'loginEmail' }).sort({ fullName: 1 }).lean()
-  return records.map(tutor => tutorDTO(tutor, { includePrivate: true }))
+export async function findAdminTutors({ page = 1, limit = 10 } = {}) {
+  const [records, total] = await Promise.all([
+    Tutor.find().populate({ path: 'userId', select: 'loginEmail' }).sort({ fullName: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Tutor.countDocuments(),
+  ])
+  return {
+    data: records.map(tutor => tutorDTO(tutor, { includePrivate: true })),
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit),
+  }
 }
 export async function createTutor(data) { const tutor = await Tutor.create(data); return tutorDTO(tutor, { includePrivate: true }) }
 export async function updateTutor(id, data) { const tutor = await Tutor.findByIdAndUpdate(id, data, { new: true, runValidators: true }).populate({ path: 'userId', select: 'loginEmail' }).lean(); return tutorDTO(tutor, { includePrivate: true }) }
