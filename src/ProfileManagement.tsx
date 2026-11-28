@@ -3,6 +3,7 @@ import { User, Shield, BookOpen, Award, Trash2, Lock, Unlock, Save } from 'lucid
 import './StudentDashboard.css'; // Dùng chung file CSS thiết kế hệ thống
 import { deleteLegacyUser, getLegacyProfile, getLegacyUsers, saveLegacyProfile } from './api/legacyApi.js';
 import { useAuth } from './context/AuthContext.jsx';
+import ConfirmDialog from './components/shared/ConfirmDialog.jsx';
 
 export default function ProfileManagement() {
   const { user } = useAuth();
@@ -16,6 +17,8 @@ export default function ProfileManagement() {
   // State dành cho Admin quản lý danh sách tài khoản
   const [usersList, setUsersList] = useState<any[]>([]);
   const [message, setMessage] = useState('');
+  const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
   useEffect(() => {
     if (role === 'admin') getLegacyUsers().then(setUsersList).catch((error: unknown) => setMessage(error instanceof Error ? error.message : 'Không tải được danh sách tài khoản.'));
     else if (role) getLegacyProfile().then((data: any) => setProfile({ name: data.fullName || data.name || '', email: data.contactEmail || data.email || '', phone: data.phone || '', degrees: data.education || '', subjects: (data.subjects || data.subjectsTaught || []).join(', '), bio: data.bio || '' })).catch((error: unknown) => setMessage(error instanceof Error ? error.message : 'Không tải được hồ sơ.'));
@@ -31,10 +34,19 @@ export default function ProfileManagement() {
   };
 
   // Hàm xử lý xóa user dành cho Admin (Khớp với yêu cầu: DELETE /api/users/:id)
-  const handleDeleteUser = async (userId: string) => {
-    if (!window.confirm('Bạn có chắc chắn muốn xóa tài khoản này vĩnh viễn không?')) return;
-    try { await deleteLegacyUser(userId); setUsersList(usersList.filter(u => u._id !== userId)); alert('Đã xóa tài khoản thành công!'); }
-    catch (error) { alert(error instanceof Error ? error.message : 'Không thể xóa tài khoản.'); }
+  const handleDeleteUser = async () => {
+    if (!pendingDelete) return;
+    setDeleteBusy(true);
+    try {
+      await deleteLegacyUser(pendingDelete);
+      setUsersList(current => current.filter(user => user._id !== pendingDelete));
+      setPendingDelete(null);
+      setMessage('Đã xóa tài khoản thành công!');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Không thể xóa tài khoản.');
+    } finally {
+      setDeleteBusy(false);
+    }
   };
 
   return (
@@ -56,6 +68,7 @@ export default function ProfileManagement() {
       {/* GIAO DIỆN 1: DÀNH CHO GIA SƯ / HỌC VIÊN CẬP NHẬT HỒ SƠ */}
       {role !== 'admin' && (
         <div style={{ background: '#FFFFFF', padding: '30px', borderRadius: '20px', border: '1px solid #FEF08A', boxShadow: '0 4px 15px rgba(234,179,8,0.05)' }}>
+          {message && <p className="role-message" role="status">{message}</p>}
           <h2 style={{ color: '#3D2B0F', marginBottom: '20px', fontSize: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
             <Award size={20} color="#CA8A04" /> Cập nhật Hồ sơ cá nhân & Chuyên môn
           </h2>
@@ -142,7 +155,7 @@ export default function ProfileManagement() {
             <Shield size={20} color="#CA8A04" /> Quản lý danh sách tài khoản hệ thống (`DELETE /api/users/:id`)
           </h2>
 
-          {message && <p role="alert">{message}</p>}<div style={{ overflowX: 'auto' }}>
+          {message && <p className="role-message" role="status">{message}</p>}<div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
               <thead>
                 <tr style={{ background: '#FFFBEB', color: '#854D0E', borderBottom: '2px solid #FEF08A' }}>
@@ -167,7 +180,7 @@ export default function ProfileManagement() {
                     <td style={{ padding: '12px', textAlign: 'center', display: 'flex', gap: '8px', justifyContent: 'center' }}>
                       {/* Nút xóa user khớp với endpoint DELETE /api/users/:id */}
                       <button 
-                        onClick={() => handleDeleteUser(u._id)}
+                        onClick={() => setPendingDelete(u._id)}
                         style={{ background: '#FFF1F2', color: '#E11D48', border: '1px solid #FECDD3', padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}
                       >
                         <Trash2 size={14} /> Xóa tài khoản
@@ -181,6 +194,7 @@ export default function ProfileManagement() {
         </div>
       )}
 
+      {pendingDelete && <ConfirmDialog title="Xóa tài khoản" message="Bạn có chắc chắn muốn xóa tài khoản này vĩnh viễn không?" confirmText="Xóa tài khoản" busy={deleteBusy} onCancel={() => setPendingDelete(null)} onConfirm={() => void handleDeleteUser()} />}
     </div>
   );
 }
