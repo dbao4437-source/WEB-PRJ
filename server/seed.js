@@ -4,6 +4,14 @@ import bcrypt from 'bcryptjs'
 import User from './models/User.js'
 import Tutor from './models/Tutor.js'
 import sampleTutors from './data/tutors.js'
+import additionalTutors, { additionalTutorAccounts } from './data/additionalTutors.js'
+
+const tutorsToSeed = [...sampleTutors, ...additionalTutors]
+const passwords = {
+  admin: process.env.SEED_ADMIN_PASSWORD || 'Admin123!',
+  tutor: process.env.SEED_TUTOR_PASSWORD || 'Tutor123!',
+  student: process.env.SEED_STUDENT_PASSWORD || 'Student123!',
+}
 
 const demoAccounts = [
   { id:'t1', loginEmail:'minhanh.tutor@gmail.com', phone:'0987241630' },
@@ -16,6 +24,7 @@ const demoAccounts = [
   { id:'t8', loginEmail:'duclong.physics@tutorcenter.vn', phone:'0942816573' },
   { id:'t9', loginEmail:'thuyduong.chem@tutorcenter.vn', phone:'0908237641' },
   { id:'t10', loginEmail:'nhatvy.van@tutorcenter.vn', phone:'0977395824' },
+  ...additionalTutorAccounts,
 ]
 
 async function seed() {
@@ -38,15 +47,15 @@ async function seed() {
     console.log('Collection tutors chưa tồn tại; bỏ qua bước xóa index cũ.')
   }
 
-  const adminPassword = await bcrypt.hash('Admin123!', 10)
+  const adminPassword = await bcrypt.hash(passwords.admin, 10)
   await User.findOneAndUpdate({ loginEmail:'admin@tutorcenter.vn' }, { $set: { loginEmail:'admin@tutorcenter.vn', password:adminPassword, role:'admin', fullName:'Quản trị viên', avatar:'', phone:'' } }, { upsert:true, new:true, setDefaultsOnInsert:true })
-  const studentPassword = await bcrypt.hash('Student123!', 10)
+  const studentPassword = await bcrypt.hash(passwords.student, 10)
   await User.findOneAndUpdate({ loginEmail:'student@tutorcenter.vn' }, { $set: { loginEmail:'student@tutorcenter.vn', password:studentPassword, role:'student', fullName:'Học viên mẫu', avatar:'', phone:'0988000000', tutorId:null } }, { upsert:true, new:true, setDefaultsOnInsert:true })
 
-  for (const sample of sampleTutors) {
+  for (const sample of tutorsToSeed) {
     const accountInfo = demoAccounts.find(item => item.id === sample.id)
     if (!accountInfo) continue
-    const hashedPassword = await bcrypt.hash('Tutor123!', 10)
+    const hashedPassword = await bcrypt.hash(passwords.tutor, 10)
     const user = await User.findOneAndUpdate(
       { loginEmail:accountInfo.loginEmail },
       { $set: { loginEmail:accountInfo.loginEmail, password:hashedPassword, role:'tutor', fullName:sample.name, avatar:sample.avatar || '', phone:accountInfo.phone } },
@@ -79,8 +88,8 @@ async function seed() {
     if (String(user.tutorId || '') !== String(tutor._id)) { user.tutorId = tutor._id; await user.save() }
   }
 
-  console.log(`Đã nạp ${sampleTutors.length} hồ sơ gia sư cùng admin, tutor và học viên mẫu.`)
-  console.log('Tài khoản mẫu: admin@tutorcenter.vn / Admin123!; student@tutorcenter.vn / Student123!; tutor / Tutor123!')
+  console.log(`Đã nạp ${tutorsToSeed.length} hồ sơ gia sư cùng admin, tutor và học viên mẫu.`)
+  console.log('Mật khẩu tài khoản seed được lấy từ SEED_ADMIN_PASSWORD, SEED_TUTOR_PASSWORD và SEED_STUDENT_PASSWORD (hoặc giá trị local demo đã nêu trong README).')
 }
 
 seed().catch(error => { console.error('Seed thất bại:', error.message); process.exitCode = 1 }).finally(async () => { await mongoose.disconnect() })
