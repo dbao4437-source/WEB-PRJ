@@ -1,5 +1,6 @@
 import Tutor from '../models/Tutor.js'
 import User from '../models/User.js'
+import BookingRequest from '../models/Booking.js'
 
 const dayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
 const oldDayIndex = day => Math.max(0, dayNames.indexOf(day))
@@ -146,8 +147,19 @@ export async function findAdminTutors({ page = 1, limit = 10 } = {}) {
     Tutor.find().populate({ path: 'userId', select: 'loginEmail' }).sort({ fullName: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
     Tutor.countDocuments(),
   ])
+  const tutorIds = records.map(tutor => tutor._id)
+  const activeCounts = tutorIds.length
+    ? await BookingRequest.aggregate([
+        { $match: { tutorId: { $in: tutorIds }, status: 'accepted' } },
+        { $group: { _id: '$tutorId', count: { $sum: 1 } } },
+      ])
+    : []
+  const activeMap = new Map(activeCounts.map(item => [String(item._id), item.count]))
   return {
-    data: records.map(tutor => tutorDTO(tutor, { includePrivate: true })),
+    data: records.map(tutor => ({
+      ...tutorDTO(tutor, { includePrivate: true }),
+      activeClasses: activeMap.get(String(tutor._id)) || 0,
+    })),
     total,
     page,
     limit,

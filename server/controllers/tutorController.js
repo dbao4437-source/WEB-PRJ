@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs'
 import User from '../models/User.js'
 import Tutor from '../models/Tutor.js'
+import BookingRequest from '../models/Booking.js'
 import { contactConflict, createTutor, deleteTutor, findAdminTutors, findPublicTutors, findTutorById, findTutorByUserId, normalizePagination, normalizeTutorInput, tutorDTO, updateTutor, validateTutorInput } from '../services/tutorService.js'
 
 const emailIsValid = value => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim())
@@ -135,8 +136,14 @@ export async function updateAdminTutor(req, res, next) {
 }
 export async function deleteAdminTutor(req, res, next) {
   try {
-    const tutor = await deleteTutor(req.params.id)
+    const tutor = await Tutor.findById(req.params.id)
     if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư.' })
+    const activeClasses = await BookingRequest.countDocuments({ tutorId: tutor._id, status: 'accepted' })
+    if (activeClasses > 0) {
+      return res.status(409).json({ message: `Gia sư đang đứng lớp (${activeClasses} lớp đã duyệt) nên không thể xóa.` })
+    }
+    await BookingRequest.deleteMany({ tutorId: tutor._id })
+    await Tutor.findByIdAndDelete(tutor._id)
     await User.findByIdAndDelete(tutor.userId)
     return res.status(204).end()
   } catch (error) { next(error) }
