@@ -7,6 +7,7 @@ const userSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true },
   avatar: { type: String, default: '' },
   phone: { type: String, default: '' },
+  birthDate: { type: String, default: '' },
   grade: { type: String, default: '' },
   parentName: { type: String, default: '' },
   parentPhone: { type: String, default: '' },

@@ -1,34 +1,57 @@
-# TutorCenter — Tìm gia sư & đăng ký 1 kèm 1
+# TutorCenter — Tìm gia sư và đăng ký học 1 kèm 1
 
-Frontend giữ cách tổ chức TypeScript, React Router và giao diện vàng kem của nhánh `LongNhat`; bộ lọc và dữ liệu booking dùng chung Zustand. API chạy Express/Mongoose trong `server/`.
+Frontend dùng React, Vite, React Router và Zustand. Backend dùng Express, Mongoose và JWT. Giao diện chính giữ tông vàng/kem.
 
 ## Chạy dự án
 
-1. Cài frontend từ thư mục gốc: `npm install` rồi `npm run dev`.
-2. Tạo `server/.env` dựa trên `server/.env.example`, đặt `JWT_SECRET` riêng và cấu hình `MONGODB_URI`.
-3. Trong `server/`, chạy `npm install` rồi `npm run dev`.
-4. Đăng ký tài khoản với vai trò gia sư, mở **Hồ sơ dạy học** để nhập môn/cấp lớp, giá, hình thức và khung giờ. Học viên đăng ký rồi gửi yêu cầu từ trang **Tìm gia sư**.
+1. Ở thư mục gốc, cài và chạy frontend: `npm install`, sau đó `npm run dev`.
+2. Tạo `server/.env` từ `server/.env.example`. Tự điền `MONGODB_URI` và `JWT_SECRET`; không chia sẻ hoặc commit file này.
+3. Mở terminal tại `server/`, cài backend bằng `npm install`.
+4. Kiểm tra dữ liệu seed trước mà không kết nối hoặc thay đổi database bằng `node seed.js --validate-only`.
+5. Nạp dữ liệu mẫu bằng `node seed.js`, rồi chạy backend bằng `npm run dev`.
 
-Vite chuyển tiếp `/api` sang `http://localhost:5000`; có thể đổi backend bằng `VITE_API_URL`.
+Seed tạo/cập nhật 20 gia sư, tài khoản admin và học viên mẫu bằng upsert theo email đăng nhập và liên kết `userId`. Seed **không xóa các document hiện có**. Sau khi preflight hợp lệ, seed chỉ có thể bỏ index ghép cũ `subjects/grades/areas` nếu còn tồn tại; các index khác không bị xóa.
+
+Mật khẩu seed có thể đặt bằng `SEED_ADMIN_PASSWORD`, `SEED_TUTOR_PASSWORD` và `SEED_STUDENT_PASSWORD` trong `server/.env`. Nếu bỏ trống, seed dùng mật khẩu demo local được ghi ở phần dữ liệu mẫu bên dưới; không dùng các giá trị đó trong môi trường thật.
+
+Vite proxy `/api` tới `http://localhost:5000`; có thể đổi bằng `VITE_API_URL`.
 
 ## API chính
 
-- `GET /api/tutors`: nhận bộ lọc `keyword` (hoặc `q`/`search`), `subject`, `grade` (hoặc `level`), `area` (hoặc `location`), `format` (hoặc `mode`), `day`, `shift` và `sort` (`fee-asc`, `fee-desc`, `rating-desc`, `rating-asc`, `experience-desc`). Phân trang dùng `page` (mặc định `1`) và `limit` (mặc định `10`, tối đa `50`).
-- Kết quả `GET /api/tutors` có dạng `{ data: [...], total, page, limit, totalPages }`. `total` là tổng gia sư khớp mọi bộ lọc, không chỉ số dòng của trang hiện tại.
-- `GET /api/tutors/:id`: xem hồ sơ công khai của một gia sư.
-- `GET /api/admin/tutors?page=1&limit=10`: danh sách gia sư cho admin, phân trang theo cùng cấu trúc trả về; cần JWT admin.
-- `POST /api/admin/tutors`, `PUT /api/admin/tutors/:id`, `DELETE /api/admin/tutors/:id`: quản lý hồ sơ gia sư; chỉ admin.
-- `POST /api/bookings`: tạo yêu cầu `pending`; cần JWT học viên.
-- `GET /api/bookings?status=pending|approved|rejected`: danh sách theo quyền tài khoản.
-- `PATCH /api/bookings/:id/approve` và `/reject`: chỉ admin hoặc gia sư được phân công.
-- `POST /api/auth/register`, `POST /api/auth/login`, `GET/PUT /api/auth/profile`.
+- `GET /api/tutors`: bộ lọc `keyword` (cũng nhận `q`/`search`), `subject`, `grade` (cũng nhận `level`), `area` (cũng nhận `location`), `format` (cũng nhận `mode`), `day`, `shift`, `sort`.
+- Giá trị `sort`: `fee-asc`, `fee-desc`, `rating-desc`, `rating-asc`, `experience-desc`; mặc định sắp xếp theo thời gian tạo và `_id`.
+- Phân trang danh sách công khai: `page` mặc định `1`; `limit` mặc định `10`, tối đa `50`. Giá trị không phải số nguyên dương, không an toàn hoặc `limit` lớn hơn `50` trở về mặc định tương ứng.
+- Kết quả `GET /api/tutors` có dạng `{ "data": [], "total": 0, "page": 1, "limit": 10, "totalPages": 0 }`. `total` được đếm bằng cùng điều kiện lọc với danh sách.
+- `GET /api/tutors/:id`: hồ sơ công khai của gia sư.
+- `GET /api/admin/tutors?page=1&limit=10`: danh sách gia sư cho admin, dùng cùng cấu trúc phân trang; cần JWT admin.
+- `POST /api/admin/tutors`, `PUT /api/admin/tutors/:id`, `DELETE /api/admin/tutors/:id`: quản lý gia sư; chỉ admin.
+- `POST /api/bookings`: tạo yêu cầu học `pending`; cần JWT học viên.
+- `GET /api/bookings?status=pending|accepted|rejected`: danh sách theo quyền tài khoản.
+- `PATCH /api/bookings/:id/approve` và `/reject`: admin hoặc gia sư được phân công xử lý yêu cầu. Trạng thái lưu trong database và trả về API là `pending | accepted | rejected`.
+- `POST /api/auth/register`, `POST /api/auth/login`, `GET/PUT /api/auth/profile`: xác thực và hồ sơ tài khoản.
 
 ## Dữ liệu lịch
 
-`User` lưu `subjectsTaught`, `gradeLevels`, `hourlyRate`, `location`, `teachingModes` và `weeklyAvailability: [{ dayOfWeek, timeSlot, isBooked }]`. `dayOfWeek` dùng `0` cho Chủ Nhật, `1–6` cho Thứ 2 đến Thứ 7. `Booking` tham chiếu `studentId` và `tutorId`, lưu môn, cấp lớp, hình thức, ngày, ca và trạng thái `pending | approved | rejected`. Chỉ lịch `approved` chiếm slot chính thức. Kiểm tra duyệt dò lịch của cả học viên và gia sư; unique partial indexes chống hai yêu cầu đồng thời chiếm cùng lịch.
+Lịch rảnh nằm ở `Tutor.availability`, mỗi phần tử có `day` và `shift`. Booking tham chiếu `studentId` và `tutorId`, lưu môn, cấp lớp, `schedule.day`, `schedule.shift` và `status`. Chỉ booking `accepted` chiếm lịch chính thức; backend kiểm tra trùng lịch của cả gia sư và học viên.
 
-Vai trò `admin` được quản trị ngoài luồng đăng ký công khai; API không cho người dùng tự đăng ký quyền admin.
+## Kiểm tra phân trang API
+
+Khi backend chạy và database có đúng 20 gia sư seed, chạy từ thư mục gốc:
+
+```sh
+node server/scripts/check-pagination.js
+```
+
+Script gọi hai trang `page=1` và `page=2`, kiểm tra mỗi trang có 10 kết quả, tổng bằng 20 và không có ID trùng.
 
 ## Dữ liệu mẫu
 
-`node seed.js` nạp 20 gia sư mẫu cùng tài khoản quản trị và học viên thử nghiệm. Mật khẩu mẫu dùng cho môi trường local: `Admin123!`, `Student123!`, `Tutor123!`; có thể thay bằng các biến `SEED_ADMIN_PASSWORD`, `SEED_STUDENT_PASSWORD`, `SEED_TUTOR_PASSWORD` trong `server/.env`. Không dùng các mật khẩu này cho dịch vụ thật.
+Tài khoản demo khi không đặt biến mật khẩu seed: admin `admin@tutorcenter.vn` / `Admin123!`; học viên `student@tutorcenter.vn` / `Student123!`; các gia sư dùng mật khẩu `Tutor123!`. Tài khoản gia sư t11–t20 dùng email `tutor.t11@tutorcenter.vn` đến `tutor.t20@tutorcenter.vn`; email của t1–t10 được khai báo trong `server/seed.js`.
+
+## Phân công
+
+| Thành viên | Chức năng phụ trách | Nhánh |
+| --- | --- | --- |
+|  |  |  |
+|  |  |  |
+|  |  |  |

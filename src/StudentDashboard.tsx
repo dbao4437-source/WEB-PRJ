@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
@@ -37,7 +37,7 @@ export default function StudentDashboard() {
   useEffect(() => {
     let active = true;
     getLegacyProfile().then((data: any) => { if (active) setStudentInfo({ name: data.fullName || data.name || '', email: data.email || '', phone: data.phone || '', grade: data.grade || '', parentName: data.parentName || '', parentPhone: data.parentPhone || '' }); }).catch(() => {});
-    api.bookings().then(({ data }) => { if (active) setLessons(data.filter((booking: any) => booking.status === 'approved')); }).catch(() => { if (active) setLessons([]); });
+    api.bookings().then(({ data }) => { if (active) setLessons(data.filter((booking: any) => booking.status === 'accepted')); }).catch(() => { if (active) setLessons([]); });
     return () => { active = false; };
   }, []);
 

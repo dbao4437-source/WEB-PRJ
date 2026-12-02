@@ -62,11 +62,8 @@ function makeTutorValues(sample, accountInfo, userId = new mongoose.Types.Object
 function validateTutorSeedData() {
   const errors = []
   const addError = (name, field, message) => errors.push(`${name} — ${field}: ${message}`)
-  const uniqueValues = {
-    'email đăng nhập': new Map(),
-    'số điện thoại': new Map(),
-    'email liên hệ': new Map(),
-  }
+  const uniquePhones = new Map()
+  const uniqueEmails = new Map()
 
   if (tutorsToSeed.length !== 20) {
     addError('Dữ liệu seed', 'số lượng', `cần đúng 20 gia sư, hiện có ${tutorsToSeed.length}.`)
@@ -115,15 +112,24 @@ function validateTutorSeedData() {
     const accountEmail = accountInfo?.loginEmail?.trim().toLowerCase()
     const phone = String(tutorValues.phone).replace(/[\s.\-()]/g, '')
     const contactEmail = tutorValues.contactEmail.trim().toLowerCase()
+    const previousPhoneOwner = uniquePhones.get(phone)
+    if (previousPhoneOwner) {
+      addError(name, 'phone', `bị trùng với ${previousPhoneOwner}.`)
+    } else if (phone) {
+      uniquePhones.set(phone, name)
+    }
+
     for (const [field, value] of [
       ['email đăng nhập', accountEmail],
-      ['số điện thoại', phone],
-      ['email liên hệ', contactEmail],
+      ['contactEmail', contactEmail],
     ]) {
       if (!value) continue
-      const previousName = uniqueValues[field].get(value)
-      if (previousName) addError(name, field, `bị trùng với ${previousName}.`)
-      else uniqueValues[field].set(value, name)
+      const previousEmail = uniqueEmails.get(value)
+      if (previousEmail) {
+        addError(name, field, `bị trùng với ${previousEmail.field} của ${previousEmail.name}.`)
+      } else {
+        uniqueEmails.set(value, { name, field })
+      }
     }
   }
 
@@ -178,7 +184,7 @@ async function seed() {
   const studentPassword = await bcrypt.hash(passwords.student, 10)
   await User.findOneAndUpdate(
     { loginEmail: 'student@tutorcenter.vn' },
-    { $set: { loginEmail: 'student@tutorcenter.vn', password: studentPassword, role: 'student', fullName: 'Học viên mẫu', avatar: '', phone: '0988000000', tutorId: null } },
+    { $set: { loginEmail: 'student@tutorcenter.vn', password: studentPassword, role: 'student', fullName: 'Học viên mẫu', avatar: '', phone: '0988000000', birthDate: '2006-05-15', tutorId: null } },
     { upsert: true, new: true, setDefaultsOnInsert: true },
   )
 

@@ -82,10 +82,11 @@ export function normalizePagination(pageValue, limitValue) {
     const parsed = Number(text)
     return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback
   }
-  return {
-    page: positiveInteger(pageValue, 1),
-    limit: Math.min(positiveInteger(limitValue, 10), 50),
-  }
+  const page = positiveInteger(pageValue, 1)
+  const requestedLimit = positiveInteger(limitValue, 10)
+  const limit = requestedLimit <= 50 ? requestedLimit : 10
+
+  return { page, limit }
 }
 
 export async function findPublicTutors(filters = {}, { page = 1, limit = 10 } = {}) {

@@ -3,7 +3,6 @@ import Tutor from '../models/Tutor.js'
 
 const days = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7']
 const dayNumber = value => Math.max(0, days.indexOf(value))
-const statusOut = value => value === 'accepted' ? 'approved' : value
 const statusIn = value => value === 'approved' ? 'accepted' : value
 
 function bookingDTO(record) {
@@ -14,7 +13,7 @@ function bookingDTO(record) {
   const schedule = booking.schedule || {}
   return {
     _id: String(booking._id), id: String(booking._id), studentId: student, tutorId: tutor,
-    subject: booking.subject, grade: booking.grade, schedule, status: statusOut(booking.status), note: booking.note || '',
+    subject: booking.subject, grade: booking.grade, schedule, status: booking.status, note: booking.note || '',
     dayOfWeek: dayNumber(schedule.day), timeSlot: schedule.shift,
     teachingMode: booking.teachingFormat === 'Online' ? 'online' : 'offline', fee: booking.hourlyRate || 0,
     createdAt: booking.createdAt,

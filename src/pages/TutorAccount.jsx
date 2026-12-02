@@ -73,7 +73,7 @@ export default function TutorAccount() {
       <ImageUploader name={form.name} value={form.avatar} onChange={value=>field('avatar',value)}/>
       <MultiChipSelect label="Môn dạy (chọn 1–5 môn)" options={SUBJECT_OPTIONS} value={form.subjects} onChange={value=>field('subjects',value)} min={1} max={5} error={errors.subjects}/>
       <MultiChipSelect label="Cấp lớp" options={LEVEL_OPTIONS} value={form.levels} onChange={value=>field('levels',value)} min={1} error={errors.levels}/>
-      <div><MoneyInput value={tutor.fee} disabled/><small>Học phí do quản trị viên quy định. Liên hệ admin nếu cần thay đổi</small></div>
+      <MoneyInput value={tutor.fee} disabled/>
       <MultiChipSelect label="Khu vực dạy" options={AREA_OPTIONS} value={form.areas} onChange={value=>field('areas',value)} min={1} error={errors.areas}/>
       <label>Hình thức dạy<select value={form.mode} onChange={event=>field('mode',event.target.value)}><option>Cả hai</option><option>Online</option><option>Offline</option></select></label>
       <label>Số năm kinh nghiệm<input type="number" min="0" value={form.experienceYears} onChange={event=>field('experienceYears',event.target.value)}/></label>
