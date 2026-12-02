@@ -5,7 +5,7 @@ const initialFilters: TutorFilters = { search: '', subject: '', grade: '', minFe
 type State = { filters: TutorFilters; tutors: Tutor[]; bookings: Booking[]; loading: boolean; error: string; page: number; limit: number; total: number; totalPages: number; setPage: (page: number) => void; setTutorPageInfo: (info: { page: number; limit: number; total: number; totalPages: number }) => void; setFilter: (key: keyof TutorFilters, value: string) => void; resetFilters: () => void; loadTutors: () => Promise<void>; loadBookings: (status?: string) => Promise<void>; setError: (error: string) => void }
 
 export const useTutorStore = create<State>((set, get) => ({
-  filters: initialFilters, tutors: [], bookings: [], loading: false, error: '', page: 1, limit: 10, total: 0, totalPages: 0,
+  filters: initialFilters, tutors: [], bookings: [], loading: false, error: '', page: 1, limit: 9, total: 0, totalPages: 0,
   setPage: (page) => set({ page }),
   setTutorPageInfo: (info) => set({ ...info }),
   setFilter: (key, value) => set({ filters: { ...get().filters, [key]: value }, page: 1 }),

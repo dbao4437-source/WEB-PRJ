@@ -10,7 +10,7 @@ Frontend dùng React, Vite, React Router và Zustand. Backend dùng Express, Mon
 4. Kiểm tra dữ liệu seed trước mà không kết nối hoặc thay đổi database bằng `node seed.js --validate-only`.
 5. Nạp dữ liệu mẫu bằng `node seed.js`, rồi chạy backend bằng `npm run dev`.
 
-Seed tạo/cập nhật 20 gia sư, tài khoản admin và học viên mẫu bằng upsert theo email đăng nhập và liên kết `userId`. Seed **không xóa các document hiện có**. Sau khi preflight hợp lệ, seed chỉ có thể bỏ index ghép cũ `subjects/grades/areas` nếu còn tồn tại; các index khác không bị xóa.
+Seed tạo/cập nhật 24 gia sư, tài khoản admin và học viên mẫu bằng upsert theo email đăng nhập và liên kết `userId`. Seed **không xóa các document hiện có**. Sau khi preflight hợp lệ, seed chỉ có thể bỏ index ghép cũ `subjects/grades/areas` nếu còn tồn tại; các index khác không bị xóa.
 
 Mật khẩu seed có thể đặt bằng `SEED_ADMIN_PASSWORD`, `SEED_TUTOR_PASSWORD` và `SEED_STUDENT_PASSWORD` trong `server/.env`. Nếu bỏ trống, seed dùng mật khẩu demo local được ghi ở phần dữ liệu mẫu bên dưới; không dùng các giá trị đó trong môi trường thật.
 
@@ -20,7 +20,7 @@ Vite proxy `/api` tới `http://localhost:5000`; có thể đổi bằng `VITE_A
 
 - `GET /api/tutors`: bộ lọc `keyword` (cũng nhận `q`/`search`), `subject`, `grade` (cũng nhận `level`), `area` (cũng nhận `location`), `format` (cũng nhận `mode`), `day`, `shift`, `sort`.
 - Giá trị `sort`: `fee-asc`, `fee-desc`, `rating-desc`, `rating-asc`, `experience-desc`; mặc định sắp xếp theo thời gian tạo và `_id`.
-- Phân trang danh sách công khai: `page` mặc định `1`; `limit` mặc định `10`, tối đa `50`. Giá trị không phải số nguyên dương, không an toàn hoặc `limit` lớn hơn `50` trở về mặc định tương ứng.
+- Phân trang danh sách công khai: `page` mặc định `1`; `limit` mặc định `10`, tối đa `50`. Giá trị không phải số nguyên dương, không an toàn hoặc `limit` lớn hơn `50` trở về mặc định tương ứng. Frontend trang `/tutors` dùng `limit` `9` (lưới 3×3), còn API mặc định `10`.
 - Kết quả `GET /api/tutors` có dạng `{ "data": [], "total": 0, "page": 1, "limit": 10, "totalPages": 0 }`. `total` được đếm bằng cùng điều kiện lọc với danh sách.
 - `GET /api/tutors/:id`: hồ sơ công khai của gia sư.
 - `GET /api/admin/tutors?page=1&limit=10`: danh sách gia sư cho admin, dùng cùng cấu trúc phân trang; cần JWT admin.
@@ -36,17 +36,17 @@ Lịch rảnh nằm ở `Tutor.availability`, mỗi phần tử có `day` và `s
 
 ## Kiểm tra phân trang API
 
-Khi backend chạy và database có đúng 20 gia sư seed, chạy từ thư mục gốc:
+Khi backend chạy và database có đúng 24 gia sư seed, chạy từ thư mục gốc:
 
 ```sh
 node server/scripts/check-pagination.js
 ```
 
-Script gọi hai trang `page=1` và `page=2`, kiểm tra mỗi trang có 10 kết quả, tổng bằng 20 và không có ID trùng.
+Script gọi ba trang `page=1`, `2` và `3` với `limit=9`, tổng `24`, trang cuối `6` kết quả và không có ID trùng.
 
 ## Dữ liệu mẫu
 
-Tài khoản demo khi không đặt biến mật khẩu seed: admin `admin@tutorcenter.vn` / `Admin123!`; học viên `student@tutorcenter.vn` / `Student123!`; các gia sư dùng mật khẩu `Tutor123!`. Tài khoản gia sư t11–t20 dùng email `tutor.t11@tutorcenter.vn` đến `tutor.t20@tutorcenter.vn`; email của t1–t10 được khai báo trong `server/seed.js`.
+Tài khoản demo khi không đặt biến mật khẩu seed: admin `admin@tutorcenter.vn` / `Admin123!`; học viên `student@tutorcenter.vn` / `Student123!`; các gia sư dùng mật khẩu `Tutor123!`. Tài khoản gia sư t11–t24 dùng email `tutor.t11@tutorcenter.vn` đến `tutor.t24@tutorcenter.vn`; email của t1–t10 được khai báo trong `server/seed.js`.
 
 ## Phân công
 

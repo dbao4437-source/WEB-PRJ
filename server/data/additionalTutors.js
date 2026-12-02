@@ -51,6 +51,26 @@ const additionalTutorData = [
     education: 'ĐH Y Hà Nội', major: 'Y khoa', certificates: ['Chứng chỉ sư phạm'], bio: 'Ôn tập theo chuyên đề, xác định phần kiến thức còn yếu và xây dựng kế hoạch luyện tập cụ thể.',
     availability: [{ day: 'Thứ 5', shift: 'Chiều' }, { day: 'Thứ 7', shift: 'Tối' }], phone: '0988990020', contactEmail: 'haiyen.contact@tutorcenter.vn',
   },
+  {
+    id: 't21', name: 'Trịnh Bảo Châu', subjects: ['Tiếng Trung', 'Tiếng Anh'], grades: [LEVEL_OPTIONS[1], LEVEL_OPTIONS[2]], area: AREA_OPTIONS[10], teachingFormat: 'Online', hourlyRate: 280000, rating: 4.8, experienceYears: 5,
+    education: 'ĐH Ngoại ngữ (ULIS)', major: 'Ngôn ngữ Trung Quốc', certificates: ['HSK', 'IELTS'], bio: 'Luyện phát âm chuẩn, ghi nhớ chữ Hán theo bộ thủ và rèn phản xạ giao tiếp thực tế.',
+    availability: [{ day: 'Thứ 2', shift: 'Tối' }, { day: 'Thứ 5', shift: 'Chiều' }, { day: 'Chủ Nhật', shift: 'Sáng' }], phone: '0988990021', contactEmail: 'baochau.contact@tutorcenter.vn',
+  },
+  {
+    id: 't22', name: 'Lý Minh Trí', subjects: ['Tiếng Hàn', 'Ngữ văn'], grades: [LEVEL_OPTIONS[2], LEVEL_OPTIONS[3]], area: AREA_OPTIONS[11], teachingFormat: 'Cả hai', hourlyRate: 310000, rating: 4.9, experienceYears: 6,
+    education: 'Seoul National University', major: 'Ngôn ngữ và Văn học Hàn Quốc', certificates: ['Chứng chỉ sư phạm'], bio: 'Hướng dẫn lộ trình từ cơ bản đến nâng cao, chú trọng kỹ năng đọc hiểu và viết luận.',
+    availability: [{ day: 'Thứ 3', shift: 'Tối' }, { day: 'Thứ 6', shift: 'Tối' }], phone: '0988990022', contactEmail: 'minhtri.contact@tutorcenter.vn',
+  },
+  {
+    id: 't23', name: 'Đinh Khánh Huyền', subjects: ['Ngữ văn', 'Lịch sử'], grades: [LEVEL_OPTIONS[0], LEVEL_OPTIONS[1]], area: AREA_OPTIONS[16], teachingFormat: 'Offline', hourlyRate: 190000, rating: 4.6, experienceYears: 4,
+    education: 'ĐH Sư phạm Hà Nội', major: 'Sư phạm Ngữ văn', certificates: ['Giải HSG cấp tỉnh/quốc gia'], bio: 'Giúp học sinh xây dựng dàn ý mạch lạc, mở rộng vốn từ và rèn thói quen đọc sách.',
+    availability: [{ day: 'Thứ 4', shift: 'Chiều' }, { day: 'Thứ 7', shift: 'Sáng' }, { day: 'Chủ Nhật', shift: 'Chiều' }], phone: '0988990023', contactEmail: 'khanhhuyen.contact@tutorcenter.vn',
+  },
+  {
+    id: 't24', name: 'Mai Trung Đức', subjects: ['Toán', 'Tin học'], grades: [LEVEL_OPTIONS[2], LEVEL_OPTIONS[3]], area: AREA_OPTIONS[17], teachingFormat: 'Cả hai', hourlyRate: 340000, rating: 5, experienceYears: 8,
+    education: 'ĐH Bách khoa Hà Nội (HUST)', major: 'Khoa học máy tính', certificates: ['Giải HSG cấp tỉnh/quốc gia', 'Chứng chỉ sư phạm'], bio: 'Rèn tư duy logic, phân tích bài toán từ bản chất và luyện giải đề theo mức độ tăng dần.',
+    availability: [{ day: 'Thứ 2', shift: 'Chiều' }, { day: 'Thứ 5', shift: 'Tối' }], phone: '0988990024', contactEmail: 'trungduc.contact@tutorcenter.vn',
+  },
 ]
 
 export const additionalTutorAccounts = additionalTutorData.map(({ id, phone }) => ({

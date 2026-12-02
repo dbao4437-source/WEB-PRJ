@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 const apiBaseUrl = process.env.TUTORCENTER_API_URL || 'http://localhost:5000/api'
-const limit = 10
+const limit = 9
 
 async function getTutorPage(page) {
   const response = await fetch(`${apiBaseUrl}/tutors?page=${page}&limit=${limit}`)
@@ -22,20 +22,32 @@ async function getTutorPage(page) {
 async function checkPagination() {
   const firstPage = await getTutorPage(1)
   const secondPage = await getTutorPage(2)
+  const thirdPage = await getTutorPage(3)
 
-  assert.equal(firstPage.total, secondPage.total, 'total giữa hai trang không khớp.')
-  assert.equal(firstPage.total, 20, `Cần 20 gia sư sau seed, hiện API báo ${firstPage.total}.`)
-  assert.equal(firstPage.totalPages, 2, '20 gia sư với limit 10 phải có hai trang.')
-  assert.equal(secondPage.totalPages, firstPage.totalPages, 'totalPages giữa hai trang không khớp.')
-  assert.equal(firstPage.data.length, 10, 'Trang 1 cần có 10 gia sư.')
-  assert.equal(secondPage.data.length, 10, 'Trang 2 cần có 10 gia sư.')
+  assert.equal(firstPage.total, secondPage.total, 'total giữa trang 1 và trang 2 không khớp.')
+  assert.equal(firstPage.total, thirdPage.total, 'total giữa trang 1 và trang 3 không khớp.')
+  assert.equal(firstPage.total, 24, `Cần 24 gia sư sau seed, hiện API báo ${firstPage.total}.`)
+  assert.equal(firstPage.totalPages, 3, '24 gia sư với limit 9 phải có 3 trang.')
+  assert.equal(secondPage.totalPages, firstPage.totalPages, 'totalPages giữa trang 1 và trang 2 không khớp.')
+  assert.equal(thirdPage.totalPages, firstPage.totalPages, 'totalPages giữa trang 1 và trang 3 không khớp.')
+  assert.equal(firstPage.data.length, 9, 'Trang 1 cần có 9 gia sư.')
+  assert.equal(secondPage.data.length, 9, 'Trang 2 cần có 9 gia sư.')
+  assert.equal(thirdPage.data.length, 6, 'Trang 3 cần có 6 gia sư.')
 
-  const firstPageIds = new Set(firstPage.data.map(tutor => tutor.id || tutor._id))
-  const secondPageIds = secondPage.data.map(tutor => tutor.id || tutor._id)
-  const duplicateIds = secondPageIds.filter(id => firstPageIds.has(id))
-  assert.equal(duplicateIds.length, 0, `Hai trang có ID trùng: ${duplicateIds.join(', ')}.`)
+  const seenIds = new Set()
+  for (const [pageNumber, pageData] of [
+    [1, firstPage.data],
+    [2, secondPage.data],
+    [3, thirdPage.data],
+  ]) {
+    for (const tutor of pageData) {
+      const id = String(tutor.id || tutor._id)
+      assert.ok(!seenIds.has(id), `Phát hiện ID trùng ở trang ${pageNumber}: ${id}.`)
+      seenIds.add(id)
+    }
+  }
 
-  console.log('Phân trang đạt: page 1 = 10, page 2 = 10, total = 20, không trùng ID.')
+  console.log('Phân trang đạt: page 1 = 9, page 2 = 9, page 3 = 6, total = 24, totalPages = 3, không trùng ID.')
 }
 
 checkPagination().catch(error => {
