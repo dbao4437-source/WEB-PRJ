@@ -1,0 +1,323 @@
+.tuition-checkout {
+  min-height: 100vh;
+  padding: clamp(20px, 5vw, 64px) 16px;
+  background: #f3f7fb;
+  color: #24344d;
+}
+
+.tuition-checkout-card {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid #dbe7f3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 35px #1d355714;
+}
+
+.tuition-checkout-back,
+.tuition-checkout-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tuition-checkout-back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1378b8;
+  cursor: pointer;
+}
+
+.tuition-checkout-heading { margin: 24px 0 18px; }
+.tuition-checkout-heading svg { flex: 0 0 auto; color: #1688d5; }
+.tuition-checkout-heading h1 { margin: 0; font-size: 24px; }
+.tuition-checkout-heading p { margin: 6px 0 0; color: #536580; }
+
+.tuition-checkout-summary {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f1f7fc;
+}
+
+.tuition-checkout-summary b { font-size: 23px; color: #116eae; }
+.tuition-checkout-transfer { margin-top: 20px; text-align: center; }
+
+.tuition-checkout-transfer img {
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 1px solid #dbe7f3;
+  border-radius: 10px;
+}
+
+.tuition-checkout-transfer .tuition-primary { width: 100%; justify-content: center; }
+
+.tuition-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #1178b9;
+  border-radius: 8px;
+  background: #1178b9;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tuition-primary:disabled { opacity: .55; cursor: default; }
+.tuition-checkout-error,
+.tuition-checkout-success {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.tuition-checkout-error { color: #a12328; background: #fff1f1; }
+.tuition-checkout-success { color: #146145; background: #ecf8f1; }
+
+.tuition-admin-panel {
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+  color: #24344d;
+}
+
+.tuition-admin-panel .tuition-finance-section {
+  min-width: 0;
+  padding: clamp(15px, 2.4vw, 25px);
+}
+
+.tuition-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.tuition-section-heading h3 {
+  margin: 0;
+  color: #182c49;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.tuition-section-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: #106fa9;
+  background: #e9f5fd;
+}
+
+.tuition-status-pill,
+.tuition-count {
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #edf2f8;
+  color: #40546e;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.tuition-status-pill.is-ready {
+  color: #146145;
+  background: #e7f6ef;
+}
+
+.tuition-admin-panel .tuition-qr-panel {
+  display: grid;
+  align-items: center;
+  gap: 18px;
+  border-color: #cfe6f6;
+  background: linear-gradient(112deg, #fff 50%, #f1f8ff 100%);
+}
+
+.tuition-qr-content > p:not([role]) {
+  margin: 12px 0 16px;
+  color: #465e78;
+  font-size: 13px;
+}
+
+.tuition-qr-file {
+  display: block;
+  margin-top: 7px;
+  color: #52647c;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.tuition-qr-preview {
+  display: grid;
+  place-items: center;
+  min-height: 156px;
+  padding: 12px;
+  border: 1px dashed #b3cde4;
+  border-radius: 14px;
+  background: #f4f9fe;
+}
+
+.tuition-qr-preview figure {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+  color: #40546e;
+  font-size: 12px;
+}
+
+.tuition-qr-preview img {
+  display: block;
+  width: 150px;
+  height: 150px;
+  max-width: 100%;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.tuition-qr-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  color: #526c86;
+  font-size: 12px;
+}
+
+.tuition-qr-placeholder svg { color: #387ca8; }
+
+.tuition-worklist,
+.tuition-finance-list {
+  display: grid;
+  gap: 12px;
+}
+
+.tuition-worklist { align-items: start; gap: 16px; }
+.tuition-finance-section > .tuition-finance-list { margin-top: 14px; }
+
+.tuition-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f3f7fc;
+  color: #465b74;
+}
+
+.tuition-empty svg { flex: 0 0 auto; color: #3277a6; }
+.tuition-empty p { margin: 0; font-size: 13px; }
+
+.tuition-secondary,
+.tuition-text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 37px;
+  padding: 8px 11px;
+  border: 1px solid #c7d9e9;
+  border-radius: 8px;
+  background: #fff;
+  color: #205377;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tuition-text-button { border-color: transparent; background: transparent; }
+.tuition-admin-panel .tuition-primary { min-height: 37px; font-size: 12px; }
+.tuition-admin-panel .tuition-primary:not(:disabled):hover { background: #0c639d; }
+.tuition-secondary:not(:disabled):hover,
+.tuition-text-button:not(:disabled):hover { background: #e9f4fe; }
+.tuition-admin-panel button:focus-visible,
+.tuition-payout-form input:focus-visible { outline: 2px solid #176da9; outline-offset: 2px; }
+.tuition-secondary:disabled,
+.tuition-text-button:disabled { cursor: default; opacity: 0.55; }
+.tuition-refresh { margin-left: auto; }
+
+.tuition-admin-panel [role="alert"],
+.tuition-admin-panel [role="status"] {
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.tuition-record-heading,
+.tuition-record-details,
+.tuition-finance-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tuition-finance-card {
+  display: grid;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid #deebf6;
+  border-radius: 12px;
+  background: #fafcff;
+  overflow-wrap: anywhere;
+}
+
+.tuition-record-heading { justify-content: space-between; align-items: flex-start; }
+.tuition-record-heading h4,
+.tuition-payment-history h4 {
+  margin: 0;
+  color: #233750;
+  font-size: 14px;
+}
+.tuition-record-heading p { margin: 3px 0 0; color: #536680; font-size: 12px; }
+.tuition-record-heading strong { color: #135282; font-size: 15px; }
+.tuition-record-amount { display: grid; gap: 2px; text-align: right; }
+.tuition-record-amount small { color: #536680; font-size: 11px; }
+.tuition-record-details { margin: 0; color: #52627a; font-size: 12px; }
+.tuition-record-details code {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: #eaf2fa;
+  color: #264b6e;
+}
+
+.tuition-payout-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #deebf6;
+}
+.tuition-payout-form label { min-width: 0; display: grid; gap: 5px; font-size: 12px; }
+.tuition-payout-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #b9cee2;
+  border-radius: 7px;
+  font: inherit;
+}
+.tuition-payout-form .tuition-finance-actions { grid-column: 1 / -1; }
+.tuition-payment-history { margin-top: 18px; }
+.tuition-payment-history > h4 { margin-bottom: 9px; }
+
+@container (min-width: 470px) {
+  .tuition-admin-panel .tuition-qr-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(142px, 29%);
+  }
+}
+
+@container (min-width: 910px) {
+  .tuition-worklist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

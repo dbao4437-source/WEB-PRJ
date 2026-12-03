@@ -16,6 +16,10 @@ const formatTutor = (tutor) => {
     reviewCount: data.reviewCount || 0,
     achievements: data.achievements || [],
     teachingForm: data.teachingForm || data['teaching form'] || '',
+    pricePerSession: Number(data.pricePerSession) > 0
+      ? Number(data.pricePerSession)
+      : Math.round(Number(data.pricePer25Min ?? data.price ?? 0) * 90 / 25),
+    sessionsPerCourse: Number(data.sessionsPerCourse) || 0,
     pricePer25Min: data.pricePer25Min ?? data.price ?? 0,
     price: data.price ?? data.pricePer25Min ?? 0,
   };
@@ -60,7 +64,7 @@ exports.getTutorById = async (req, res) => {
 
 exports.createTutor = async (req, res) => {
   try {
-    const { name, fullName, bio, subjects, subjectsTaught, title, achievements, avatar, rating, reviewCount, price, pricePer25Min, teachingForm } = req.body;
+    const { name, fullName, bio, subjects, subjectsTaught, title, achievements, avatar, rating, reviewCount, price, pricePerSession, sessionsPerCourse, pricePer25Min, teachingForm } = req.body;
     const tutor = await Tutor.create({
       name: name || fullName,
       bio,
@@ -72,6 +76,8 @@ exports.createTutor = async (req, res) => {
       rating: rating ?? 5,
       reviewCount: reviewCount ?? 0,
       price,
+      pricePerSession,
+      sessionsPerCourse,
       pricePer25Min,
       teachingForm,
     });

@@ -1,28 +1,14 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Bỏ qua thư mục thư viện (rất nặng, có thể cài lại bằng lệnh)
+node_modules/
+venv/
+__pycache__/
+vendor/
 
-node_modules
-dist
-dist-ssr
-*.local
+# Bỏ qua file chứa mật khẩu, cấu hình bảo mật
 .env
-.env.*
-!.env.example
+.env.local
+.env.production
 
-# Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-.idea
+# Bỏ qua file hệ thống
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
--Value'nbackend/node_modules/'n.env
+Thumbs.db

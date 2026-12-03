@@ -14,14 +14,15 @@ import {
   LayoutDashboard,
   LogOut,
   MapPin,
-  Megaphone,
   RefreshCw,
   Save,
   Search,
   Star,
   Target,
   Users,
-  Wallet,
+  Download,
+  FileText,
+  Upload,
   X,
 } from 'lucide-react';
 import NotificationCenter from './NotificationCenter';
@@ -34,6 +35,14 @@ type LessonSession = {
   feedback?: string;
 };
 
+type ClassMaterial = {
+  _id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  uploadedAt: string;
+};
+
 type TutorEnrollment = {
   _id: string;
   studentId: string;
@@ -42,11 +51,19 @@ type TutorEnrollment = {
   subject: string;
   className: string;
   dayOfWeek?: number;
+  daysOfWeek?: number[];
   startTime?: string;
   startDate?: string;
   endDate?: string;
   timeZone?: string;
   durationMinutes?: number;
+  feePerSession?: number;
+  totalSessions?: number;
+  tuitionFee?: number;
+  paymentStatus?: 'unpaid' | 'pending_confirmation' | 'paid';
+  paymentRecipient?: 'center' | null;
+  tutorPayout?: { amount: number; paidAt: string } | null;
+  materials?: ClassMaterial[];
   meetingLink?: string;
   curriculumLink?: string;
   enrolledAt?: string;
@@ -68,7 +85,7 @@ type TutorProfile = {
   major: string;
   title: string;
   subjectsTaught: string[];
-  pricePer25Min: number;
+  pricePerSession: number;
   bio: string;
 };
 
@@ -95,6 +112,11 @@ type HistoryItem = {
 };
 
 const dayLabels = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+const getEnrollmentDaysLabel = (enrollment: TutorEnrollment) =>
+  (enrollment.daysOfWeek?.length ? enrollment.daysOfWeek : [enrollment.dayOfWeek])
+    .filter((day): day is number => Number.isInteger(day))
+    .map((day) => dayLabels[day])
+    .join(' & ');
 const regions = ['Miền Bắc', 'Miền Trung', 'Miền Nam'];
 const educationLevels = ['THPT', 'Cao đẳng', 'Đại học', 'Thạc sĩ', 'Tiến sĩ'];
 const maxTutorBirthYear = new Date().getFullYear() - 15;
@@ -132,13 +154,14 @@ const getZonedDateKey = (date: Date, timeZone = 'Asia/Ho_Chi_Minh') => {
 };
 
 const getLatestScheduledDate = (enrollment: TutorEnrollment, today: Date) => {
-  if (!Number.isInteger(enrollment.dayOfWeek)) return '';
+  const scheduledDays = enrollment.daysOfWeek?.length ? enrollment.daysOfWeek : [enrollment.dayOfWeek];
+  if (!scheduledDays.some((day) => Number.isInteger(day))) return '';
   const date = new Date(`${getZonedDateKey(today, enrollment.timeZone)}T12:00:00Z`);
   for (let daysBack = 0; daysBack < 370; daysBack += 1) {
     const candidate = new Date(date);
     candidate.setUTCDate(date.getUTCDate() - daysBack);
     const dateKey = candidate.toISOString().slice(0, 10);
-    if (candidate.getUTCDay() === enrollment.dayOfWeek
+    if (scheduledDays.includes(candidate.getUTCDay())
       && (!enrollment.startDate || dateKey >= enrollment.startDate)
       && (!enrollment.endDate || dateKey <= enrollment.endDate)) {
       return dateKey;
@@ -148,8 +171,8 @@ const getLatestScheduledDate = (enrollment: TutorEnrollment, today: Date) => {
 };
 
 const getNextScheduledDate = (enrollment: TutorEnrollment, now: Date) => {
-  const dayOfWeek = enrollment.dayOfWeek;
-  if (typeof dayOfWeek !== 'number' || !Number.isInteger(dayOfWeek) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(enrollment.startTime || '')) return '';
+  const scheduledDays = enrollment.daysOfWeek?.length ? enrollment.daysOfWeek : [enrollment.dayOfWeek];
+  if (!scheduledDays.some((day) => Number.isInteger(day)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(enrollment.startTime || '')) return '';
   const timeZone = enrollment.timeZone || 'Asia/Ho_Chi_Minh';
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -167,9 +190,13 @@ const getNextScheduledDate = (enrollment: TutorEnrollment, now: Date) => {
     ? enrollment.startDate
     : todayKey;
   const candidate = new Date(`${startKey}T12:00:00Z`);
-  candidate.setUTCDate(candidate.getUTCDate() + ((dayOfWeek - candidate.getUTCDay() + 7) % 7));
+  for (let daysAhead = 0; daysAhead < 7; daysAhead += 1) {
+    if (scheduledDays.includes(candidate.getUTCDay())) break;
+    candidate.setUTCDate(candidate.getUTCDate() + 1);
+  }
   if (startKey === todayKey && candidate.toISOString().slice(0, 10) === todayKey && enrollment.startTime! <= currentTime) {
-    candidate.setUTCDate(candidate.getUTCDate() + 7);
+    candidate.setUTCDate(candidate.getUTCDate() + 1);
+    while (!scheduledDays.includes(candidate.getUTCDay())) candidate.setUTCDate(candidate.getUTCDate() + 1);
   }
   const candidateKey = candidate.toISOString().slice(0, 10);
   if (enrollment.endDate && candidateKey > enrollment.endDate) return '';
@@ -225,21 +252,22 @@ const emptyProfile: TutorProfile = {
   major: '',
   title: '',
   subjectsTaught: [],
-  pricePer25Min: 0,
+  pricePerSession: 0,
   bio: '',
 };
 
 const readApiResponse = async (response: Response) => {
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.toLocaleLowerCase().includes('application/json')) {
-    throw new Error(response.status === 404
-      ? 'Không tìm thấy API gia sư. Hãy khởi động lại backend để nạp các tuyến API mới.'
-      : 'Backend trả về HTML thay vì JSON. Hãy kiểm tra và khởi động lại backend.');
+    throw new Error('Không thể tải dữ liệu. Vui lòng thử lại.');
   }
   return response.json();
 };
 
 const formatCurrency = (amount: number) => `VND ${Math.round(amount).toLocaleString('vi-VN')}`;
+const formatFileSize = (size: number) => size < 1024 * 1024
+  ? `${Math.max(1, Math.round(size / 1024))} KB`
+  : `${(size / (1024 * 1024)).toFixed(1)} MB`;
 
 export default function TutorDashboard() {
   const navigate = useNavigate();
@@ -257,6 +285,8 @@ export default function TutorDashboard() {
   const [requestError, setRequestError] = useState('');
   const [requestSearch, setRequestSearch] = useState('');
   const [processingId, setProcessingId] = useState('');
+  const [uploadingMaterialId, setUploadingMaterialId] = useState('');
+  const [materialFeedback, setMaterialFeedback] = useState<Record<string, { message: string; error: string }>>({});
   const [sessionDates, setSessionDates] = useState<Record<string, string>>({});
   const [latestSessionDates, setLatestSessionDates] = useState<Record<string, string>>({});
   const [todayDateKeys, setTodayDateKeys] = useState<Record<string, string>>({});
@@ -267,7 +297,6 @@ export default function TutorDashboard() {
   const [reportError, setReportError] = useState('');
   const [reportMessage, setReportMessage] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
-  const [announcementExpanded, setAnnouncementExpanded] = useState(true);
   const [weekOffset, setWeekOffset] = useState(0);
   const [week, setWeek] = useState<WeekView>(() => buildWeek(0));
   const [scheduleNow] = useState(() => new Date());
@@ -320,8 +349,35 @@ export default function TutorDashboard() {
     return () => controller.abort();
   }, [refreshKey]);
 
+  useEffect(() => {
+    if (activeTab !== 'classes' && activeTab !== 'schedule') return;
+    let cancelled = false;
+    const refreshPayments = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      try {
+        const response = await fetch('http://localhost:5000/api/auth/tutor/dashboard', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const result = await readApiResponse(response);
+        if (!response.ok || cancelled) return;
+        const data = result.data as TutorDashboardData;
+        if (Array.isArray(data.enrollments)) setEnrollments(data.enrollments);
+      } catch {
+        // Keep showing the last loaded classes if a refresh temporarily fails.
+      }
+    };
+
+    void refreshPayments();
+    const refreshInterval = window.setInterval(() => void refreshPayments(), 15000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(refreshInterval);
+    };
+  }, [activeTab]);
+
   const pendingEnrollments = enrollments.filter((item) => item.status === 'pending');
-  const activeEnrollments = enrollments.filter((item) => item.status === 'active');
+  const activeEnrollments = enrollments.filter((item) => item.status === 'active' && item.paymentStatus === 'paid');
   const uniqueStudentCount = new Set(activeEnrollments.map((item) => item.studentId)).size;
   const historyItems = useMemo<HistoryItem[]>(() => enrollments
     .flatMap((enrollment) => (enrollment.sessions || [])
@@ -330,8 +386,8 @@ export default function TutorDashboard() {
     .sort((a, b) => b.session.lessonDate.localeCompare(a.session.lessonDate)), [enrollments]);
   const monthHistory = historyItems.filter((item) => item.session.lessonDate.startsWith(historyMonth));
   const historyMinutes = monthHistory.reduce((total, item) => total + (item.enrollment.durationMinutes || 90), 0);
-  const historyEstimate = profile.pricePer25Min > 0
-    ? monthHistory.reduce((total, item) => total + ((item.enrollment.durationMinutes || 90) / 25) * profile.pricePer25Min, 0)
+  const historyEstimate = (profile.pricePerSession > 0 || monthHistory.some((item) => item.enrollment.feePerSession))
+    ? monthHistory.reduce((total, item) => total + (item.enrollment.feePerSession || profile.pricePerSession || 0), 0)
     : 0;
   const profileFields = [
     profile.fullName,
@@ -345,7 +401,6 @@ export default function TutorDashboard() {
     profile.major,
     profile.title,
     subjectsInput.trim(),
-    profile.bio,
   ];
   const profileCompletion = Math.round((profileFields.filter(Boolean).length / profileFields.length) * 100);
   const selectedTeachingSubjects = subjectsInput.split(',').map((subject) => subject.trim()).filter(Boolean);
@@ -411,8 +466,6 @@ export default function TutorDashboard() {
           major: profile.major.trim(),
           title: profile.title.trim(),
           subjectsTaught: subjectsInput.split(',').map((subject) => subject.trim()).filter(Boolean),
-          pricePer25Min: Number(profile.pricePer25Min) || 0,
-          bio: profile.bio.trim(),
         }),
       });
       const result = await readApiResponse(response);
@@ -426,6 +479,82 @@ export default function TutorDashboard() {
       setProfileError(error instanceof Error ? error.message : 'Không thể kết nối đến máy chủ');
     } finally {
       setIsSaving(false);
+    }
+  };
+
+
+  const handleUploadClassMaterial = async (enrollment: TutorEnrollment, file: File) => {
+    setMaterialFeedback((items) => ({ ...items, [enrollment._id]: { message: '', error: '' } }));
+    if (file.size <= 0 || file.size > 2 * 1024 * 1024) {
+      setMaterialFeedback((items) => ({ ...items, [enrollment._id]: { message: '', error: 'Tài liệu phải nhỏ hơn 2 MB.' } }));
+      return;
+    }
+
+    setUploadingMaterialId(enrollment._id);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Không đọc được tệp.'));
+        reader.onerror = () => reject(new Error('Không đọc được tệp đã chọn.'));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch(`http://localhost:5000/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}/materials`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
+        },
+        body: JSON.stringify({
+          fileName: file.name,
+          mimeType: file.type,
+          data: dataUrl.split(',')[1],
+        }),
+      });
+      const result = await readApiResponse(response);
+      if (!response.ok) throw new Error(result.message || 'Không thể gửi tài liệu vào lớp.');
+      const material = result.data?.material as ClassMaterial;
+      setEnrollments((items) => items.map((item) => item._id === enrollment._id
+        ? { ...item, materials: [...(item.materials || []), material] }
+        : item));
+      setMaterialFeedback((items) => ({ ...items, [enrollment._id]: { message: 'Đã gửi tài liệu vào lớp.', error: '' } }));
+    } catch (error) {
+      setMaterialFeedback((items) => ({
+        ...items,
+        [enrollment._id]: {
+          message: '',
+          error: error instanceof Error ? error.message : 'Không thể gửi tài liệu vào lớp.',
+        },
+      }));
+    } finally {
+      setUploadingMaterialId('');
+    }
+  };
+
+  const handleDownloadClassMaterial = async (enrollment: TutorEnrollment, material: ClassMaterial) => {
+    try {
+      const response = await fetch(`http://localhost:5000/api/auth/students/${enrollment.studentId}/enrollments/${enrollment._id}/materials/${material._id}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
+      if (!response.ok) {
+        const result = await readApiResponse(response);
+        throw new Error(result.message || 'Không thể tải tài liệu.');
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = material.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setMaterialFeedback((items) => ({
+        ...items,
+        [enrollment._id]: {
+          message: '',
+          error: error instanceof Error ? error.message : 'Không thể tải tài liệu.',
+        },
+      }));
     }
   };
 
@@ -500,6 +629,7 @@ export default function TutorDashboard() {
   const renderEnrollmentCard = (enrollment: TutorEnrollment, isRequest = false) => {
     const sessionDate = sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
     const completedSession = enrollment.sessions?.find((session) => session.lessonDate === sessionDate && session.completedAt);
+    const completedSessionCount = enrollment.sessions?.filter((session) => session.completedAt).length || 0;
     return (
       <article className="tutor-enrollment-card" key={enrollment._id}>
         <div className="tutor-enrollment-heading">
@@ -512,12 +642,20 @@ export default function TutorDashboard() {
         </div>
         <div className="tutor-enrollment-details">
           <span><BookOpen size={15}/>{enrollment.subject}</span>
-          <span><CalendarDays size={15}/>{enrollment.dayOfWeek === undefined ? 'Chưa xếp ngày' : dayLabels[enrollment.dayOfWeek]}</span>
+          <span><CalendarDays size={15}/>{getEnrollmentDaysLabel(enrollment) || 'Chưa xếp ngày'}</span>
           <span><Clock3 size={15}/>{enrollment.startTime || 'Chưa xếp giờ'}</span>
         </div>
         {(enrollment.startDate || enrollment.endDate) && (
           <p className="tutor-enrollment-period">Thời hạn: {enrollment.startDate || 'Chưa xác định'} – {enrollment.endDate || 'Chưa xác định'}</p>
         )}
+        {(enrollment.feePerSession || enrollment.totalSessions || enrollment.tuitionFee) ? (
+          <p className="tutor-enrollment-period">
+            Học phí khóa: {enrollment.totalSessions || 0} buổi × {formatCurrency(enrollment.feePerSession || 0)} = {formatCurrency(enrollment.tuitionFee || 0)}
+          </p>
+        ) : null}
+        {!isRequest && enrollment.totalSessions ? (
+          <p className="tutor-enrollment-period">Buổi đã hoàn thành: {completedSessionCount}/{enrollment.totalSessions}</p>
+        ) : null}
         {isRequest ? (
           <div className="tutor-request-actions">
             <button type="button" className="tutor-accept-button" disabled={processingId === enrollment._id} onClick={() => handleEnrollmentDecision(enrollment, 'active')}>
@@ -538,7 +676,7 @@ export default function TutorDashboard() {
               value={sessionDate}
               onChange={(event) => setSessionDates((dates) => ({ ...dates, [enrollment._id]: event.target.value }))}
             />
-            <span>Chọn ngày đúng với lịch {enrollment.dayOfWeek === undefined ? 'đã thỏa thuận' : dayLabels[enrollment.dayOfWeek]}.</span>
+            <span>Chọn ngày đúng với lịch {getEnrollmentDaysLabel(enrollment) || 'đã thỏa thuận'}.</span>
             {completedSession
               ? <div className="tutor-session-completed">Đã hoàn tất · {completedSession.rating ?? '-'}★{completedSession.feedback ? ` · ${completedSession.feedback}` : ''}</div>
               : <button
@@ -551,6 +689,49 @@ export default function TutorDashboard() {
                 </button>}
           </div>
         )}
+        {!isRequest && enrollment.paymentStatus === 'paid' && enrollment.paymentRecipient === 'center' && (
+          <p className="tutor-enrollment-period">
+            {enrollment.tutorPayout
+              ? `Trung tâm đã ghi nhận trả lương ${formatCurrency(enrollment.tutorPayout.amount)} · ${new Date(enrollment.tutorPayout.paidAt).toLocaleDateString('vi-VN')}`
+              : 'Trung tâm chưa ghi nhận trả lương cho lớp này.'}
+          </p>
+        )}
+        {!isRequest && enrollment.paymentStatus === 'paid' && (
+          <section className="tutor-class-materials">
+            <header className="tutor-class-materials-heading">
+              <div><FileText size={17}/><strong>Tài liệu lớp học</strong><span>{enrollment.materials?.length || 0}</span></div>
+              <label className={`tutor-material-upload${uploadingMaterialId === enrollment._id ? ' uploading' : ''}`}>
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.png,.jpg,.jpeg,.webp"
+                  disabled={Boolean(uploadingMaterialId)}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = '';
+                    if (file) void handleUploadClassMaterial(enrollment, file);
+                  }}
+                />
+                <Upload size={14}/>{uploadingMaterialId === enrollment._id ? 'Đang gửi...' : 'Gửi tài liệu'}
+              </label>
+            </header>
+            {enrollment.materials?.length ? (
+              <div className="tutor-material-list">
+                {enrollment.materials.map((material) => (
+                  <div className="tutor-material-row" key={material._id}>
+                    <FileText size={15}/>
+                    <span><strong>{material.name}</strong><small>{formatFileSize(material.size)} · {new Date(material.uploadedAt).toLocaleDateString('vi-VN')}</small></span>
+                    <button type="button" aria-label={`Tải ${material.name}`} onClick={() => void handleDownloadClassMaterial(enrollment, material)}><Download size={15}/></button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="tutor-material-empty">Chưa có tài liệu. Gửi tài liệu để học viên trong lớp tải về.</p>
+            )}
+            <small className="tutor-material-note">PDF, Word, PowerPoint, Excel, văn bản hoặc ảnh · tối đa 2 MB mỗi tệp.</small>
+            {materialFeedback[enrollment._id]?.message && <p className="tutor-material-feedback success" role="status">{materialFeedback[enrollment._id].message}</p>}
+            {materialFeedback[enrollment._id]?.error && <p className="tutor-material-feedback error" role="alert">{materialFeedback[enrollment._id].error}</p>}
+          </section>
+        )}
       </article>
     );
   };
@@ -562,20 +743,14 @@ export default function TutorDashboard() {
     return true;
   });
   const scheduleEvents = activeEnrollments.flatMap((enrollment) => {
-    const dayIndex = week.days.findIndex((day) => day.day === enrollment.dayOfWeek
-      && (!enrollment.startDate || day.key >= enrollment.startDate)
-      && (!enrollment.endDate || day.key <= enrollment.endDate));
     const slotIndex = visibleSlots.findIndex((slot) => slot.time === enrollment.startTime);
-    if (dayIndex < 0 || slotIndex < 0) return [];
-    return [{
-      enrollment,
-      dayIndex,
-      slotIndex,
-      durationRows: Math.min(
-        Math.max(1, Math.ceil((enrollment.durationMinutes || 90) / 30)),
-        visibleSlots.length - slotIndex
-      ),
-    }];
+    if (slotIndex < 0) return [];
+    const scheduledDays = enrollment.daysOfWeek?.length ? enrollment.daysOfWeek : [enrollment.dayOfWeek];
+    return week.days.flatMap((day, dayIndex) => scheduledDays.includes(day.day)
+      && (!enrollment.startDate || day.key >= enrollment.startDate)
+      && (!enrollment.endDate || day.key <= enrollment.endDate)
+      ? [{ enrollment, dayIndex, slotIndex, durationRows: Math.min(Math.max(1, Math.ceil((enrollment.durationMinutes || 90) / 30)), visibleSlots.length - slotIndex) }]
+      : []);
   });
   const nextScheduledEnrollment = activeEnrollments
     .map((enrollment) => ({ enrollment, dateKey: getNextScheduledDate(enrollment, scheduleNow) }))
@@ -586,7 +761,7 @@ export default function TutorDashboard() {
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
     { id: 'schedule', label: 'Lịch dạy', icon: CalendarDays },
-    { id: 'classes', label: 'Lớp học', icon: BookOpen },
+    { id: 'classes', label: 'Quản lý lớp', icon: BookOpen },
     { id: 'requests', label: 'Yêu cầu học', icon: Target },
     { id: 'history', label: 'Lịch sử dạy', icon: History },
     { id: 'profile', label: 'Hồ sơ', icon: Users },
@@ -647,34 +822,15 @@ export default function TutorDashboard() {
           {!loading && !loadError && activeTab === 'overview' && (
             <>
               <div className="tutor-page-title-row">
-                <div><span className="tutor-page-eyebrow">BẢNG ĐIỀU KHIỂN</span><h1>Xin chào, {profile.fullName || 'gia sư'}!</h1><p>Theo dõi lớp học và lịch dạy của bạn tại một nơi.</p></div>
+                <div><h1>Xin chào, {profile.fullName || 'gia sư'}!</h1></div>
                 <button type="button" className="tutor-refresh-button" onClick={handleRefresh}><RefreshCw size={15}/> Làm mới</button>
               </div>
-
-              <section className={`tutor-announcement${announcementExpanded ? '' : ' collapsed'}`}>
-                <header>
-                  <span className="tutor-announcement-icon"><Megaphone size={18}/></span>
-                  <div><span>THÔNG BÁO</span><strong>CẬP NHẬT HOẠT ĐỘNG GIA SƯ</strong></div>
-                  <button type="button" onClick={() => setAnnouncementExpanded((expanded) => !expanded)}>{announcementExpanded ? 'Thu gọn' : 'Xem thêm'}</button>
-                </header>
-                {announcementExpanded && (
-                  <div className="tutor-announcement-body">
-                    <p>Yêu cầu học mới sẽ hiển thị tại mục <strong>Yêu cầu học</strong>. Hãy kiểm tra môn học, khối lớp và thời gian trước khi nhận lớp.</p>
-                    <div className="tutor-process-steps">
-                      {['Xem yêu cầu học', 'Kiểm tra lịch dạy', 'Nhận hoặc từ chối lớp'].map((step, index) => (
-                        <div key={step}><span>{index + 1}</span><p>{step}</p></div>
-                      ))}
-                    </div>
-                    <div className="tutor-announcement-tip"><Clock3 size={16}/><span>Chỉ lớp đã được xác nhận mới xuất hiện trong lịch dạy. Hoàn tất buổi học và gửi đánh giá trong mục Lịch sử dạy.</span></div>
-                  </div>
-                )}
-              </section>
 
               <section className="tutor-open-classes">
                 <header className="tutor-open-classes-heading">
                   <div className="tutor-section-title">
                     <span className="tutor-target-icon"><Target size={19}/></span>
-                    <div><h2>Yêu cầu học mới</h2><p>Xem lịch học mong muốn và kết nối với học viên.</p></div>
+                    <div><h2>Yêu cầu học mới</h2></div>
                   </div>
                   <button type="button" className="tutor-outline-button" onClick={() => setActiveTab('requests')}><Users size={15}/> Xem tất cả</button>
                 </header>
@@ -828,7 +984,7 @@ export default function TutorDashboard() {
             <>
               <section className="tutor-blue-banner">
                 <span className="tutor-blue-banner-icon"><BookOpen size={20}/></span>
-                <div><h1>Lớp học của tôi</h1><p>Quản lý học viên, lịch đã nhận và đánh giá từng buổi học.</p></div>
+                <div><h1>Quản lý lớp học</h1><p>Theo dõi học viên, lịch dạy, tiến độ và tài liệu của từng lớp.</p></div>
               </section>
               {reportMessage && <p className="tutor-feedback tutor-feedback-success" role="status">{reportMessage}</p>}
               <section className="tutor-section-card">
@@ -865,7 +1021,7 @@ export default function TutorDashboard() {
                   ? <div className="tutor-open-empty"><span><History size={22}/></span><strong>Chưa có buổi dạy hoàn thành trong tháng này</strong><p>Sau khi gia sư hoàn tất và đánh giá buổi học, lịch sử sẽ xuất hiện ở đây.</p></div>
                   : monthHistory.map(({ enrollment, session }) => {
                     const minutes = enrollment.durationMinutes || 90;
-                    const estimatedPay = profile.pricePer25Min > 0 ? (minutes / 25) * profile.pricePer25Min : 0;
+                    const estimatedPay = enrollment.feePerSession || profile.pricePerSession || 0;
                     return (
                       <article className="tutor-history-item" key={`${enrollment._id}-${session.lessonDate}`}>
                         <div className="tutor-history-date"><span>{session.lessonDate.slice(8, 10)}</span><small>{session.lessonDate.slice(5, 7)}/{session.lessonDate.slice(0, 4)}</small></div>
@@ -894,13 +1050,13 @@ export default function TutorDashboard() {
                   </div>
                   <div className="tutor-profile-completion"><strong>{profileCompletion}%</strong><span>Hoàn thiện hồ sơ</span><div><i style={{ width: `${profileCompletion}%` }}/></div></div>
                 </div>
-                <p className="tutor-profile-bio">{profile.bio || 'Hãy thêm lời giới thiệu ngắn để học viên hiểu hơn về kinh nghiệm và phương pháp giảng dạy của bạn.'}</p>
+                {profile.bio && <p className="tutor-profile-bio">{profile.bio}</p>}
                 {profile.subjectsTaught.length > 0 && <div className="tutor-profile-subjects">{profile.subjectsTaught.map((subject) => <span key={subject}>{subject}</span>)}</div>}
               </section>
 
               {profileCompletion === 100
                 ? <div className="tutor-profile-alert complete"><BadgeCheck size={18}/><div><strong>Hồ sơ đã đầy đủ</strong><span>Thông tin cơ bản và môn giảng dạy của bạn đã được cập nhật.</span></div></div>
-                : <div className="tutor-profile-alert"><Award size={18}/><div><strong>Hoàn thiện hồ sơ gia sư</strong><span>Bổ sung các thông tin bên dưới để hồ sơ chuyên nghiệp và đầy đủ hơn.</span></div></div>}
+                : <div className="tutor-profile-alert"><Award size={18}/><div><strong>Hồ sơ còn thiếu thông tin</strong><span>Cập nhật thông tin cá nhân và môn dạy.</span></div></div>}
 
               {profileError && <p className="tutor-feedback tutor-feedback-error" role="alert">{profileError}</p>}
               {isProfileSaved && <p className="tutor-feedback tutor-feedback-success" role="status">Đã lưu hồ sơ gia sư.</p>}
@@ -952,13 +1108,6 @@ export default function TutorDashboard() {
                   </div>
                 </section>
 
-                <section className="tutor-profile-section">
-                  <header><span className="tutor-profile-section-icon"><Wallet size={17}/></span><div><h2>Học phí &amp; giới thiệu</h2><p>Mức học phí tham khảo và thông tin giới thiệu cho học viên.</p></div></header>
-                  <div className="tutor-profile-fields">
-                    <label>Học phí mỗi 25 phút (VND)<input type="number" min="0" value={profile.pricePer25Min} onChange={(event) => setProfile({ ...profile, pricePer25Min: Number(event.target.value) })}/></label>
-                    <label className="tutor-field-wide">Giới thiệu<textarea rows={5} value={profile.bio} onChange={(event) => setProfile({ ...profile, bio: event.target.value })} placeholder="Chia sẻ kinh nghiệm, thành tích và phương pháp giảng dạy của bạn."/></label>
-                  </div>
-                </section>
                 <button type="submit" className="tutor-save-profile" disabled={isSaving}><Save size={16}/>{isSaving ? 'Đang lưu...' : 'Lưu hồ sơ gia sư'}</button>
               </form>
             </div>

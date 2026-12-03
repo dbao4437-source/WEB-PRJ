@@ -21,7 +21,7 @@ exports.listNotifications = async (req, res) => {
 
 exports.getPushConfig = (req, res) => {
   if (!isWebPushConfigured()) {
-    return res.status(503).json({ message: 'Backend chưa cấu hình VAPID cho Web Push' });
+    return res.status(503).json({ message: 'Thông báo trình duyệt hiện chưa khả dụng.' });
   }
   res.json({ success: true, data: { publicKey: process.env.VAPID_PUBLIC_KEY } });
 };
@@ -33,10 +33,10 @@ exports.savePushSubscription = async (req, res) => {
     const { endpoint, keys, expirationTime } = req.body;
     if (typeof endpoint !== 'string' || !endpoint.startsWith('https://')
       || typeof keys?.p256dh !== 'string' || typeof keys?.auth !== 'string') {
-      return res.status(400).json({ message: 'Thông tin đăng ký Web Push không hợp lệ' });
+      return res.status(400).json({ message: 'Không thể đăng ký thông báo cho trình duyệt này.' });
     }
     if (!isWebPushConfigured()) {
-      return res.status(503).json({ message: 'Backend chưa cấu hình VAPID cho Web Push' });
+      return res.status(503).json({ message: 'Thông báo trình duyệt hiện chưa khả dụng.' });
     }
 
     const existingSubscription = await PushSubscription.findOne({ endpoint }).select('userId');

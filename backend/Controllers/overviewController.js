@@ -31,7 +31,6 @@ exports.getOverview = async (_req, res) => {
     const tutors = await Tutor.find().lean();
     const featuredTutors = tutors
       .sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0) || Number(b.reviewCount || 0) - Number(a.reviewCount || 0))
-      .slice(0, 3)
       .map((tutor) => ({
         _id: tutor._id,
         name: tutor.fullName || tutor.name || 'Giảng viên TutorCenter',

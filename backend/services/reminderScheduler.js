@@ -32,8 +32,9 @@ const runLessonReminderCheck = async (now = new Date()) => {
 
   for (const student of students) {
     for (const enrollment of student.enrollments) {
-      if (enrollment.status === 'pending' || enrollment.status === 'rejected') continue;
-      if (!Number.isInteger(enrollment.dayOfWeek) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(enrollment.startTime || '')) continue;
+      if (enrollment.status !== 'active' || enrollment.paymentStatus !== 'paid') continue;
+      const scheduledDays = enrollment.daysOfWeek?.length ? enrollment.daysOfWeek : [enrollment.dayOfWeek];
+      if (!scheduledDays.some(Number.isInteger) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(enrollment.startTime || '')) continue;
 
       const timeZone = enrollment.timeZone || 'Asia/Ho_Chi_Minh';
       let localTarget;
@@ -44,7 +45,7 @@ const runLessonReminderCheck = async (now = new Date()) => {
         continue;
       }
 
-      if (localTarget.dayOfWeek !== enrollment.dayOfWeek || localTarget.time !== enrollment.startTime) continue;
+      if (!scheduledDays.includes(localTarget.dayOfWeek) || localTarget.time !== enrollment.startTime) continue;
       if (enrollment.startDate && localTarget.date < enrollment.startDate) continue;
       if (enrollment.endDate && localTarget.date > enrollment.endDate) continue;
 

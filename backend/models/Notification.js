@@ -4,7 +4,7 @@ const notificationSchema = new mongoose.Schema({
   recipientId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   type: {
     type: String,
-    enum: ['lesson_reminder', 'enrollment_accepted', 'enrollment_rejected', 'lesson_completed', 'lesson_reviewed'],
+    enum: ['lesson_reminder', 'enrollment_accepted', 'enrollment_rejected', 'lesson_completed', 'lesson_reviewed', 'tuition_payment_confirmed'],
     required: true,
   },
   title: { type: String, required: true, trim: true },

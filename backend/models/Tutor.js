@@ -13,6 +13,8 @@ const tutorSchema = new mongoose.Schema({
   rating: mongoose.Schema.Types.Mixed,
   reviewCount: Number,
   price: mongoose.Schema.Types.Mixed,
+  pricePerSession: mongoose.Schema.Types.Mixed,
+  sessionsPerCourse: mongoose.Schema.Types.Mixed,
   pricePer25Min: mongoose.Schema.Types.Mixed,
   teachingForm: String,
   'teaching form': String,
