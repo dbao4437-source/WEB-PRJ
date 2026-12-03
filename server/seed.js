@@ -65,8 +65,8 @@ function validateTutorSeedData() {
   const uniquePhones = new Map()
   const uniqueEmails = new Map()
 
-  if (tutorsToSeed.length !== 20) {
-    addError('Dữ liệu seed', 'số lượng', `cần đúng 20 gia sư, hiện có ${tutorsToSeed.length}.`)
+  if (tutorsToSeed.length !== 24) {
+    addError('Dữ liệu seed', 'số lượng', `cần đúng 24 gia sư, hiện có ${tutorsToSeed.length}.`)
   }
 
   for (const sample of tutorsToSeed) {
