@@ -1,0 +1,992 @@
+import React, { useState, useEffect, useRef, useId } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  CalendarDays,
+  Search,
+  BookOpen,
+  User,
+  Sparkles,
+  CheckCircle2,
+  GraduationCap,
+  Save,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  Wallet,
+  Download,
+  FileText,
+} from 'lucide-react';
+import './StudentDashboard.css';
+import './TutorDashboard.css';
+import AppSidebar from './components/AppSidebar';
+import StudentPayments from './features/enrollments/components/StudentPayments';
+import { useAuth } from './context/AuthContext.jsx';
+import TutorList from './pages/TutorList.jsx';
+import TutorProfile from './pages/TutorProfile.jsx';
+
+type ClassMaterial = {
+  _id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  uploadedAt: string;
+};
+
+type Enrollment = {
+  _id: string;
+  tutorName: string;
+  subject: string;
+  className: string;
+  dayOfWeek?: number;
+  daysOfWeek?: number[];
+  startTime?: string;
+  startDate?: string;
+  endDate?: string;
+  durationMinutes?: number;
+  feePerSession?: number;
+  totalSessions?: number;
+  tuitionFee?: number;
+  paymentStatus?: 'unpaid' | 'pending_confirmation' | 'paid';
+  paymentSubmittedAt?: string | null;
+  paidAt?: string | null;
+  meetingLink?: string;
+  curriculumLink?: string;
+  attendanceStatus?: string;
+  materials?: ClassMaterial[];
+  status?: string;
+};
+
+const canAccessLessons = (enrollment: Enrollment) =>
+  enrollment.status === 'active' && enrollment.paymentStatus === 'paid';
+const enrollmentBadge = (item: Enrollment) =>
+  canAccessLessons(item) ? 'active' : item.status === 'rejected' ? 'rejected' : 'pending';
+const enrollmentLabel = (item: Enrollment) => {
+  if (item.status === 'pending') return 'Chờ duyệt lớp';
+  if (item.status === 'rejected') return 'Yêu cầu chưa được nhận';
+  if (item.paymentStatus === 'pending_confirmation') return 'Chờ xác nhận học phí';
+  return canAccessLessons(item) ? 'Đang học' : 'Chờ thanh toán học phí';
+};
+
+const namesForModal = ['Chủ Nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
+const getEnrollmentDaysLabel = (days?: number[], fallbackDay?: number) =>
+  (days?.length ? days : [fallbackDay])
+    .filter((day): day is number => Number.isInteger(day))
+    .map((day) => namesForModal[day])
+    .join(' & ');
+const getLocalDateKey = (date: Date) => {
+  const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return localDate.toISOString().slice(0, 10);
+};
+const countWeeklySessions = (startDate: string, endDate: string, dayOfWeek: number) => {
+  if (!startDate || !endDate || startDate > endDate) return 0;
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate}T00:00:00Z`);
+  const firstWeekday = new Date(start).getUTCDay();
+  const offset = (dayOfWeek - firstWeekday + 7) % 7;
+  const firstSession = start + offset * 86400000;
+  return firstSession > end ? 0 : Math.floor((end - firstSession) / 604800000) + 1;
+};
+const getEndDateForSessions = (startDate: string, days: number[], sessionCount: number) => {
+  if (!startDate || !days.length || sessionCount <= 0) return '';
+  const date = new Date(`${startDate}T00:00:00Z`);
+  let count = 0;
+  for (let offset = 0; offset < 4000; offset += 1) {
+    if (days.includes(date.getUTCDay())) count += 1;
+    if (count >= sessionCount) return date.toISOString().slice(0, 10);
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+  return '';
+};
+const countSessionsForDays = (start: string, end: string, days: number[]) =>
+  days.reduce((total, day) => total + countWeeklySessions(start, end, day), 0);
+const formatVnd = (amount: number) => `${Math.round(amount).toLocaleString('vi-VN')} ₫`;
+
+type BookingSelectOption<T extends string | number> = {
+  label: string;
+  value: T;
+};
+
+function BookingSelect<T extends string | number>({
+  label,
+  value,
+  options,
+  onChange
+}: {
+  label: string;
+  value: T;
+  options: BookingSelectOption<T>[];
+  onChange: (value: T) => void;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const selectId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !containerRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen) optionRefs.current[activeIndex]?.focus();
+  }, [activeIndex, isOpen]);
+
+  const openSelect = () => {
+    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    setIsOpen(true);
+  };
+
+  const moveFocus = (index: number) => {
+    const nextIndex = Math.max(0, Math.min(options.length - 1, index));
+    setActiveIndex(nextIndex);
+    optionRefs.current[nextIndex]?.focus();
+  };
+
+  return (
+    <div className="booking-field-select-wrap" ref={containerRef}>
+      <button
+        ref={triggerRef}
+        type="button"
+        className="booking-select-trigger"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={selectId}
+        onClick={() => isOpen ? setIsOpen(false) : openSelect()}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            if (!isOpen) openSelect();
+          }
+        }}
+      >
+        <span>{options[selectedIndex]?.label ?? 'Chọn'}</span>
+        <ChevronDown size={16} aria-hidden="true"/>
+      </button>
+      {isOpen && (
+        <div className="booking-select-menu" id={selectId} role="listbox" aria-label={label}>
+          {options.map((option, index) => (
+            <button
+              key={option.value}
+              ref={(element) => { optionRefs.current[index] = element; }}
+              type="button"
+              role="option"
+              aria-selected={option.value === value}
+              className={`booking-select-option${option.value === value ? ' selected' : ''}`}
+              onClick={() => {
+                onChange(option.value);
+                setIsOpen(false);
+                triggerRef.current?.focus();
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'ArrowDown') {
+                  event.preventDefault();
+                  moveFocus(index + 1);
+                } else if (event.key === 'ArrowUp') {
+                  event.preventDefault();
+                  moveFocus(index - 1);
+                } else if (event.key === 'Home') {
+                  event.preventDefault();
+                  moveFocus(0);
+                } else if (event.key === 'End') {
+                  event.preventDefault();
+                  moveFocus(options.length - 1);
+                } else if (event.key === 'Escape') {
+                  event.preventDefault();
+                  setIsOpen(false);
+                  triggerRef.current?.focus();
+                }
+              }}
+            >
+              <span>{option.label}</span>
+              {option.value === value && <CheckCircle2 size={16} aria-hidden="true"/>}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function StudentDashboard({ viewingTutorId = '' }: { viewingTutorId?: string } = {}) {
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { logout: authLogout, updateUser } = useAuth();
+  const initialTab = viewingTutorId
+    ? 'tutors'
+    : state?.studentTab === 'payments'
+      ? 'payments'
+      : (searchParams.get('tab') || 'overview');
+  const [activeTab, setActiveTabState] = useState(initialTab);
+
+  useEffect(() => {
+    if (viewingTutorId) {
+      setActiveTabState('tutors');
+      return;
+    }
+    const tabFromUrl = searchParams.get('tab') || (state?.studentTab === 'payments' ? 'payments' : 'overview');
+    setActiveTabState(tabFromUrl);
+  }, [viewingTutorId, searchParams, state?.studentTab]);
+
+  const setActiveTab = (tab: string) => {
+    if (viewingTutorId) {
+      navigate(tab === 'overview' ? '/' : `/?tab=${tab}`);
+      return;
+    }
+    setActiveTabState(tab);
+    setSearchParams(tab === 'overview' ? {} : { tab }, { replace: true, state: null });
+  };
+  const [enrollments, setEnrollments] = useState<Enrollment[]>([]);
+  const [selectedLesson, setSelectedLesson] = useState<Enrollment | null>(null);
+  const [selectedLessonDate, setSelectedLessonDate] = useState<Date | null>(null);
+  const [downloadingMaterialId, setDownloadingMaterialId] = useState('');
+  const [materialDownloadError, setMaterialDownloadError] = useState('');
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [bookingTutor, setBookingTutor] = useState<any>(null);
+  const [bookingDay, setBookingDay] = useState(1);
+  const [bookingSecondDay, setBookingSecondDay] = useState(4);
+  const [bookingTime, setBookingTime] = useState('18:00');
+  const [bookingStartDate, setBookingStartDate] = useState(() => getLocalDateKey(new Date()));
+  const [bookingSubject, setBookingSubject] = useState('');
+  const [bookingMessage, setBookingMessage] = useState('');
+  const [overviewData, setOverviewData] = useState<any>(null);
+  const [overviewError, setOverviewError] = useState('');
+  const [brokenFacultyImages, setBrokenFacultyImages] = useState<Record<string, boolean>>({});
+  const facultyTrackRef = useRef<HTMLDivElement | null>(null);
+  const facultyScrollTsRef = useRef(0);
+  const facultyDragStartXRef = useRef<number | null>(null);
+  const facultyDraggedRef = useRef(false);
+  const [canPrevFaculty, setCanPrevFaculty] = useState(false);
+  const [canNextFaculty, setCanNextFaculty] = useState(false);
+
+  const scrollFacultyBy = (direction: -1 | 1) => {
+    const track = facultyTrackRef.current;
+    if (!track) return;
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({
+      left: direction * (track.clientWidth + 18),
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    const track = facultyTrackRef.current;
+    if (!track) {
+      setCanPrevFaculty(false);
+      setCanNextFaculty(false);
+      return;
+    }
+
+    let rafId = 0;
+    const updateNavState = () => {
+      rafId = 0;
+      setCanPrevFaculty(track.scrollLeft > 4);
+      setCanNextFaculty(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+    };
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateNavState);
+    };
+    const handleScroll = () => {
+      facultyScrollTsRef.current = Date.now();
+      scheduleUpdate();
+    };
+
+    updateNavState();
+    track.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      track.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [overviewData?.featuredTutors?.length, activeTab]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/overview')
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error('Không thể tải trang tổng quan.');
+        if (!cancelled) setOverviewData(result.data);
+      })
+      .catch(() => { if (!cancelled) setOverviewError('Không thể tải trang tổng quan. Vui lòng thử lại.'); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const saveEnrollment = async () => {
+    if (!bookingTutor) return;
+    const subject = bookingSubject.trim() || bookingTutor.subjectsTaught?.[0] || bookingTutor.subjects?.[0] || '';
+    if (!subject) { setBookingMessage('Vui lòng nhập môn học.'); return; }
+    if (!bookingStartDate || !bookingEndDate) {
+      setBookingMessage('Không thể tính ngày kết thúc khóa học.');
+      return;
+    }
+    try {
+      const response = await fetch('/api/auth/enrollments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
+        body: JSON.stringify({
+          tutorId: bookingTutor._id,
+          subject,
+          dayOfWeek: bookingDay,
+          daysOfWeek: [bookingDay, bookingSecondDay],
+          startTime: bookingTime,
+          startDate: bookingStartDate,
+          endDate: bookingEndDate,
+          timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Không thể đăng ký lớp');
+      setEnrollments((items) => [...items, result.data]);
+      setBookingTutor(null);
+      setBookingMessage('Đã xếp lịch lớp học thành công.');
+    } catch (error) {
+      setBookingMessage(error instanceof Error ? error.message : 'Không thể gửi yêu cầu đăng ký.');
+    }
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    fetch('/api/auth/profile', { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (response) => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || 'Unable to load student profile');
+        const user = result.data;
+        setStudentInfo((current) => ({ ...current, name: user.fullName || '', email: user.email || '', phone: user.phone || '', gender: user.gender || '', birthYear: user.birthYear ? String(user.birthYear) : '', grade: user.grade || '', parentName: user.parentName || '', parentPhone: user.parentPhone || '' }));
+        setEnrollments(Array.isArray(user.enrollments) ? user.enrollments : []);
+      })
+      .catch((error) => console.error('Unable to load student schedule:', error));
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== 'courses' && activeTab !== 'payments' && activeTab !== 'schedule') return;
+    let cancelled = false;
+    const refreshStudentClasses = async () => {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+      try {
+        const response = await fetch('/api/auth/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const result = await response.json();
+        if (!response.ok || cancelled) return;
+        if (Array.isArray(result.data?.enrollments)) {
+          const updatedEnrollments = result.data.enrollments as Enrollment[];
+          setEnrollments(updatedEnrollments);
+          setSelectedLesson((current) => current
+            ? updatedEnrollments.find((item) => item._id === current._id) || current
+            : current);
+        }
+      } catch {
+        // Keep the current class list if a background refresh temporarily fails.
+      }
+    };
+    void refreshStudentClasses();
+    const interval = window.setInterval(() => void refreshStudentClasses(), 20000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [activeTab]);
+
+  const handleDownloadClassMaterial = async (enrollment: Enrollment, material: ClassMaterial) => {
+    setDownloadingMaterialId(material._id);
+    setMaterialDownloadError('');
+    try {
+      const response = await fetch(`/api/auth/students/${localStorage.getItem('userId')}/enrollments/${enrollment._id}/materials/${material._id}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
+      });
+      if (!response.ok) {
+        const result = await response.json();
+        throw new Error(result.message || 'Không thể tải tài liệu.');
+      }
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = material.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setMaterialDownloadError(error instanceof Error ? error.message : 'Không thể tải tài liệu.');
+    } finally {
+      setDownloadingMaterialId('');
+    }
+  };
+
+  // State quản lý form thông tin hồ sơ học viên/phụ huynh
+  const [studentInfo, setStudentInfo] = useState({
+    name: localStorage.getItem('userName') || '',
+    email: localStorage.getItem('userEmail') || '',
+    phone: '',
+    gender: '',
+    birthYear: '',
+    grade: '',
+    parentName: '',
+    parentPhone: ''
+  });;
+
+  // GỌI API LƯU THNG TIN THẬT XUỐNG MONGODB
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    try {
+      const response = await fetch('/api/auth/profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}` // Gửi km token xc thực của user
+        },
+        body: JSON.stringify({ fullName: studentInfo.name, phone: studentInfo.phone, gender: studentInfo.gender, birthYear: studentInfo.birthYear ? Number(studentInfo.birthYear) : null, grade: studentInfo.grade, parentName: studentInfo.parentName, parentPhone: studentInfo.parentPhone })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        setStudentInfo((current) => ({ ...current, name: result.data.fullName || current.name, phone: result.data.phone || '', gender: result.data.gender || '', birthYear: result.data.birthYear ? String(result.data.birthYear) : '', grade: result.data.grade || '', parentName: result.data.parentName || '', parentPhone: result.data.parentPhone || '' }));
+        localStorage.setItem('userName', result.data.fullName || '');
+        updateUser({ name: result.data.fullName || studentInfo.name });
+        alert('Đã lưu hồ sơ.');
+      } else {
+        alert(result.message || 'Không thể lưu hồ sơ.');
+      }
+    } catch (error) {
+      console.error('Lỗi kết nối server:', error);
+      alert('Không thể lưu hồ sơ. Vui lòng thử lại.');
+    }
+  };
+
+  const handleLogout = () => {
+    authLogout();
+    navigate('/login');
+  };
+
+  const visibleEnrollments = enrollments.filter((item) => item.status !== 'rejected');
+  const activeEnrollments = visibleEnrollments.filter(canAccessLessons);
+  const registeredSubjects = Array.from(visibleEnrollments.reduce((subjects, item) => {
+    const name = item.subject.trim().normalize('NFC');
+    const key = name.toLocaleLowerCase('vi-VN');
+    if (name && !subjects.has(key)) subjects.set(key, name);
+    return subjects;
+  }, new Map<string, string>()).values());
+  const bookingDurationMinutes = 90;
+  const bookingFeePerSession = Math.round(Number(bookingTutor?.pricePerSession || Number(bookingTutor?.pricePer25Min || 0) * bookingDurationMinutes / 25));
+  const bookingDays = [Number(bookingDay), Number(bookingSecondDay)];
+  const bookingEndDate = getEndDateForSessions(bookingStartDate, bookingDays, Number(bookingTutor?.sessionsPerCourse || 0));
+  const bookingScheduledSessionCount = countSessionsForDays(bookingStartDate, bookingEndDate, bookingDays);
+  const bookingUsesConfiguredSessionCount = Number(bookingTutor?.sessionsPerCourse) > 0;
+  const bookingTotalSessions = bookingUsesConfiguredSessionCount
+    ? Number(bookingTutor.sessionsPerCourse)
+    : bookingScheduledSessionCount;
+  const bookingDateRangeFitsCourse = !bookingUsesConfiguredSessionCount || bookingTotalSessions === bookingScheduledSessionCount;
+  const bookingCourseTotal = bookingFeePerSession * bookingTotalSessions;
+
+  const navigation = [
+    { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
+    { id: 'schedule', label: 'Lịch học', icon: CalendarDays },
+    { id: 'tutors', label: 'Tìm gia sư', icon: Search },
+    { id: 'courses', label: 'Lớp học', icon: BookOpen },
+    { id: 'payments', label: 'Học phí', icon: Wallet },
+    { id: 'profile', label: 'Tài khoản', icon: User },
+  ];
+
+  return (
+    <div className="student-dashboard tutor-dashboard">
+      <AppSidebar
+        items={navigation}
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onLogoClick={() => setActiveTab('overview')}
+        onLogout={handleLogout}
+        navAriaLabel="Điều hướng chính"
+      />
+
+      <div className="tutor-workspace">
+        <header className="tutor-topbar">
+          <div className="tutor-topbar-brand">
+            <div className="tutor-brand-icon"><GraduationCap size={19}/></div>
+            <div><strong>TutorCenter</strong><span>Không gian học viên</span></div>
+          </div>
+          <div className="tutor-topbar-user">
+            <span>{studentInfo.name || 'Học viên / Phụ huynh'}</span>
+            <div className="tutor-topbar-avatar"><User size={17}/></div>
+          </div>
+        </header>
+
+      <main className="tutor-main student-main">
+
+        {activeTab === 'schedule' && (() => {
+          const monday = new Date(); monday.setHours(0,0,0,0); monday.setDate(monday.getDate()-((monday.getDay()+6)%7)+weekOffset*7);
+          const days=Array.from({length:7},(_,i)=>{const d=new Date(monday);d.setDate(d.getDate()+i);return d;});
+          const names=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ Nhật'];
+          const slots=['08:00','10:00','14:00','18:00','20:00'];
+          const end=(t:string)=>{const [h,m]=t.split(':').map(Number);const d=new Date(2000,0,1,h,m+90);return d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',hour12:false});};
+          return <>
+            <div className="student-banner"><span className="banner-tag"><CalendarDays size={13}/> Lộ trình học tập 1 kèm 1</span><h1>Lịch học của tôi</h1><p>Theo dõi các buổi học đã đăng ký của bạn.</p></div>
+            <div className="student-toolbar"><div className="toolbar-left"><span>{'Tổng số lớp'}: {activeEnrollments.length}</span><button className="attendance-btn" onClick={()=>{const d=new Date();const lesson=activeEnrollments.find(x=>(x.daysOfWeek?.length?x.daysOfWeek:[x.dayOfWeek]).includes(d.getDay()));if(lesson)setSelectedLesson(lesson);}}><CheckCircle2 size={15}/> {'Xem buổi học hôm nay'}</button></div><div className="week-switch"><button className="week-btn" onClick={()=>setWeekOffset(x=>x-1)}>Tuần trước</button><button className={`week-btn ${weekOffset===0?'active':''}`} onClick={()=>setWeekOffset(0)}>Tuần này</button><button className="week-btn" onClick={()=>setWeekOffset(x=>x+1)}>Tuần sau</button></div></div>
+            <div className="schedule-table-wrapper"><div className="schedule-header-row"><div>Khung giờ</div>{days.map((d,i)=><div key={i}>{names[i]}<span>{d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})}</span></div>)}</div>
+              {slots.map(t=><div key={t} className="schedule-slot-row"><div className="slot-time">{t} - {end(t)}</div>{days.map((d,i)=>{const lesson=activeEnrollments.find(x=>(x.daysOfWeek?.length?x.daysOfWeek:[x.dayOfWeek]).includes(d.getDay())&&x.startTime===t&&(!x.startDate||getLocalDateKey(d)>=x.startDate)&&(!x.endDate||getLocalDateKey(d)<=x.endDate));return <div key={i}>{lesson?<button className={`lesson-card-${lesson.attendanceStatus==='attended'?'mint':'blue'}`} onClick={()=>{setSelectedLessonDate(d);setSelectedLesson(lesson);}} style={{width:'calc(100% - 8px)',cursor:'pointer'}}><b>{lesson.subject}</b><br/>GV. {lesson.tutorName}</button>:<span>?</span>}</div>;})}</div>)}
+              {activeEnrollments.length===0&&visibleEnrollments.length>0&&<p style={{padding:20,color:'#854D0E'}}>Lịch sẽ hiển thị sau khi lớp được duyệt và trung tâm xác nhận học phí.</p>}
+              {activeEnrollments.length===0&&visibleEnrollments.length===0&&<p style={{padding:20,color:'#854D0E'}}>Bạn chưa có lớp học. Lịch sẽ hiển thị sau khi các lớp được thêm và xác nhận.</p>}
+              {activeEnrollments.length>0&&activeEnrollments.every(x=>x.dayOfWeek===undefined||!x.startTime)&&<p style={{padding:20,color:'#854D0E'}}>Các lớp hiện tại chưa có ngày, giờ học. Bấm vào lớp trong danh sách khóa học để xem thông tin.</p>}
+            </div>
+          </>;
+        })()}
+        {activeTab === 'overview' && (
+          <section className="overview-page">
+            <section className="overview-hero">
+              <div className="overview-hero-copy">
+                <span className="overview-eyebrow"><Sparkles size={14} /> {overviewData?.eyebrow || 'TutorCenter'}</span>
+                <h1>Tìm gia sư, đặt lịch học</h1>
+                {overviewError && <p role="alert">{overviewError}</p>}
+                <div className="overview-hero-actions"><button className="overview-primary-button" onClick={() => setActiveTab('tutors')}>Khám phá gia sư</button><a className="overview-text-link" href="#overview-partners">Tìm hiểu trung tâm</a></div>
+                <div className="overview-hero-stats">{(overviewData?.stats || []).map((stat:any)=><div key={stat.label}><strong>{stat.value}</strong><span>{stat.label}</span></div>)}</div>
+              </div>
+              <div className="overview-hero-art" aria-hidden="true"><div className="overview-orbit overview-orbit-one"/><div className="overview-orbit overview-orbit-two"/><div className="overview-book-card"><BookOpen size={54}/></div><div className="overview-floating-cap"><GraduationCap size={23}/></div><div className="overview-floating-star"><Sparkles size={18}/></div></div>
+            </section>
+            <section id="overview-partners"><div className="overview-section-heading overview-partner-heading"><h2>Các trường đối tác</h2></div>
+              <div className="overview-partner-grid">
+                {(overviewData?.partners || []).slice().sort((a: any, b: any) => a.order - b.order).map((partner: any) => {
+                  const label = `${partner.code} - ${partner.description}`;
+                  return (
+                    <article className="overview-partner-card" key={partner.code} tabIndex={0} title={label} aria-label={label}>
+                      <img className="overview-partner-logo" src={partner.logo} alt={label} loading="lazy" />
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+            <section>
+              <div className="overview-section-heading">
+                <h2>Đội ngũ gia sư</h2>
+                <Link className="overview-view-all" to="/tutors">Xem tất cả gia sư</Link>
+              </div>
+              {(() => {
+                const featuredTutors = overviewData?.featuredTutors || [];
+                if (overviewData && featuredTutors.length === 0) {
+                  return <p className="overview-faculty-empty">Chưa có gia sư để hiển thị.</p>;
+                }
+                if (featuredTutors.length === 0) return null;
+                const isCentered = featuredTutors.length < 4;
+                return (
+                  <div className="overview-faculty-slider">
+                    <button
+                      type="button"
+                      className={`overview-faculty-nav overview-faculty-nav-prev${canPrevFaculty ? '' : ' is-hidden'}`}
+                      aria-label="Xem gia sư trước"
+                      aria-hidden={!canPrevFaculty}
+                      tabIndex={canPrevFaculty ? 0 : -1}
+                      onClick={() => scrollFacultyBy(-1)}
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                    <div
+                      ref={facultyTrackRef}
+                      className={`overview-faculty-track${isCentered ? ' is-centered' : ''}`}
+                      tabIndex={0}
+                      aria-label="Danh sách gia sư tiêu biểu"
+                      onPointerDown={(e) => {
+                        facultyDragStartXRef.current = e.clientX;
+                        facultyDraggedRef.current = false;
+                      }}
+                      onPointerMove={(e) => {
+                        if (facultyDragStartXRef.current !== null && Math.abs(e.clientX - facultyDragStartXRef.current) > 8) {
+                          facultyDraggedRef.current = true;
+                        }
+                      }}
+                      onPointerUp={() => {
+                        facultyDragStartXRef.current = null;
+                      }}
+                      onPointerCancel={() => {
+                        facultyDragStartXRef.current = null;
+                        facultyDraggedRef.current = false;
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowLeft') {
+                          e.preventDefault();
+                          scrollFacultyBy(-1);
+                        } else if (e.key === 'ArrowRight') {
+                          e.preventDefault();
+                          scrollFacultyBy(1);
+                        }
+                      }}
+                    >
+                      {featuredTutors.map((lecturer: any) => {
+                        const displayName = (lecturer.name || lecturer.fullName || 'Giảng viên TutorCenter').trim();
+                        const isKevin = displayName.toLowerCase().includes('kevin');
+                        const photoSrc = lecturer.avatar || (isKevin ? '/images/featured-lecturer.jpg' : '');
+                        const showPhoto = Boolean(photoSrc) && !brokenFacultyImages[lecturer._id];
+                        const initial = (displayName.split(/\s+/).slice(-1)[0]?.[0] || 'G').toUpperCase();
+
+                        const rawSubjects: string[] = Array.isArray(lecturer.subjectsTaught) && lecturer.subjectsTaught.length > 0
+                          ? lecturer.subjectsTaught
+                          : Array.isArray(lecturer.subjects)
+                            ? lecturer.subjects
+                            : [];
+                        const subjectLine = rawSubjects.length > 0
+                          ? `Gia sư môn ${rawSubjects.slice(0, 2).join(' · ')}${rawSubjects.length > 2 ? ` +${rawSubjects.length - 2}` : ''}`
+                          : lecturer.title || 'Gia sư TutorCenter';
+
+                        const ratingNum = Number(lecturer.rating || 0);
+                        const expNum = Number(lecturer.experienceYears || 0);
+                        const metaParts: string[] = [];
+                        if (ratingNum > 0) metaParts.push(`★ ${ratingNum}`);
+                        if (expNum > 0) metaParts.push(`${expNum} năm kinh nghiệm`);
+
+                        return (
+                          <Link
+                            className="overview-faculty-card"
+                            key={lecturer._id}
+                            to={`/tutors/${lecturer._id}`}
+                            aria-label={`Xem hồ sơ gia sư ${displayName}`}
+                            onClick={(e) => {
+                              if (facultyDraggedRef.current || Date.now() - facultyScrollTsRef.current < 250) {
+                                e.preventDefault();
+                                facultyDraggedRef.current = false;
+                              }
+                            }}
+                          >
+                            <div className="overview-faculty-avatar">
+                              {showPhoto ? (
+                                <img
+                                  src={photoSrc}
+                                  alt={displayName}
+                                  width={112}
+                                  height={112}
+                                  loading="lazy"
+                                  onError={() => setBrokenFacultyImages((prev) => ({ ...prev, [lecturer._id]: true }))}
+                                />
+                              ) : (
+                                <span className="overview-faculty-initial" aria-hidden="true">{initial}</span>
+                              )}
+                            </div>
+                            <h3>{displayName}</h3>
+                            <p className="overview-faculty-role">{subjectLine}</p>
+                            {lecturer.bio && <p className="overview-faculty-bio">{lecturer.bio}</p>}
+                            {metaParts.length > 0 && <span className="overview-faculty-meta">{metaParts.join(' · ')}</span>}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      className={`overview-faculty-nav overview-faculty-nav-next${canNextFaculty ? '' : ' is-hidden'}`}
+                      aria-label="Xem gia sư tiếp theo"
+                      aria-hidden={!canNextFaculty}
+                      tabIndex={canNextFaculty ? 0 : -1}
+                      onClick={() => scrollFacultyBy(1)}
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+                  </div>
+                );
+              })()}
+            </section>
+          </section>
+        )}
+
+        {activeTab === 'tutors' && (
+          viewingTutorId ? (
+            <TutorProfile
+              tutorIdProp={viewingTutorId}
+              onBook={(tutor: any) => {
+                setBookingMessage('');
+                setBookingSubject(tutor.subjects?.[0] || '');
+                const freeSlots: Array<{ day: string; shift: string }> = Array.isArray(tutor.availability) ? tutor.availability : [];
+                const dayToNum: Record<string, number> = {
+                  'Chủ Nhật': 0,
+                  'Thứ 2': 1,
+                  'Thứ 3': 2,
+                  'Thứ 4': 3,
+                  'Thứ 5': 4,
+                  'Thứ 6': 5,
+                  'Thứ 7': 6,
+                };
+                const shiftToTime: Record<string, string> = {
+                  'Sáng': '08:00',
+                  'Chiều': '14:00',
+                  'Tối': '18:00',
+                };
+                if (freeSlots.length > 0) {
+                  const byShift = new Map<string, number[]>();
+                  for (const slot of freeSlots) {
+                    const dayNum = dayToNum[slot.day];
+                    if (dayNum === undefined) continue;
+                    const arr = byShift.get(slot.shift) || [];
+                    if (!arr.includes(dayNum)) arr.push(dayNum);
+                    byShift.set(slot.shift, arr);
+                  }
+                  const preferred = Array.from(byShift.entries()).find(([, days]) => days.length >= 2)
+                    || Array.from(byShift.entries())[0];
+                  if (preferred) {
+                    const [shiftName, days] = preferred;
+                    setBookingTime(shiftToTime[shiftName] || '18:00');
+                    setBookingDay(days[0]);
+                    setBookingSecondDay(days[1] ?? days[0]);
+                  }
+                }
+                setBookingTutor({
+                  ...tutor,
+                  _id: tutor._id || tutor.id,
+                  availability: freeSlots,
+                  busySlots: Array.isArray(tutor.busySlots) ? tutor.busySlots : [],
+                  bookedSlots: Array.isArray(tutor.bookedSlots) ? tutor.bookedSlots : [],
+                  pricePerSession: tutor.pricePerSession || Math.round((Number(tutor.fee || tutor.hourlyRate || 0)) * 1.5),
+                });
+              }}
+            />
+          ) : (
+            <TutorList />
+          )
+        )}
+
+        {activeTab === 'courses' && (
+          <section className="student-courses-panel">
+            <h2>Lớp học của tôi</h2>
+            {enrollments.length === 0 ? <p>Bạn chưa có lớp học nào.</p> : <div className="student-enrollment-list">{enrollments.map((item) => <article className="student-enrollment-card" key={item._id}>
+              <strong>{item.className} · {item.subject}</strong>
+              <span className={`enrollment-status enrollment-status-${enrollmentBadge(item)}`}>{enrollmentLabel(item)}</span>
+              <p>Gia sư: {item.tutorName}</p>{item.feePerSession ? <p>Học phí mỗi buổi: {formatVnd(item.feePerSession)}</p> : <p>Chưa có báo giá cho lớp đăng ký cũ.</p>}{item.feePerSession ? <p>Tổng khóa: {item.totalSessions || 0} buổi · {formatVnd(item.tuitionFee || 0)}</p> : null}
+              <p>Lịch hằng tuần: {item.dayOfWeek !== undefined ? getEnrollmentDaysLabel(item.daysOfWeek, item.dayOfWeek) : 'Chưa xếp'} · {item.startTime || 'Chưa xếp giờ'}</p>
+              <p>Thời hạn: {item.startDate || 'Chưa có ngày bắt đầu'} – {item.endDate || 'Chưa có ngày kết thúc'}</p>
+              <button className="btn-outline-custom" onClick={() => { setSelectedLessonDate(null); setMaterialDownloadError(''); setSelectedLesson(item); }}>Xem thông tin lớp</button>
+            </article>)}</div>}
+          </section>
+        )}
+
+        {activeTab === 'payments' && <StudentPayments enrollments={enrollments} />}
+
+        {activeTab === 'profile' && (
+          <section className="student-profile-panel">
+            <header className="student-profile-heading"><User size={22} color="#CA8A04"/><div><h2>Hồ sơ học viên &amp; phụ huynh</h2><p>Quản lý thông tin cá nhân, liên hệ và bảo mật tài khoản học tập của bạn.</p></div></header>
+            <form onSubmit={handleSaveProfile} className="student-profile-form">
+              <label>Họ và tên học viên<input type="text" value={studentInfo.name} onChange={(event)=>setStudentInfo({...studentInfo,name:event.target.value})} required /></label>
+              <label>Email đăng nhập<input type="email" value={studentInfo.email} disabled /></label>
+              <label>Số điện thoại học viên<input type="tel" value={studentInfo.phone} onChange={(event)=>setStudentInfo({...studentInfo,phone:event.target.value})} /></label>
+              <div className="student-profile-form-field">
+                <span>Giới tính</span>
+                <BookingSelect
+                  label="Giới tính"
+                  value={studentInfo.gender}
+                  options={[{ label: 'Chọn giới tính', value: '' }, { label: 'Nam', value: 'Nam' }, { label: 'Nữ', value: 'Nữ' }, { label: 'Khác', value: 'Khác' }]}
+                  onChange={(gender) => setStudentInfo({...studentInfo,gender})}
+                />
+              </div>
+              <label>Năm sinh<input type="number" min="1900" max={new Date().getFullYear()} placeholder="Ví dụ: 2007" value={studentInfo.birthYear} onChange={(event)=>setStudentInfo({...studentInfo,birthYear:event.target.value})} /></label>
+              <label>Cấp học / khối lớp<input type="text" value={studentInfo.grade} onChange={(event)=>setStudentInfo({...studentInfo,grade:event.target.value})} /></label>
+              <label>Họ tên phụ huynh<input type="text" value={studentInfo.parentName} onChange={(event)=>setStudentInfo({...studentInfo,parentName:event.target.value})} /></label>
+              <label>Số điện thoại phụ huynh<input type="tel" value={studentInfo.parentPhone} onChange={(event)=>setStudentInfo({...studentInfo,parentPhone:event.target.value})} /></label>
+              <button type="submit" className="btn-primary-custom"><Save size={16}/> Lưu thay đổi thông tin</button>
+            </form>
+            <section className="student-profile-subjects">
+              <header>
+                <div><h3>Môn học đã đăng ký</h3><p>Các môn đã đăng ký hoặc đang chờ gia sư xác nhận.</p></div>
+                <span>{registeredSubjects.length} môn</span>
+              </header>
+              {registeredSubjects.length === 0 ? <p>Bạn chưa đăng ký môn học nào.</p> : (
+                <div className="student-profile-subject-list">
+                  {registeredSubjects.map((subject) => (
+                    <span className="student-profile-subject" key={subject}><CheckCircle2 size={16}/>{subject}</span>
+                  ))}
+                </div>
+              )}
+            </section>
+            <div className="student-profile-enrollments">
+              <h3>Lớp học &amp; yêu cầu đăng ký</h3>
+              {enrollments.length === 0 ? <p>Bạn chưa đăng ký lớp học nào.</p> : enrollments.map((item) => (
+                <article key={item._id}>
+                  <strong>{item.className} · {item.subject}</strong>
+                  <span className={`enrollment-status enrollment-status-${enrollmentBadge(item)}`}>{enrollmentLabel(item)}</span>
+                  <span>Gia sư: {item.tutorName}</span>
+                  <span>Lịch: {getEnrollmentDaysLabel(item.daysOfWeek, item.dayOfWeek) || 'Chưa xếp'} · {item.startTime || 'Chưa xếp giờ'}</span>
+                  <span>Thời hạn: {item.startDate || 'Chưa có ngày bắt đầu'} – {item.endDate || 'Chưa có ngày kết thúc'}</span>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+
+      {bookingTutor && (() => {
+        const weekDayOptions = [
+          { label: 'Thứ 2', value: 1 },
+          { label: 'Thứ 3', value: 2 },
+          { label: 'Thứ 4', value: 3 },
+          { label: 'Thứ 5', value: 4 },
+          { label: 'Thứ 6', value: 5 },
+          { label: 'Thứ 7', value: 6 },
+          { label: 'Chủ Nhật', value: 0 },
+        ];
+        const dayNamesVi = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+        const getShiftFromTime = (time: string) => {
+          const hour = Number(String(time || '18:00').split(':')[0]);
+          if (hour < 12) return 'Sáng';
+          if (hour < 18) return 'Chiều';
+          return 'Tối';
+        };
+        const occupiedSet = new Set<string>([
+          ...(Array.isArray(bookingTutor.busySlots) ? bookingTutor.busySlots : []).map((s: any) => `${s.day}|${s.shift}`),
+          ...(Array.isArray(bookingTutor.bookedSlots) ? bookingTutor.bookedSlots : []).map((s: any) => `${s.day}|${s.shift}`),
+        ]);
+        const freeAvailabilityList: Array<{ day: string; shift: string }> = Array.isArray(bookingTutor.availability) && bookingTutor.availability.length > 0
+          ? bookingTutor.availability.filter((s: any) => !occupiedSet.has(`${s.day}|${s.shift}`))
+          : (() => {
+              const all: Array<{ day: string; shift: string }> = [];
+              for (const d of weekDayOptions) {
+                for (const sh of ['Sáng', 'Chiều', 'Tối']) {
+                  if (!occupiedSet.has(`${d.label}|${sh}`)) all.push({ day: d.label, shift: sh });
+                }
+              }
+              return all;
+            })();
+        const selectedShift = getShiftFromTime(bookingTime);
+        const freeDaysForShift = weekDayOptions.filter(
+          (option) => !occupiedSet.has(`${dayNamesVi[option.value]}|${selectedShift}`),
+        );
+        const secondDayOptions = freeDaysForShift.filter((option) => option.value !== bookingDay);
+        const hasValidFreePair = freeDaysForShift.length >= 2
+          && freeDaysForShift.some((o) => o.value === bookingDay)
+          && secondDayOptions.some((o) => o.value === bookingSecondDay);
+
+        return (
+        <div className="booking-modal-backdrop" onClick={() => setBookingTutor(null)}>
+          <section className="booking-modal" onClick={(event) => event.stopPropagation()}>
+            <header className="booking-modal-header"><div className="booking-modal-icon"><CalendarDays size={19}/></div><div><h2>Xếp lịch lớp học</h2><p>Chỉ hiển thị những ngày gia sư còn rảnh (không trùng ngày đã có lịch)</p></div><button className="booking-modal-close" onClick={() => setBookingTutor(null)}>×</button></header>
+            <div className="booking-tutor-summary"><span className="booking-tutor-avatar"><User size={18}/></span><div><small>GIA SƯ</small><strong>{bookingTutor.name || bookingTutor.fullName}</strong></div></div>
+            <div className="booking-modal-fields">
+              <label className="booking-field booking-field-subject"><span>Môn học</span><input value={bookingSubject} onChange={(event)=>setBookingSubject(event.target.value)} placeholder="Ví dụ: Toán học" required /></label>
+              <label className="booking-field"><span>Ngày bắt đầu</span><input type="date" value={bookingStartDate} min={getLocalDateKey(new Date())} max={bookingEndDate} onChange={(event)=>setBookingStartDate(event.target.value)} required /></label>
+              <label className="booking-field"><span>Ngày kết thúc (tự tính)</span><input type="date" value={bookingEndDate} readOnly required /></label>
+              <div className="booking-field booking-field-choice">
+                <span className="booking-field-choice-label"><CalendarDays size={15}/>Ngày học hàng tuần ({selectedShift})</span>
+                <BookingSelect
+                  label="Ngày học hàng tuần"
+                  value={bookingDay}
+                  options={freeDaysForShift}
+                  onChange={(day) => {
+                    setBookingDay(day);
+                    if (day === bookingSecondDay) {
+                      const nextSecond = freeDaysForShift.find((option) => option.value !== day);
+                      if (nextSecond) setBookingSecondDay(nextSecond.value);
+                    }
+                  }}
+                />
+                <BookingSelect
+                  label="Buổi thứ hai trong tuần"
+                  value={bookingSecondDay}
+                  options={secondDayOptions}
+                  onChange={setBookingSecondDay}
+                />
+              </div>
+              <div className="booking-field booking-field-choice">
+                <span className="booking-field-choice-label"><Clock3 size={15}/>Giờ bắt đầu</span>
+                <BookingSelect
+                  label="Giờ bắt đầu"
+                  value={bookingTime}
+                  options={['08:00','10:00','14:00','18:00','20:00'].map((time)=>({ label: `${time} (${getShiftFromTime(time)})`, value: time }))}
+                  onChange={(nextTime) => {
+                    setBookingTime(nextTime);
+                    const nextShift = getShiftFromTime(nextTime);
+                    const nextFreeDays = weekDayOptions.filter(
+                      (option) => !occupiedSet.has(`${dayNamesVi[option.value]}|${nextShift}`),
+                    );
+                    if (nextFreeDays.length > 0) {
+                      const firstDay = nextFreeDays.some((o) => o.value === bookingDay) ? bookingDay : nextFreeDays[0].value;
+                      setBookingDay(firstDay);
+                      const validSecond = nextFreeDays.find((o) => o.value === bookingSecondDay && o.value !== firstDay)
+                        || nextFreeDays.find((o) => o.value !== firstDay);
+                      if (validSecond) setBookingSecondDay(validSecond.value);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            <div style={{ margin: '14px 0', padding: '14px 16px', borderRadius: 14, background: '#fff9df', border: '1px solid #f5df8b', color: '#713f12' }}>
+              <strong>Dự tính học phí khóa học</strong>
+              <div style={{ marginTop: 6 }}>{formatVnd(bookingFeePerSession)} / buổi × {bookingTotalSessions} buổi = <strong>{formatVnd(bookingCourseTotal)}</strong></div>
+              <small>{bookingUsesConfiguredSessionCount
+                ? 'Trung tâm thiết lập học phí và số buổi. Mỗi buổi dài 90 phút.'
+                : 'Trung tâm chưa thiết lập số buổi cho khóa này.'}</small>
+            </div>
+            <div style={{ marginBottom: 12, padding: '12px 14px', borderRadius: 12, background: '#fffef7', border: '1px solid #f2e7c2' }}>
+              <strong style={{ display: 'block', marginBottom: 8, fontSize: 12, color: '#854d0e' }}>Lịch rảnh của gia sư trong tuần</strong>
+              {freeAvailabilityList.length === 0 ? (
+                <span style={{ fontSize: 12, color: '#9a8a70' }}>Gia sư hiện đã kín lịch cả tuần.</span>
+              ) : (
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, maxHeight: 110, overflowY: 'auto' }}>
+                  {freeAvailabilityList.map((slot, index) => (
+                    <span
+                      key={`${slot.day}-${slot.shift}-${index}`}
+                      style={{ padding: '4px 9px', borderRadius: 99, background: '#fef3c7', color: '#713f12', fontSize: 11, fontWeight: 700 }}
+                    >
+                      {slot.day} · {slot.shift}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {freeDaysForShift.length < 2 && (
+              <p className="booking-modal-message" role="alert">
+                Ca {selectedShift} hiện không đủ 2 ngày rảnh. Vui lòng đổi giờ bắt đầu sang ca khác.
+              </p>
+            )}
+            {bookingFeePerSession <= 0 && <p className="booking-modal-message" role="status">Trung tâm chưa thiết lập học phí cho khóa này.</p>}
+            {!bookingDateRangeFitsCourse && <p className="booking-modal-message" role="status">Khoảng ngày đã chọn chưa đủ dài cho số buổi của khóa học.</p>}
+            {bookingMessage&&<p className="booking-modal-message" role="status">{bookingMessage}</p>}
+            <footer className="booking-modal-footer"><button className="booking-cancel-button" onClick={()=>setBookingTutor(null)}>Hủy</button><button className="booking-confirm-button" onClick={saveEnrollment} disabled={bookingFeePerSession <= 0 || bookingTotalSessions <= 0 || !bookingDateRangeFitsCourse || !hasValidFreePair}><Save size={17}/> Xác nhận đăng ký</button></footer>
+          </section>
+        </div>
+        );
+      })()}
+      {selectedLesson && (
+        <div className="booking-modal-backdrop" onClick={()=>setSelectedLesson(null)}>
+          <section className="booking-modal lesson-details-modal" onClick={(event)=>event.stopPropagation()}>
+            <header className="booking-modal-header"><div className="booking-modal-icon"><CalendarDays size={19}/></div><div><h2>Thông tin lớp học</h2><p>Chi tiết lịch học của bạn</p></div><button className="booking-modal-close" onClick={()=>setSelectedLesson(null)}>×</button></header>
+            <div className="lesson-details-card"><small>CA HỌC</small><p>{selectedLessonDate?selectedLessonDate.toLocaleDateString('vi-VN',{weekday:'long',day:'2-digit',month:'2-digit',year:'numeric'}):getEnrollmentDaysLabel(selectedLesson.daysOfWeek, selectedLesson.dayOfWeek)} · {selectedLesson.startTime||'Chưa xếp giờ'} · {selectedLesson.durationMinutes||90} phút</p><small>Thời hạn: {selectedLesson.startDate||'Chưa có ngày bắt đầu'} – {selectedLesson.endDate||'Chưa có ngày kết thúc'}</small></div>
+            <div className="lesson-details-card"><small>HỌC SINH &amp; MÔN HỌC</small><h3>{studentInfo.name}</h3><p>Lớp {selectedLesson.className} · {selectedLesson.subject}</p><p>Gia sư: {selectedLesson.tutorName}</p><p>Điểm danh: {selectedLesson.attendanceStatus==='attended'?'Đã điểm danh':'Chưa điểm danh'}</p></div>
+            {canAccessLessons(selectedLesson) && (
+              <div className="lesson-details-links"><p>Phòng học: {selectedLesson.meetingLink?<a href={selectedLesson.meetingLink} target="_blank" rel="noreferrer">Mở phòng học</a>:'Chưa cập nhật'}</p><p>Giáo trình: {selectedLesson.curriculumLink?<a href={selectedLesson.curriculumLink} target="_blank" rel="noreferrer">Xem giáo trình</a>:'Chưa cập nhật'}</p></div>
+            )}
+            <div className="lesson-details-card student-class-materials">
+              <small>TÀI LIỆU LỚP HỌC</small>
+              {!canAccessLessons(selectedLesson) ? (
+                <p className="student-class-material-empty">Tài liệu sẽ mở sau khi lớp được duyệt và trung tâm xác nhận học phí.</p>
+              ) : selectedLesson.materials?.length ? (
+                <div className="student-class-material-list">
+                  {selectedLesson.materials.map((material) => (
+                    <div className="student-class-material-row" key={material._id}>
+                      <FileText size={16}/>
+                      <span><strong>{material.name}</strong><small>{material.size < 1024 * 1024 ? `${Math.max(1, Math.round(material.size / 1024))} KB` : `${(material.size / (1024 * 1024)).toFixed(1)} MB`}</small></span>
+                      <button type="button" disabled={downloadingMaterialId === material._id} onClick={() => void handleDownloadClassMaterial(selectedLesson, material)}>
+                        <Download size={15}/>{downloadingMaterialId === material._id ? 'Đang tải...' : 'Tải xuống'}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="student-class-material-empty">Gia sư chưa gửi tài liệu cho lớp này.</p>}
+              {materialDownloadError && <p className="student-class-material-error" role="alert">{materialDownloadError}</p>}
+            </div>
+            <footer className="booking-modal-footer"><button className="booking-cancel-button" onClick={()=>setSelectedLesson(null)}>Đóng</button></footer>
+          </section>
+        </div>
+      )}
+      </main>
+      </div>
+    </div>
+  );
+}

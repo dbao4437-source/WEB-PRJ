@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+server/.env
+server/uploads/*
+!server/uploads/.gitkeep
+backend/.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+.agent/
+.agents/
