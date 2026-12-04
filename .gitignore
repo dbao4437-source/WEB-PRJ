@@ -1,0 +1,14 @@
+# Bỏ qua thư mục thư viện (rất nặng, có thể cài lại bằng lệnh)
+node_modules/
+venv/
+__pycache__/
+vendor/
+
+# Bỏ qua file chứa mật khẩu, cấu hình bảo mật
+.env
+.env.local
+.env.production
+
+# Bỏ qua file hệ thống
+.DS_Store
+Thumbs.db
