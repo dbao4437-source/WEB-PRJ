@@ -31,8 +31,13 @@ exports.getAdminDashboard = async (_req, res) => {
       User.find().select('fullName email phone role status createdAt updatedAt').sort({ createdAt: -1 }).limit(50).lean(),
       User.find({ role: 'student' })
         .select('fullName grade enrollments').lean(),
+<<<<<<< HEAD
       User.find({ role: 'tutor' }).select('fullName email phone status title bio subjectsTaught educationLevel institution major tutorProfileId rating reviewCount pricePerSession pricePer25Min').lean(),
       Tutor.find().select('userId email pricePerSession pricePer25Min price').lean(),
+=======
+      User.find({ role: 'tutor' }).select('fullName email phone status title bio subjectsTaught educationLevel institution major tutorProfileId rating reviewCount pricePerSession sessionsPerCourse pricePer25Min').lean(),
+      Tutor.find().select('userId email pricePerSession sessionsPerCourse pricePer25Min price').lean(),
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       AdminAuditLog.find().sort({ createdAt: -1 }).limit(40).lean(),
     ]);
 
@@ -68,7 +73,10 @@ exports.getAdminDashboard = async (_req, res) => {
       meetingLink: enrollment.meetingLink || '',
       curriculumLink: enrollment.curriculumLink || '',
       sessions: enrollment.sessions || [],
+<<<<<<< HEAD
       cancellationRequests: enrollment.cancellationRequests || [],
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     })));
 
     const centerReceipts = classRows.filter((item) => item.paymentRecipient === 'center'
@@ -91,6 +99,10 @@ exports.getAdminDashboard = async (_req, res) => {
         pendingCount: tutorClasses.filter((item) => item.status === 'pending').length,
         pricePerSession: Number(profile?.pricePerSession || tutor.pricePerSession)
           || Math.round(Number(profile?.pricePer25Min || tutor.pricePer25Min || profile?.price || 0) * 90 / 25),
+<<<<<<< HEAD
+=======
+        sessionsPerCourse: Number(profile?.sessionsPerCourse || tutor.sessionsPerCourse || 0),
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       };
     });
     const alerts = classRows.flatMap((item) => {
@@ -144,6 +156,7 @@ exports.getAdminDashboard = async (_req, res) => {
   }
 };
 
+<<<<<<< HEAD
 exports.searchAdminAuditLogs = async (req, res) => {
   try {
     const searchTerm = typeof req.query.search === 'string' ? req.query.search.trim() : '';
@@ -194,6 +207,8 @@ exports.searchAdminAuditLogs = async (req, res) => {
   }
 };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 exports.updateAdminMeetingLink = async (req, res) => {
   try {
     const { studentId, enrollmentId } = req.params;
@@ -306,6 +321,20 @@ const countWeeklySessions = (startDate, endDate, dayOfWeek) => {
   return firstSession > end ? 0 : Math.floor((end - firstSession) / 604800000) + 1;
 };
 
+<<<<<<< HEAD
+=======
+const getCourseEndDate = (startDate, daysOfWeek, totalSessions) => {
+  let date = new Date(`${startDate}T00:00:00Z`);
+  let count = 0;
+  for (let offset = 0; offset < 4000; offset += 1) {
+    if (daysOfWeek.includes(date.getUTCDay())) count += 1;
+    if (count >= totalSessions) return date.toISOString().slice(0, 10);
+    date.setUTCDate(date.getUTCDate() + 1);
+  }
+  return '';
+};
+
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const syncStudentEnrollmentPricing = async (student) => {
   if (!student?.enrollments?.length) return false;
   const tutorIds = [...new Set(student.enrollments.map((item) => String(item.tutorId)).filter((id) => mongoose.isValidObjectId(id)))];
@@ -356,6 +385,7 @@ const getDateInTimeZone = (date, timeZone) => {
   return `${values.year}-${values.month}-${values.day}`;
 };
 
+<<<<<<< HEAD
 const getTimeInTimeZone = (date, timeZone) => {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone,
@@ -373,6 +403,8 @@ const addCalendarDays = (dateKey, days) => {
   return date.toISOString().slice(0, 10);
 };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const findAuthenticatedUser = async (identity) => {
   if (identity.id) {
     const userById = await User.findById(identity.id);
@@ -441,18 +473,33 @@ exports.syncStudentEnrollmentPricing = syncStudentEnrollmentPricing;
 exports.updateTutorCourseSettings = async (req, res) => {
   try {
     const { id } = req.params;
+<<<<<<< HEAD
     const { pricePerSession } = req.body || {};
     if (!mongoose.isObjectIdOrHexString(id)) {
       return res.status(400).json({ message: 'Mã gia sư không hợp lệ.' });
     }
     if (!Number.isSafeInteger(pricePerSession) || pricePerSession <= 0) {
       return res.status(400).json({ message: 'Nhập học phí một buổi là số nguyên dương.' });
+=======
+    const { pricePerSession, sessionsPerCourse } = req.body || {};
+    if (!mongoose.isObjectIdOrHexString(id)) {
+      return res.status(400).json({ message: 'Mã gia sư không hợp lệ.' });
+    }
+    if (!Number.isSafeInteger(pricePerSession) || pricePerSession <= 0
+      || !Number.isInteger(sessionsPerCourse) || sessionsPerCourse < 1 || sessionsPerCourse > 500
+      || !Number.isSafeInteger(pricePerSession * sessionsPerCourse)) {
+      return res.status(400).json({ message: 'Nhập học phí nguyên dương và số buổi từ 1 đến 500.' });
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     }
 
     const user = await User.findOne({ _id: id, role: 'tutor' });
     if (!user) return res.status(404).json({ message: 'Không tìm thấy tài khoản gia sư.' });
     const tutor = await ensureTutorProfile(user);
+<<<<<<< HEAD
     tutor.set({ pricePerSession });
+=======
+    tutor.set({ pricePerSession, sessionsPerCourse });
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     await tutor.save();
     await recordAdminActivity({
       actorId: req.user.id,
@@ -460,18 +507,31 @@ exports.updateTutorCourseSettings = async (req, res) => {
       targetType: 'user',
       targetId: user._id,
       targetLabel: user.fullName,
+<<<<<<< HEAD
       details: `Đã cập nhật học phí: ${pricePerSession.toLocaleString('vi-VN')} ₫/buổi`,
     });
     res.json({ success: true, data: { pricePerSession } });
   } catch (error) {
     console.error('Không thể lưu cấu hình khóa học:', error.message);
     res.status(500).json({ message: 'Không thể lưu học phí của gia sư.' });
+=======
+      details: `Đã cập nhật khóa học: ${pricePerSession.toLocaleString('vi-VN')} ₫/buổi · ${sessionsPerCourse} buổi/khóa`,
+    });
+    res.json({ success: true, data: { pricePerSession, sessionsPerCourse } });
+  } catch (error) {
+    console.error('Không thể lưu cấu hình khóa học:', error.message);
+    res.status(500).json({ message: 'Không thể lưu học phí và số buổi của gia sư.' });
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   }
 };
 
 exports.enrollStudent = async (req, res) => {
   try {
+<<<<<<< HEAD
     const { tutorId, subject, dayOfWeek, daysOfWeek, startTime, startDate, endDate, timeZone } = req.body;
+=======
+    const { tutorId, subject, dayOfWeek, daysOfWeek, startTime, startDate, timeZone } = req.body;
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     const selectedDays = Array.isArray(daysOfWeek) ? daysOfWeek.map(Number) : [Number(dayOfWeek)];
     if (!mongoose.isValidObjectId(tutorId) || !subject || !String(subject).trim()) {
       return res.status(400).json({ message: 'Vui lòng chọn gia sư và môn học hợp lệ' });
@@ -480,7 +540,11 @@ exports.enrollStudent = async (req, res) => {
       || new Set(selectedDays).size !== 2 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime || '')) {
       return res.status(400).json({ message: 'Vui lòng chọn ngày và giờ học hợp lệ' });
     }
+<<<<<<< HEAD
     if (!isValidCalendarDate(startDate) || !isValidCalendarDate(endDate) || endDate < startDate) {
+=======
+    if (!isValidCalendarDate(startDate)) {
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       return res.status(400).json({ message: 'Vui lòng chọn khoảng thời gian học hợp lệ' });
     }
     const enrollmentTimeZone = typeof timeZone === 'string' && timeZone.trim() ? timeZone.trim() : 'Asia/Ho_Chi_Minh';
@@ -498,6 +562,7 @@ exports.enrollStudent = async (req, res) => {
       return res.status(400).json({ message: 'Hãy cập nhật lớp đang học trong hồ sơ trước' });
     }
 
+<<<<<<< HEAD
     const tutor = await Tutor.findById(tutorId).select('name fullName userId pricePerSession pricePer25Min price');
     if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư đã chọn' });
 
@@ -525,6 +590,32 @@ exports.enrollStudent = async (req, res) => {
     if (!Number.isSafeInteger(tuitionFee)) {
       return res.status(400).json({ message: 'Tổng học phí khóa học vượt quá giới hạn cho phép.' });
     }
+=======
+    const tutor = await Tutor.findById(tutorId).select('name fullName userId pricePerSession sessionsPerCourse pricePer25Min price');
+    if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư đã chọn' });
+
+    const tutorOwner = tutor.userId
+      ? await User.findById(tutor.userId).select('pricePerSession sessionsPerCourse pricePer25Min').lean()
+      : await User.findOne({ tutorProfileId: tutor._id }).select('pricePerSession sessionsPerCourse pricePer25Min').lean();
+    const legacyRate = Number(tutor.pricePer25Min || tutorOwner?.pricePer25Min || tutor.price || 0);
+    const pricePerSession = Number(tutor.pricePerSession || tutorOwner?.pricePerSession || Math.round(legacyRate * 90 / 25));
+    const durationMinutes = 90;
+    const configuredSessionCount = Number(tutor.sessionsPerCourse || tutorOwner?.sessionsPerCourse || 0);
+    if (!Number.isInteger(configuredSessionCount) || configuredSessionCount < 0 || configuredSessionCount > 500) {
+      return res.status(400).json({ message: 'Số buổi của khóa học không hợp lệ.' });
+    }
+    const totalSessions = configuredSessionCount;
+    if (!Number.isFinite(pricePerSession) || pricePerSession <= 0) {
+      return res.status(400).json({ message: 'Trung tâm chưa thiết lập học phí cho khóa này.' });
+    }
+    if (totalSessions === 0) {
+      return res.status(400).json({ message: 'Trung tâm chưa thiết lập số buổi cho khóa này.' });
+    }
+    const endDate = getCourseEndDate(startDate, selectedDays, totalSessions);
+    if (!endDate) return res.status(400).json({ message: 'Không thể tự tính thời hạn khóa học.' });
+    const feePerSession = Math.round(pricePerSession);
+    const tuitionFee = feePerSession * totalSessions;
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
     const cleanSubject = String(subject).trim();
     const existingEnrollment = student.enrollments.find(
@@ -852,7 +943,10 @@ exports.getTutorDashboard = async (req, res) => {
         meetingLink: enrollment.meetingLink || '',
         curriculumLink: enrollment.curriculumLink || '',
         sessions: enrollment.sessions || [],
+<<<<<<< HEAD
         cancellationRequests: enrollment.cancellationRequests || [],
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
         status: enrollment.status || 'active',
         enrolledAt: enrollment.enrolledAt,
       })));
@@ -1040,6 +1134,7 @@ exports.completeTutorLesson = async (req, res) => {
   }
 };
 
+<<<<<<< HEAD
 exports.requestTutorLessonCancellation = async (req, res) => {
   try {
     const user = await findAuthenticatedUser(req.user);
@@ -1170,6 +1265,8 @@ exports.requestTutorLessonCancellation = async (req, res) => {
   }
 };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 // 4. ĐỔI MẬT KHẨU (PUT /api/auth/change-password)
 exports.changePassword = async (req, res) => {
   try {

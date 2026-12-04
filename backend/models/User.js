@@ -76,6 +76,7 @@ const userSchema = new mongoose.Schema({
       feedback: { type: String, trim: true, maxlength: 1000, default: '' },
       ratedAt: { type: Date, default: null },
     }],
+<<<<<<< HEAD
     cancellationRequests: [{
       lessonDate: { type: String, required: true },
       reason: { type: String, required: true, trim: true, maxlength: 500 },
@@ -86,6 +87,8 @@ const userSchema = new mongoose.Schema({
       status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
       submittedAt: { type: Date, default: Date.now },
     }],
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     materials: [{
       name: { type: String, required: true, trim: true, maxlength: 180 },
       extension: { type: String, required: true, enum: ['.pdf', '.doc', '.docx', '.ppt', '.pptx', '.xls', '.xlsx', '.txt', '.png', '.jpg', '.jpeg', '.webp'] },

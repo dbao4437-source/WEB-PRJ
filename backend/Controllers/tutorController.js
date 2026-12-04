@@ -1,11 +1,17 @@
 const mongoose = require('mongoose');
 const Tutor = require('../models/Tutor');
+<<<<<<< HEAD
 const User = require('../models/User');
 
 const formatTutor = (tutor, owner) => {
   const data = typeof tutor.toObject === 'function' ? tutor.toObject() : tutor;
   const legacyRate = Number(data.pricePer25Min || owner?.pricePer25Min || data.price || 0);
   const pricePerSession = Number(data.pricePerSession || owner?.pricePerSession || 0);
+=======
+
+const formatTutor = (tutor) => {
+  const data = typeof tutor.toObject === 'function' ? tutor.toObject() : tutor;
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   return {
     _id: data._id,
     name: data.name || data.fullName,
@@ -19,13 +25,22 @@ const formatTutor = (tutor, owner) => {
     reviewCount: data.reviewCount || 0,
     achievements: data.achievements || [],
     teachingForm: data.teachingForm || data['teaching form'] || '',
+<<<<<<< HEAD
     pricePerSession: pricePerSession > 0 ? pricePerSession : Math.round(legacyRate * 90 / 25),
     sessionsPerCourse: Number(data.sessionsPerCourse || owner?.sessionsPerCourse || 0),
     pricePer25Min: data.pricePer25Min || owner?.pricePer25Min || data.price || 0,
+=======
+    pricePerSession: Number(data.pricePerSession) > 0
+      ? Number(data.pricePerSession)
+      : Math.round(Number(data.pricePer25Min ?? data.price ?? 0) * 90 / 25),
+    sessionsPerCourse: Number(data.sessionsPerCourse) || 0,
+    pricePer25Min: data.pricePer25Min ?? data.price ?? 0,
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     price: data.price ?? data.pricePer25Min ?? 0,
   };
 };
 
+<<<<<<< HEAD
 const getTutorOwners = async (tutors) => {
   const tutorIds = tutors.map((tutor) => tutor._id);
   const userIds = tutors
@@ -50,16 +65,25 @@ const getTutorOwners = async (tutors) => {
   ]));
 };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 exports.getTutors = async (req, res) => {
   try {
     const { keyword, subject } = req.query;
     const tutors = await Tutor.find().lean();
+<<<<<<< HEAD
     const tutorOwners = await getTutorOwners(tutors);
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     const normalizedKeyword = String(keyword || '').trim().toLocaleLowerCase();
     const normalizedSubject = String(subject || '').trim().toLocaleLowerCase();
 
     const results = tutors
+<<<<<<< HEAD
       .map((tutor) => formatTutor(tutor, tutorOwners.get(String(tutor._id))))
+=======
+      .map(formatTutor)
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       .filter((tutor) => {
         const nameMatches = !normalizedKeyword || tutor.fullName.toLocaleLowerCase().includes(normalizedKeyword);
         const tutorSubjects = Array.isArray(tutor.subjectsTaught) ? tutor.subjectsTaught : [tutor.subjectsTaught];
@@ -82,8 +106,12 @@ exports.getTutorById = async (req, res) => {
   try {
     const tutor = await Tutor.findById(req.params.id).lean();
     if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư' });
+<<<<<<< HEAD
     const tutorOwners = await getTutorOwners([tutor]);
     res.json({ success: true, data: formatTutor(tutor, tutorOwners.get(String(tutor._id))) });
+=======
+    res.json({ success: true, data: formatTutor(tutor) });
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   } catch (error) {
     res.status(500).json({ message: 'Không thể lấy thông tin gia sư', error: error.message });
   }

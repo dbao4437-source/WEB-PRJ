@@ -1956,6 +1956,7 @@
     flex-wrap: wrap;
   }
 }
+<<<<<<< HEAD
 
 .tutor-calendar-event {
   width: auto;
@@ -2912,3 +2913,5 @@
     justify-content: flex-end;
   }
 }
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10

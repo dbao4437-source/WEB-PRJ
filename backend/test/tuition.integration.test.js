@@ -9,7 +9,10 @@ const express = require('express');
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+<<<<<<< HEAD
 const Tutor = require('../models/Tutor');
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const Notification = require('../models/Notification');
 const TuitionSettings = require('../features/enrollments/models/TuitionSettings');
 const authRoutes = require('../routes/authRoutes');
@@ -18,7 +21,10 @@ const dbName = `tutorcenter_tuition_test_${randomBytes(8).toString('hex')}`;
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+eKqsAAAAASUVORK5CYII=';
 const unknownId = () => new mongoose.Types.ObjectId().toString();
 const pastDate = (days) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+<<<<<<< HEAD
 const futureDate = (days) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const dayOfWeek = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
 
 test('Học phí và trả lương qua API với MongoDB', async (t) => {
@@ -81,6 +87,7 @@ test('Học phí và trả lương qua API với MongoDB', async (t) => {
   const adminDashboard = async () => (await request('GET', '/admin/dashboard', admin.token)).body.data;
   const tutorDashboard = async () => (await request('GET', '/tutor/dashboard', tutor.token)).body.data;
   const { tutorProfileId } = await tutorDashboard();
+<<<<<<< HEAD
   await t.test('Danh sách gia sư lấy học phí từ tài khoản nếu hồ sơ chưa có', async () => {
     await User.updateOne(
       { _id: tutor.id },
@@ -95,6 +102,8 @@ test('Học phí và trả lương qua API với MongoDB', async (t) => {
     assert.ok(listedTutor);
     assert.equal(listedTutor.pricePerSession, 200000);
   });
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const lesson1 = pastDate(28);
   const lesson2 = pastDate(25);
   const expectedTuition = 400000;
@@ -125,6 +134,7 @@ test('Học phí và trả lương qua API với MongoDB', async (t) => {
     assert.equal((await request('GET', qr, admin.token)).body.data.qrImage, '');
   });
 
+<<<<<<< HEAD
   await t.test('Đăng ký tính số buổi theo ngày kết thúc học viên chọn', async () => {
     const { body: settings } = await request(
       'PUT',
@@ -144,6 +154,13 @@ test('Học phí và trả lương qua API với MongoDB', async (t) => {
       tutorId: tutorProfileId, subject: 'Toán QA', daysOfWeek: [dayOfWeek(lesson1), dayOfWeek(lesson2)],
       startDate: lesson1, endDate: lesson2, startTime: '18:00', timeZone: 'Asia/Ho_Chi_Minh',
       totalSessions: 500, tuitionFee: 1,
+=======
+  await t.test('Đăng ký lấy học phí từ gia sư và chỉ thu sau khi lớp được duyệt', async () => {
+    await request('PUT', `/admin/tutors/${tutor.id}/course-settings`, admin.token, { pricePerSession: 200000, sessionsPerCourse: 2 });
+    const { body } = await request('POST', '/enrollments', student.token, {
+      tutorId: tutorProfileId, subject: 'Toán QA', daysOfWeek: [dayOfWeek(lesson1), dayOfWeek(lesson2)],
+      startDate: lesson1, startTime: '18:00', timeZone: 'Asia/Ho_Chi_Minh', tuitionFee: 1,
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     }, 201);
     enrollmentId = body.data._id;
     assert.equal(body.data.tuitionFee, expectedTuition);
@@ -218,6 +235,7 @@ test('Học phí và trả lương qua API với MongoDB', async (t) => {
     await request('PUT', `${path()}/attendance`, student.token);
   });
 
+<<<<<<< HEAD
   await t.test('Tìm toàn bộ lịch sử thao tác theo tên lớp hoặc học viên', async () => {
     const auditRoute = '/admin/audit-logs';
     await request('GET', `${auditRoute}?search=QA`, null, undefined, 401);
@@ -305,6 +323,8 @@ test('Học phí và trả lương qua API với MongoDB', async (t) => {
     assert.equal(tutorClass.cancellationRequests[0].status, 'pending');
   });
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   await t.test('Chỉ ghi trả lương sau đủ ngày học khác nhau; kiểm tra quyền và tiền', async () => {
     await payout(undefined, 403, student.token);
     await payout(undefined, 403, tutor.token);

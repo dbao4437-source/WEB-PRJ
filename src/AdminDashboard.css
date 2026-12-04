@@ -130,19 +130,25 @@
   font-size: 13px;
   font-weight: 650;
 }
+<<<<<<< HEAD
 .admin-topbar-logout {
   width: auto;
   flex: 0 0 auto;
   white-space: nowrap;
 }
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 .admin-main {
   min-width: 0;
   flex: 1;
 }
 .admin-topbar {
+<<<<<<< HEAD
   position: sticky;
   top: 0;
   z-index: 10;
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   min-height: 84px;
   display: flex;
   align-items: center;
@@ -1016,6 +1022,7 @@
   margin: 0;
   color: #a12328;
 }
+<<<<<<< HEAD
 .admin-tutor-course-help {
   flex-basis: 100%;
   margin: -3px 0 2px;
@@ -1023,6 +1030,8 @@
   font-size: 11px;
   line-height: 1.5;
 }
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 .admin-tutor-info {
   min-width: 0;
   flex: 1;
@@ -1267,8 +1276,11 @@
     font-size: 10px;
   }
   .admin-topbar {
+<<<<<<< HEAD
     flex-wrap: wrap;
     row-gap: 8px;
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     min-height: 68px;
     padding: 12px 16px;
   }
@@ -1926,6 +1938,7 @@
   }
 
 }
+<<<<<<< HEAD
 
 .admin-cancellation-request-list {
   display: grid;
@@ -3472,3 +3485,5 @@
     transition: none;
   }
 }
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10

@@ -1,5 +1,6 @@
 .tuition-checkout {
   min-height: 100vh;
+<<<<<<< HEAD
   min-height: 100svh;
   display: flex;
   align-items: center;
@@ -30,12 +31,28 @@
   height: 4px;
   background: linear-gradient(90deg, #27a8e8, #1679bd 55%, #5bc4dd);
   content: "";
+=======
+  padding: clamp(20px, 5vw, 64px) 16px;
+  background: #f3f7fb;
+  color: #24344d;
+}
+
+.tuition-checkout-card {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid #dbe7f3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 35px #1d355714;
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 }
 
 .tuition-checkout-back,
 .tuition-checkout-heading {
   display: flex;
   align-items: center;
+<<<<<<< HEAD
 }
 
 .tuition-checkout-back {
@@ -167,10 +184,50 @@
   width: 100%;
   justify-content: center;
 }
+=======
+  gap: 10px;
+}
+
+.tuition-checkout-back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1378b8;
+  cursor: pointer;
+}
+
+.tuition-checkout-heading { margin: 24px 0 18px; }
+.tuition-checkout-heading svg { flex: 0 0 auto; color: #1688d5; }
+.tuition-checkout-heading h1 { margin: 0; font-size: 24px; }
+.tuition-checkout-heading p { margin: 6px 0 0; color: #536580; }
+
+.tuition-checkout-summary {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f1f7fc;
+}
+
+.tuition-checkout-summary b { font-size: 23px; color: #116eae; }
+.tuition-checkout-transfer { margin-top: 20px; text-align: center; }
+
+.tuition-checkout-transfer img {
+  display: block;
+  width: 210px;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 1px solid #dbe7f3;
+  border-radius: 10px;
+}
+
+.tuition-checkout-transfer .tuition-primary { width: 100%; justify-content: center; }
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 .tuition-primary {
   display: inline-flex;
   align-items: center;
+<<<<<<< HEAD
   justify-content: center;
   gap: 7px;
   min-height: 48px;
@@ -260,6 +317,27 @@
     width: 210px;
   }
 }
+=======
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid #1178b9;
+  border-radius: 8px;
+  background: #1178b9;
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.tuition-primary:disabled { opacity: .55; cursor: default; }
+.tuition-checkout-error,
+.tuition-checkout-success {
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.tuition-checkout-error { color: #a12328; background: #fff1f1; }
+.tuition-checkout-success { color: #146145; background: #ecf8f1; }
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 .tuition-admin-panel {
   container-type: inline-size;

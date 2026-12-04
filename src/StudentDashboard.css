@@ -2273,6 +2273,7 @@
   font-size: 11px;
 }
 
+<<<<<<< HEAD
 .student-dashboard.tutor-dashboard .student-courses-panel {
   padding: 0;
   border: 0;
@@ -3464,6 +3465,8 @@
   }
 }
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 @media (max-width: 520px) {
   .student-class-material-row {
     align-items: flex-start;
@@ -3474,6 +3477,7 @@
     margin-left: 23px;
   }
 }
+<<<<<<< HEAD
 
 .student-dashboard.tutor-dashboard .student-profile-panel {
   position: relative;
@@ -3813,3 +3817,5 @@
     transition: none;
   }
 }
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10

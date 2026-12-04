@@ -35,6 +35,7 @@ type LessonSession = {
   feedback?: string;
 };
 
+<<<<<<< HEAD
 type LessonCancellationRequest = {
   _id?: string;
   lessonDate: string;
@@ -46,6 +47,8 @@ type LessonCancellationRequest = {
 
 type MakeupSchedule = { date: string; time: string };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 type ClassMaterial = {
   _id: string;
   name: string;
@@ -80,7 +83,10 @@ type TutorEnrollment = {
   enrolledAt?: string;
   status: 'pending' | 'active' | 'rejected';
   sessions?: LessonSession[];
+<<<<<<< HEAD
   cancellationRequests?: LessonCancellationRequest[];
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 };
 
 type TutorProfile = {
@@ -148,6 +154,7 @@ const timeSlots = Array.from({ length: 48 }, (_, index) => {
   const minute = index % 2 === 0 ? '00' : '30';
   return { time: `${hour}:${minute}`, minutes: index * 30 };
 });
+<<<<<<< HEAD
 const quickCancellationReasons = [
   'Bận việc đột xuất',
   'Ốm / sức khỏe không đảm bảo',
@@ -155,18 +162,23 @@ const quickCancellationReasons = [
   'Việc gia đình',
 ];
 const emptyMakeupSchedules = (): MakeupSchedule[] => Array.from({ length: 3 }, () => ({ date: '', time: '' }));
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 const getLocalDateKey = (date: Date) => {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return localDate.toISOString().slice(0, 10);
 };
 
+<<<<<<< HEAD
 const addDaysToDateKey = (dateKey: string, days: number) => {
   const date = new Date(`${dateKey}T12:00:00`);
   date.setDate(date.getDate() + days);
   return getLocalDateKey(date);
 };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const getZonedDateKey = (date: Date, timeZone = 'Asia/Ho_Chi_Minh') => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -293,6 +305,7 @@ const formatCurrency = (amount: number) => `VND ${Math.round(amount).toLocaleStr
 const formatFileSize = (size: number) => size < 1024 * 1024
   ? `${Math.max(1, Math.round(size / 1024))} KB`
   : `${(size / (1024 * 1024)).toFixed(1)} MB`;
+<<<<<<< HEAD
 const formatLessonTimeRange = (startTime: string | undefined, durationMinutes: number) => {
   if (!startTime || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) return startTime || 'Chưa xếp giờ';
   const [hours, minutes] = startTime.split(':').map(Number);
@@ -303,6 +316,8 @@ const formatLessonTimeRange = (startTime: string | undefined, durationMinutes: n
 const formatLessonDate = (date: string | undefined) => date
   ? new Date(`${date}T12:00:00`).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
   : 'Chưa cập nhật';
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 export default function TutorDashboard() {
   const navigate = useNavigate();
@@ -332,6 +347,7 @@ export default function TutorDashboard() {
   const [reportError, setReportError] = useState('');
   const [reportMessage, setReportMessage] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
+<<<<<<< HEAD
   const [selectedScheduleLesson, setSelectedScheduleLesson] = useState<{ enrollment: TutorEnrollment; lessonDate: string } | null>(null);
   const [isCancellationFormOpen, setIsCancellationFormOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -341,12 +357,17 @@ export default function TutorDashboard() {
   const [cancelRequestSuccess, setCancelRequestSuccess] = useState(false);
   const [cancelRequestMessage, setCancelRequestMessage] = useState('');
   const [isSubmittingCancelRequest, setIsSubmittingCancelRequest] = useState(false);
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const [weekOffset, setWeekOffset] = useState(0);
   const [week, setWeek] = useState<WeekView>(() => buildWeek(0));
   const [scheduleNow] = useState(() => new Date());
   const [timeRange, setTimeRange] = useState('all');
   const [historyMonth, setHistoryMonth] = useState(getCurrentMonthKey);
+<<<<<<< HEAD
   const [historyEnrollmentId, setHistoryEnrollmentId] = useState('');
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
   useEffect(() => {
     const controller = new AbortController();
@@ -421,6 +442,7 @@ export default function TutorDashboard() {
     };
   }, [activeTab]);
 
+<<<<<<< HEAD
   useEffect(() => {
     if (!selectedScheduleLesson) return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -430,6 +452,8 @@ export default function TutorDashboard() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [selectedScheduleLesson]);
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const pendingEnrollments = enrollments.filter((item) => item.status === 'pending');
   const activeEnrollments = enrollments.filter((item) => item.status === 'active' && item.paymentStatus === 'paid');
   const uniqueStudentCount = new Set(activeEnrollments.map((item) => item.studentId)).size;
@@ -438,9 +462,13 @@ export default function TutorDashboard() {
       .filter((session) => session.completedAt)
       .map((session) => ({ enrollment, session })))
     .sort((a, b) => b.session.lessonDate.localeCompare(a.session.lessonDate)), [enrollments]);
+<<<<<<< HEAD
   const monthHistory = historyItems.filter((item) => item.session.lessonDate.startsWith(historyMonth)
     && (!historyEnrollmentId || item.enrollment._id === historyEnrollmentId));
   const historyFilterEnrollment = enrollments.find((item) => item._id === historyEnrollmentId);
+=======
+  const monthHistory = historyItems.filter((item) => item.session.lessonDate.startsWith(historyMonth));
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const historyMinutes = monthHistory.reduce((total, item) => total + (item.enrollment.durationMinutes || 90), 0);
   const historyEstimate = (profile.pricePerSession > 0 || monthHistory.some((item) => item.enrollment.feePerSession))
     ? monthHistory.reduce((total, item) => total + (item.enrollment.feePerSession || profile.pricePerSession || 0), 0)
@@ -672,8 +700,13 @@ export default function TutorDashboard() {
     }
   };
 
+<<<<<<< HEAD
   const openLessonReport = (enrollment: TutorEnrollment, lessonDate?: string) => {
     const date = lessonDate ?? sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
+=======
+  const openLessonReport = (enrollment: TutorEnrollment) => {
+    const date = sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     if (!date) return;
     setReportEnrollment(enrollment);
     setReportDate(date);
@@ -682,6 +715,7 @@ export default function TutorDashboard() {
     setReportError('');
   };
 
+<<<<<<< HEAD
   const openScheduleLesson = (enrollment: TutorEnrollment, lessonDate: string) => {
     setSelectedScheduleLesson({ enrollment, lessonDate });
     setIsCancellationFormOpen(false);
@@ -766,6 +800,8 @@ export default function TutorDashboard() {
     }
   };
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const renderEnrollmentCard = (enrollment: TutorEnrollment, isRequest = false) => {
     const sessionDate = sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
     const completedSession = enrollment.sessions?.find((session) => session.lessonDate === sessionDate && session.completedAt);
@@ -892,6 +928,7 @@ export default function TutorDashboard() {
       ? [{ enrollment, dayIndex, slotIndex, durationRows: Math.min(Math.max(1, Math.ceil((enrollment.durationMinutes || 90) / 30)), visibleSlots.length - slotIndex) }]
       : []);
   });
+<<<<<<< HEAD
   const selectedScheduleSession = selectedScheduleLesson?.enrollment.sessions?.find(
     (session) => session.lessonDate === selectedScheduleLesson.lessonDate,
   );
@@ -913,6 +950,8 @@ export default function TutorDashboard() {
   const selectedScheduleProgress = selectedTotalSessions
     ? Math.min(100, Math.round((selectedCompletedSessionCount / selectedTotalSessions) * 100))
     : 0;
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const nextScheduledEnrollment = activeEnrollments
     .map((enrollment) => ({ enrollment, dateKey: getNextScheduledDate(enrollment, scheduleNow) }))
     .filter((item) => item.dateKey)
@@ -1094,6 +1133,7 @@ export default function TutorDashboard() {
                           </React.Fragment>
                         ))}
                         {scheduleEvents.map(({ enrollment, dayIndex, slotIndex, durationRows }) => (
+<<<<<<< HEAD
                           <button
                             type="button"
                             className="tutor-calendar-event"
@@ -1101,14 +1141,26 @@ export default function TutorDashboard() {
                             style={{ gridColumn: dayIndex + 2, gridRow: `${slotIndex + 2} / span ${durationRows}` }}
                             aria-label={`Xem buổi học ${enrollment.subject} với học viên ${enrollment.studentName}, ${week.days[dayIndex].label} ${week.days[dayIndex].date}`}
                             onClick={() => openScheduleLesson(enrollment, week.days[dayIndex].key)}
+=======
+                          <article
+                            className="tutor-calendar-event"
+                            key={`${enrollment._id}-${week.days[dayIndex].key}`}
+                            style={{ gridColumn: dayIndex + 2, gridRow: `${slotIndex + 2} / span ${durationRows}` }}
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                           >
                             <strong>{enrollment.startTime} · {enrollment.subject}</strong>
                             <span>{enrollment.studentName}</span>
                             <small>{enrollment.className} · {enrollment.durationMinutes || 90} phút</small>
                             {enrollment.meetingLink
+<<<<<<< HEAD
                               ? <small className="tutor-calendar-room-link">Có phòng học trực tuyến ↗</small>
                               : <small className="tutor-calendar-room-missing">Chưa có link phòng học</small>}
                           </button>
+=======
+                              ? <a className="tutor-calendar-room-link" href={enrollment.meetingLink} target="_blank" rel="noreferrer">Mở phòng học ↗</a>
+                              : <small className="tutor-calendar-room-missing">Chưa có link phòng học</small>}
+                          </article>
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                         ))}
                       </div>
                     </div>
@@ -1172,11 +1224,15 @@ export default function TutorDashboard() {
                   <input aria-label="Chọn tháng" type="month" value={historyMonth} onChange={(event) => setHistoryMonth(event.target.value)}/>
                   <button type="button" aria-label="Tháng sau" onClick={() => handleMonthChange(1)}><ChevronRight size={17}/></button>
                 </div>
+<<<<<<< HEAD
                 <div className="tutor-history-toolbar-actions">
                   {historyEnrollmentId && <span className="tutor-history-filter-label">{historyFilterEnrollment?.className || historyFilterEnrollment?.subject || 'Lớp đã chọn'}</span>}
                   {historyEnrollmentId && <button type="button" onClick={() => setHistoryEnrollmentId('')}>Xem tất cả lớp</button>}
                   <span>{monthHistory.length} buổi trong lịch sử</span>
                 </div>
+=======
+                <span>{monthHistory.length} buổi trong lịch sử</span>
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
               </div>
               <section className="tutor-history-stats">
                 <article><strong>{monthHistory.length}</strong><span>Buổi đã dạy</span></article>
@@ -1281,6 +1337,7 @@ export default function TutorDashboard() {
             </div>
           )}
 
+<<<<<<< HEAD
           {selectedScheduleLesson && (
             <div
               className="tutor-modal-backdrop"
@@ -1532,6 +1589,8 @@ export default function TutorDashboard() {
             </div>
           )}
 
+=======
+>>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
           {reportMessage && <p className="tutor-feedback tutor-feedback-success" role="status">{reportMessage}</p>}
           {reportEnrollment && (
             <div className="tutor-modal-backdrop" onMouseDown={(event) => {
