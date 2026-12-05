@@ -974,6 +974,124 @@ html[data-theme="dark"] .tutor-profile-theme-blue .choice-chip.selected {
   color: #e0f2fe;
 }
 
+html[data-theme="dark"] .tutor-profile-theme-blue .money-input-wrap {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .money-input-wrap.disabled {
+  background: var(--bg-input-disabled);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .money-input-wrap > span {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .money-input-wrap input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-options {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-options > b {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-options button {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-options button:hover,
+html[data-theme="dark"] .tutor-profile-theme-blue .school-options button[aria-selected='true'] {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-options .school-other {
+  border-top-color: var(--border);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-no-results {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .school-custom-reset {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tutor-availability-theme-blue .schedule-grid thead {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell:hover:not(:disabled) {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell.selected {
+  background: rgba(52, 211, 153, 0.18);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell.booked {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #10b981;
+  color: #a7f3d0;
+}
+
+html[data-theme="dark"] .tutor-availability-legend .legend-free {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--accent);
+  color: #bae6fd;
+}
+
+html[data-theme="dark"] .tutor-availability-legend .legend-booked {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .tutor-availability-legend .legend-empty {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .role-modal-backdrop {
+  background: rgba(2, 6, 23, 0.68);
+}
+
+html[data-theme="dark"] .role-modal.confirm-modal {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .role-modal.confirm-modal h2 {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .role-modal.confirm-modal > p {
+  color: var(--text-secondary);
+}
+
 html[data-theme="dark"] .tutor-profile-alert,
 html[data-theme="dark"] .tutor-feedback {
   background: var(--bg-elevated);
