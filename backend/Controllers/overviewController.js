@@ -6,10 +6,10 @@ const MAX_FEATURED_TUTORS = 24;
 
 const initialOverview = {
   key: 'main',
-  eyebrow: 'TRUNG TÂM GIA SƯ TUTORCENTER',
+  eyebrow: 'TRUNG TÂM GIA SƯ NHB EDUCATION',
   headline: 'Học đúng cách.',
   headlineAccent: 'Vững bước tương lai.',
-  description: 'TutorCenter kết nối học sinh với đội ngũ gia sư chất lượng cao, xây dựng lộ trình học tập cá nhân và đồng hành sát sao trên từng chặng đường.',
+  description: 'NHB Education kết nối học sinh với đội ngũ gia sư chất lượng cao, xây dựng lộ trình học tập cá nhân và đồng hành sát sao trên từng chặng đường.',
   partners: [
     { code: 'ĐHQGHN', name: 'Đại học Quốc gia Hà Nội', description: 'Đại học Quốc gia Hà Nội', logo: '/logos/vnu.png', order: 1 },
     { code: 'PTIT', name: 'Học viện Công nghệ Bưu chính Viễn thông', description: 'Học viện Công nghệ Bưu chính Viễn thông', logo: '/logos/ptit.svg', order: 2 },
@@ -33,7 +33,7 @@ exports.getOverview = async (_req, res) => {
 
     const tutors = await Tutor.find().lean();
     const mappedTutors = tutors.map((tutor) => {
-      const name = tutor.fullName || tutor.name || 'Giảng viên TutorCenter';
+      const name = tutor.fullName || tutor.name || 'Giảng viên NHB Education';
       const subjectsList = tutor.subjectsTaught?.length
         ? tutor.subjectsTaught
         : tutor.subjects || tutor.specialties || [];
@@ -64,7 +64,20 @@ exports.getOverview = async (_req, res) => {
       })
       .slice(0, MAX_FEATURED_TUTORS);
 
-    res.json({ success: true, data: { ...overview, featuredTutors } });
+    const normalizeBrandText = (value) =>
+      String(value || '')
+        .replace(/TUTORCENTER/g, 'NHB EDUCATION')
+        .replace(/TutorCenter/gi, 'NHB Education');
+
+    res.json({
+      success: true,
+      data: {
+        ...overview,
+        eyebrow: normalizeBrandText(overview?.eyebrow),
+        description: normalizeBrandText(overview?.description),
+        featuredTutors,
+      },
+    });
   } catch (error) {
     res.status(500).json({ message: 'Không thể tải dữ liệu tổng quan từ MongoDB', error: error.message });
   }

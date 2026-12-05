@@ -1,6 +1,11 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./login.css";
+
+type AuthNotice = {
+  type: "success" | "error";
+  text: string;
+};
 
 export default function Register() {
   const [formData, setFormData] = useState({
@@ -11,23 +16,37 @@ export default function Register() {
     confirmPassword: "",
     role: "student", // Mặc định là học viên
   });
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [notice, setNotice] = useState<AuthNotice | null>(null);
+  const redirectTimerRef = useRef<number | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (notice?.type === "error") {
+      setNotice(null);
+    }
   };
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-    setSuccess("");
+    if (redirectTimerRef.current !== null) {
+      window.clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = null;
+    }
+    setNotice(null);
 
     if (formData.password !== formData.confirmPassword) {
-      setError("Mật khẩu nhập lại không khớp!");
+      setNotice({ type: "error", text: "Mật khẩu nhập lại không khớp!" });
       return;
     }
 
@@ -46,20 +65,23 @@ export default function Register() {
       const data = await response.json();
 
       if (response.ok) {
-        setSuccess("Đăng ký thành công! Đang chuyển hướng về trang chủ...");
+        setNotice({
+          type: "success",
+          text: "Đăng ký thành công! Đang chuyển hướng về trang chủ...",
+        });
         localStorage.setItem("token", data.token);
         localStorage.setItem("role", data.user.role);
         localStorage.setItem("userId", data.user.id);
         localStorage.setItem("userName", data.user.fullName);
         localStorage.setItem("userEmail", data.user.email);
-        setTimeout(() => {
+        redirectTimerRef.current = window.setTimeout(() => {
           navigate("/"); // Chuyển hướng về trang chủ
         }, 1500);
       } else {
-        setError(data.message || "Đăng ký thất bại");
+        setNotice({ type: "error", text: data.message || "Đăng ký thất bại" });
       }
     } catch (err) {
-      setError("Lỗi kết nối đến server!");
+      setNotice({ type: "error", text: "Lỗi kết nối đến server!" });
     }
   };
 
@@ -70,11 +92,13 @@ export default function Register() {
         <div className="login-left">
           <div>
             <div className="brand-logo">
-              <div className="logo-box">T</div>
-              <span className="brand-name">TutorCenter</span>
+              <div className="logo-box">
+                <img src="/logos/logo.png" alt="NHB Education" className="logo-box-img" />
+              </div>
+              <span className="brand-name">NHB Education</span>
             </div>
 
-            <h1>Tham gia TutorCenter</h1>
+            <h1>Tham gia NHB Education</h1>
             <p>Tạo tài khoản học viên để đăng ký lớp hoặc tài khoản gia sư để nhận lớp.</p>
           </div>
         </div>
@@ -100,10 +124,14 @@ export default function Register() {
 
             {/* Tab chuyển đổi */}
             <div className="tab-switch" style={{ marginBottom: "16px" }}>
-              <Link to="/login" className="tab-inactive">
+              <Link
+                to="/login"
+                className="tab-inactive"
+                onClick={() => setNotice(null)}
+              >
                 Đăng nhập
               </Link>
-              <button className="tab-active">Đăng ký</button>
+              <button type="button" className="tab-active">Đăng ký</button>
             </div>
 
           </div>
@@ -117,19 +145,12 @@ export default function Register() {
               maxHeight: "420px",
             }}
           >
-            {error && <div className="error-message">{error}</div>}
-            {success && (
+            {notice && (
               <div
-                style={{
-                  backgroundColor: "#dcfce7",
-                  color: "#166534",
-                  padding: "10px",
-                  borderRadius: "8px",
-                  fontSize: "13px",
-                  marginBottom: "16px",
-                }}
+                className={notice.type === "success" ? "success-message" : "error-message"}
+                role={notice.type === "error" ? "alert" : "status"}
               >
-                {success}
+                {notice.text}
               </div>
             )}
 

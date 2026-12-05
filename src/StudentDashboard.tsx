@@ -29,6 +29,7 @@ import TutorList from './pages/TutorList.jsx';
 import TutorProfile from './pages/TutorProfile.jsx';
 import { getTutors } from './api/tutorApi.js';
 import { avatarUrl } from './utils/avatarUrl.js';
+import ThemeSwitch from './components/ThemeSwitch';
 
 type ClassMaterial = {
   _id: string;
@@ -597,10 +598,11 @@ export default function StudentDashboard() {
       <div className="tutor-workspace">
         <header className="tutor-topbar">
           <div className="tutor-topbar-brand">
-            <div className="tutor-brand-icon"><GraduationCap size={19}/></div>
-            <div><strong>TutorCenter</strong><span>Không gian học viên</span></div>
+            <div className="tutor-brand-icon"><img src="/logos/logo.png" alt="NHB Education" className="tutor-brand-logo-img" /></div>
+            <div><strong>NHB Education</strong><span>Không gian học viên</span></div>
           </div>
           <div className="tutor-topbar-user">
+            <ThemeSwitch />
             <span>{studentInfo.name || 'Học viên / Phụ huynh'}</span>
             <div className="tutor-topbar-avatar"><User size={17}/></div>
           </div>
@@ -629,7 +631,12 @@ export default function StudentDashboard() {
           <section className="overview-page">
             <section className="overview-hero">
               <div className="overview-hero-copy">
-                <span className="overview-eyebrow"><Sparkles size={14} /> {overviewData?.eyebrow || 'TutorCenter'}</span>
+                <span className="overview-eyebrow">
+                  <Sparkles size={14} />{' '}
+                  {String(overviewData?.eyebrow || 'TRUNG TÂM GIA SƯ NHB EDUCATION')
+                    .replace(/TUTORCENTER/g, 'NHB EDUCATION')
+                    .replace(/TutorCenter/gi, 'NHB Education')}
+                </span>
                 <h1>Tìm gia sư, đặt lịch học</h1>
                 {overviewError && <p role="alert">{overviewError}</p>}
                 <div className="overview-hero-actions"><button className="overview-primary-button" onClick={() => setActiveTab('tutors')}>Khám phá gia sư</button><a className="overview-text-link" href="#overview-partners">Tìm hiểu trung tâm</a></div>
@@ -699,7 +706,7 @@ export default function StudentDashboard() {
                     >
                       {homeTutors.map((lecturer: any) => {
                         const tutorId = String(lecturer.id || lecturer._id || '');
-                        const displayName = (lecturer.name || lecturer.fullName || 'Giảng viên TutorCenter').trim();
+                        const displayName = (lecturer.name || lecturer.fullName || 'Giảng viên NHB Education').trim();
                         const isKevin = displayName.toLowerCase().includes('kevin');
                         const rawPhoto = lecturer.avatar || (isKevin ? '/images/featured-lecturer.jpg' : '');
                         const photoSrc = rawPhoto ? avatarUrl(rawPhoto) : '';
@@ -713,7 +720,7 @@ export default function StudentDashboard() {
                             : [];
                         const subjectLine = rawSubjects.length > 0
                           ? `Gia sư môn ${rawSubjects.slice(0, 2).join(' · ')}${rawSubjects.length > 2 ? ` +${rawSubjects.length - 2}` : ''}`
-                          : lecturer.title || 'Gia sư TutorCenter';
+                          : lecturer.title || 'Gia sư NHB Education';
 
                         const ratingNum = Number(lecturer.rating || 0);
                         const expNum = Number(lecturer.experienceYears || 0);
@@ -843,7 +850,7 @@ export default function StudentDashboard() {
                 <div style={{display:'flex',gap:20,alignItems:'flex-start',flex:1}}>
                   {tutor.avatar?<img className="tutor-avatar-box" src={tutor.avatar} alt={tutor.fullName||tutor.name}/>:<div className="tutor-avatar-box"><User size={32}/></div>}
                   <div style={{flex:1}}>
-                    <div className="tutor-tags-row"><span className="tag-yellow">★ {tutor.rating||5} ({tutor.reviewCount||0} đánh giá)</span><span className="tag-purple">{tutor.title||'Gia sư TutorCenter'}</span></div>
+                    <div className="tutor-tags-row"><span className="tag-yellow">★ {tutor.rating||5} ({tutor.reviewCount||0} đánh giá)</span><span className="tag-purple">{tutor.title||'Gia sư NHB Education'}</span></div>
                     <h2 className="tutor-course-title" style={{fontSize:20,marginBottom:6}}>{tutor.fullName||tutor.name}</h2>
                     <div className="tutor-meta-info" style={{marginBottom:8,color:'#B45309',fontWeight:700}}>Môn dạy: {(tutor.subjectsTaught?.length?tutor.subjectsTaught:tutor.subjects||[]).join(', ')||'Chưa cập nhật'}</div>
                     {tutor.bio && <div className="tutor-desc-box">{tutor.bio}</div>}

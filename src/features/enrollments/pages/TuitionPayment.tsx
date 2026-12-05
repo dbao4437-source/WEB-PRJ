@@ -88,7 +88,7 @@ export default function TuitionPayment() {
         </button>
         <header className="tuition-checkout-heading">
           <Wallet size={24} />
-          <div><h1>Thanh toán học phí</h1><p>Chuyển khoản vào mã QR của trung tâm TutorCenter.</p></div>
+          <div><h1>Thanh toán học phí</h1><p>Chuyển khoản vào mã QR của trung tâm NHB Education.</p></div>
         </header>
         {error && <p className="tuition-checkout-error" role="alert">{error}</p>}
         {!enrollment && !error && <p role="status">Đang tải thông tin thanh toán…</p>}
@@ -104,7 +104,7 @@ export default function TuitionPayment() {
             {enrollment.paymentStatus === 'unpaid' && (
               enrollment.qrImage && enrollment.tuitionFee > 0 ? (
                 <div className="tuition-checkout-transfer">
-                  <img src={enrollment.qrImage} alt="Mã QR nhận học phí của TutorCenter" />
+                  <img src={enrollment.qrImage} alt="Mã QR nhận học phí của NHB Education" />
                   <p>Nhập đúng số tiền và nội dung chuyển khoản <code>TC-{enrollment._id.slice(-8).toUpperCase()}</code> trong ứng dụng ngân hàng.</p>
                   <button type="button" className="tuition-primary" disabled={busy} onClick={() => void submitTransfer()}>
                     {busy ? 'Đang gửi…' : 'Tôi đã chuyển khoản'}

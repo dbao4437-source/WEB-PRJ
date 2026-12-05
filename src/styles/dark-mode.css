@@ -1,0 +1,1764 @@
+/* Global dark theme overrides scoped under html[data-theme="dark"].
+ * Light theme remains completely unchanged when data-theme="light".
+ * Palette tokens derived directly from the Tutor Profile (tab=profile) dark theme.
+ */
+
+html[data-theme="dark"] {
+  --bg-page: #0b1220;
+  --bg-card: #111c30;
+  --bg-elevated: #172540;
+  --bg-input: #0f172a;
+  --bg-input-disabled: #162238;
+  --border: #223452;
+  --border-strong: #2d4368;
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --placeholder: #8499b5;
+  --accent: #38bdf8;
+  --accent-gold: #fbbf24;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --selection-bg: rgba(56, 189, 248, 0.28);
+  --selection-text: #f8fafc;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] ::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+html[data-theme="dark"] * {
+  scrollbar-color: var(--border-strong) var(--bg-page);
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+}
+
+/* Shared Workspace & Shell */
+html[data-theme="dark"] .student-dashboard,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard,
+html[data-theme="dark"] .tutor-workspace,
+html[data-theme="dark"] .tutor-main,
+html[data-theme="dark"] .admin-shell,
+html[data-theme="dark"] .admin-main {
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-topbar,
+html[data-theme="dark"] .admin-topbar,
+html[data-theme="dark"] .student-header {
+  background: rgba(15, 23, 42, 0.94);
+  border-bottom-color: var(--border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .tutor-topbar-brand strong,
+html[data-theme="dark"] .admin-topbar h1,
+html[data-theme="dark"] .student-brand-title,
+html[data-theme="dark"] .tutor-page-title-row h1 {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-topbar-brand span,
+html[data-theme="dark"] .admin-breadcrumb,
+html[data-theme="dark"] .student-brand-subtitle {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-topbar-avatar,
+html[data-theme="dark"] .admin-user-chip,
+html[data-theme="dark"] .admin-notification {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tutor-topbar-user,
+html[data-theme="dark"] .admin-user-chip strong {
+  color: var(--text-secondary);
+}
+
+/* Sidebar (brand amber preserved) */
+html[data-theme="dark"] .tutor-sidebar-panel {
+  background: #eab308;
+  box-shadow: 3px 0 18px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .tutor-sidebar:hover .tutor-sidebar-panel,
+html[data-theme="dark"] .tutor-sidebar:has(:focus-visible) .tutor-sidebar-panel,
+html[data-theme="dark"] .tutor-sidebar.is-notifications-open .tutor-sidebar-panel {
+  box-shadow: 4px 0 28px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .tutor-sidebar-link.active {
+  background: var(--bg-card);
+  color: #fde047;
+}
+
+html[data-theme="dark"] .tutor-sidebar-link.active svg {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-sidebar {
+  background: #eab308;
+  border-color: #ca8a04;
+  box-shadow: 3px 0 18px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] .admin-brand {
+  color: #451a03;
+}
+
+html[data-theme="dark"] .admin-brand > span:last-child > span {
+  color: #0369a1;
+}
+
+html[data-theme="dark"] .admin-brand small,
+html[data-theme="dark"] .admin-sidebar-label {
+  color: #713f12;
+}
+
+html[data-theme="dark"] .admin-nav-item {
+  color: #5c4200;
+}
+
+html[data-theme="dark"] .admin-nav-item:hover {
+  background: rgba(255, 255, 255, 0.38);
+  color: #0c4a6e;
+}
+
+html[data-theme="dark"] .admin-nav-item.active {
+  background: var(--bg-card);
+  color: #fde047;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme="dark"] .admin-sidebar-bottom .admin-logout {
+  background: rgba(17, 28, 48, 0.88);
+  border-color: rgba(17, 28, 48, 0.95);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-security-note {
+  background: rgba(255, 255, 255, 0.45);
+  border-color: rgba(113, 63, 18, 0.25);
+  color: #451a03;
+}
+
+/* Student Overview & Banners */
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-banner,
+html[data-theme="dark"] .student-banner,
+html[data-theme="dark"] .tutor-list-page .student-banner.tutor-compact-banner {
+  background: linear-gradient(135deg, #172540 0%, #1e293b 100%);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-banner h1,
+html[data-theme="dark"] .student-banner h1 {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-banner p,
+html[data-theme="dark"] .student-banner p,
+html[data-theme="dark"] .tutor-list-page .student-banner.tutor-compact-banner p,
+html[data-theme="dark"] .overview-section-heading p {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .banner-tag,
+html[data-theme="dark"] .banner-tag {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fde047;
+}
+
+html[data-theme="dark"] .overview-section-heading h2,
+html[data-theme="dark"] .overview-faculty-card h3,
+html[data-theme="dark"] .overview-partner-card strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .overview-partner-card,
+html[data-theme="dark"] .overview-faculty-card,
+html[data-theme="dark"] .overview-faculty-empty {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .overview-partner-card span,
+html[data-theme="dark"] .overview-faculty-role,
+html[data-theme="dark"] .overview-faculty-bio,
+html[data-theme="dark"] .overview-faculty-meta {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .overview-partner-logo {
+  background: #ffffff;
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .overview-faculty-nav {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .overview-faculty-nav:hover:not(:disabled) {
+  background: #1e3254;
+  border-color: var(--accent);
+}
+
+html[data-theme="dark"] .overview-view-all,
+html[data-theme="dark"] .tutor-profile-page .tc-back {
+  color: var(--accent-gold);
+}
+
+/* Student Profile (tab=profile) — unified navy cards + dark inputs */
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-panel,
+html[data-theme="dark"] .student-profile-panel {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-heading {
+  background: linear-gradient(112deg, #16243d 0%, var(--bg-card) 58%, var(--bg-card) 100%);
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-heading::after {
+  border-color: rgba(148, 163, 184, 0.06);
+  box-shadow:
+    0 0 0 24px rgba(148, 163, 184, 0.03),
+    0 0 0 52px rgba(148, 163, 184, 0.02);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-heading > svg {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: var(--accent-gold) !important;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-heading h2,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subjects h3,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments h3 {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-heading p {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subjects p,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subjects > p,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments > p {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form label,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form-field,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form-field > span {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form input,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form select,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form-field .booking-select-trigger {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form input:hover,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form select:hover,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form-field .booking-select-trigger:hover,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form-field .booking-select-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form input:focus,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form select:focus,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form-field .booking-select-trigger:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-form input:disabled {
+  background: var(--bg-input-disabled);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subjects,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subjects > header {
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subjects > header > span,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subject {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subject:hover {
+  border-color: var(--accent);
+  background: #1a2d4d;
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-subject svg {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments article {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments article:hover {
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-profile-enrollments article > span:not(.enrollment-status) {
+  color: var(--text-muted);
+}
+
+/* Custom BookingSelect Dropdown */
+html[data-theme="dark"] .booking-select-trigger,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-select-trigger {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .booking-select-menu,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-select-menu {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
+}
+
+html[data-theme="dark"] .booking-select-option,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-select-option {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .booking-select-option:hover,
+html[data-theme="dark"] .booking-select-option:focus-visible,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-select-option:hover,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-select-option:focus-visible {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .booking-select-option.selected,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-select-option.selected {
+  background: #0c4a6e;
+  color: #e0f2fe;
+}
+
+/* Student Schedule, Courses, Payments & Booking Modal */
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-toolbar,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .schedule-table-wrapper,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .tutor-filter-bar,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-courses-panel,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-enrollment-card,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-modal,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .lesson-details-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-courses-panel h2,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-modal-header h2,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .lesson-details-card h3,
+html[data-theme="dark"] .student-my-classes-list-heading h3,
+html[data-theme="dark"] .student-payments-list-heading h3 {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-modal-header p,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .lesson-details-card p,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .lesson-details-links,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-enrollment-card p {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .week-switch {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .week-btn {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .week-btn.active {
+  background: var(--bg-page);
+  color: var(--accent-gold);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .schedule-header-row {
+  background: var(--bg-elevated);
+  border-bottom-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .schedule-header-row span {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .schedule-slot-row {
+  border-bottom-color: var(--border);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .schedule-slot-row:hover {
+  background: rgba(23, 37, 64, 0.45);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .slot-time {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .lesson-card-blue {
+  background: #133154;
+  border-color: #2563eb;
+  color: #e0f2fe;
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .lesson-card-mint {
+  background: #10382e;
+  border-color: #10b981;
+  color: #d1fae5;
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-modal-close,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-cancel-button,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .btn-outline-custom {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-tutor-summary,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-field-choice {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-field,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-field-choice-label {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-field input,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .booking-field select {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* Student My Classes & Payments Cards */
+html[data-theme="dark"] .student-my-classes-stats article {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-my-classes-stats small,
+html[data-theme="dark"] .student-my-class-card-heading > div > span,
+html[data-theme="dark"] .student-my-class-tutor small,
+html[data-theme="dark"] .student-my-class-details small,
+html[data-theme="dark"] .student-enrollment-class,
+html[data-theme="dark"] .student-enrollment-tutor small,
+html[data-theme="dark"] .student-enrollment-payment-date {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .student-my-class-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .student-my-class-card-heading h3,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-enrollment-card h3,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-enrollment-card strong,
+html[data-theme="dark"] .student-my-class-tutor strong,
+html[data-theme="dark"] .student-my-class-details strong,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-enrollment-tutor strong,
+html[data-theme="dark"] .student-my-classes-empty strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .student-my-class-tutor {
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .student-my-class-tutor > span,
+html[data-theme="dark"] .student-enrollment-tutor-icon,
+html[data-theme="dark"] .student-my-classes-empty > span {
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .student-my-class-details > div:not(.student-my-class-schedule),
+html[data-theme="dark"] .student-enrollment-price {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .student-enrollment-price > span,
+html[data-theme="dark"] .student-my-classes-empty p,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-courses-panel > p {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-enrollment-price strong {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .student-enrollment-note {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+}
+
+html[data-theme="dark"] .student-enrollment-unpriced,
+html[data-theme="dark"] .student-my-class-details > p {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.3);
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .student-my-classes-empty,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .student-courses-panel > p {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .student-courses-count {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+/* Find Tutors (tab=tutors) — matched specificity */
+html[data-theme="dark"] .tutor-list-page {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-list-page .tutor-header-shell,
+html[data-theme="dark"] .tutor-list-page .tutor-filter-panel,
+html[data-theme="dark"] .tutor-list-page .tc-tutor-grid .tc-tutor-card,
+html[data-theme="dark"] .tutor-list-page .tc-empty-state,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .tutor-profile-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-tutor-grid .tc-tutor-card:hover {
+  border-color: var(--accent-gold);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-results-head h2,
+html[data-theme="dark"] .tutor-list-page .tc-results-head strong,
+html[data-theme="dark"] .tutor-list-page .tc-card-title-row h3,
+html[data-theme="dark"] .tutor-list-page .tc-card-fee,
+html[data-theme="dark"] .tutor-list-page .tc-empty-state h3,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .tutor-profile-card .tutor-course-title {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-results-head,
+html[data-theme="dark"] .tutor-list-page .tc-results-head p,
+html[data-theme="dark"] .tutor-list-page .tc-card-levels-line,
+html[data-theme="dark"] .tutor-list-page .tc-card-meta-item,
+html[data-theme="dark"] .tutor-list-page .tc-card-schedule,
+html[data-theme="dark"] .tutor-list-page .tc-card-mode,
+html[data-theme="dark"] .tutor-list-page .tc-empty-state p,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .tutor-profile-card .tutor-meta-info,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .tutor-profile-card .tutor-desc-box {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-list-page .tutor-filter-field > span {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-list-page .filter-select,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .search-input-wrapper input,
+html[data-theme="dark"] .student-dashboard.tutor-dashboard .filter-select {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-list-page .tutor-mobile-filter-toggle,
+html[data-theme="dark"] .tutor-list-page .tutor-advanced-toggle,
+html[data-theme="dark"] .tutor-list-page .tutor-count-badge,
+html[data-theme="dark"] .tutor-list-page .tutor-pagination button {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-list-page .tutor-reset-link {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-list-page .tutor-reset-link.is-active,
+html[data-theme="dark"] .tutor-list-page .tutor-reset-link:hover {
+  color: var(--accent-gold);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-subject-chip,
+html[data-theme="dark"] .tutor-list-page .tc-schedule-chip {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-rating-badge {
+  background: rgba(251, 191, 36, 0.16);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fde047;
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-card-footer {
+  border-top-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-skeleton-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-list-page .tc-skeleton-box {
+  background: linear-gradient(90deg, #172540 25%, #223452 50%, #172540 75%);
+  background-size: 200% 100%;
+}
+
+/* Autocomplete Dropdown (TutorSearchAutocomplete.css) */
+html[data-theme="dark"] .u429-f {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .u429 .u429-in {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .u429-kb {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .u429-dd {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .u429-o {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .u429-o:hover,
+html[data-theme="dark"] .u429.is-open .u429-o[aria-selected="true"] {
+  background: var(--bg-elevated);
+}
+
+html[data-theme="dark"] .u429-lb,
+html[data-theme="dark"] .u429-m,
+html[data-theme="dark"] .u429-no {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .u429-pill {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+/* Public Tutor Profile (/tutors/:id) */
+html[data-theme="dark"] .tutor-profile-page {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-header-card,
+html[data-theme="dark"] .tutor-profile-page .profile-panel,
+html[data-theme="dark"] .tutor-profile-page .tc-empty {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-cover {
+  background:
+    radial-gradient(ellipse at 18% 110%, rgba(251, 191, 36, 0.25) 0, transparent 42%),
+    radial-gradient(ellipse at 82% -20%, rgba(56, 189, 248, 0.2) 0, transparent 45%),
+    linear-gradient(118deg, #172540 0%, #1e293b 50%, #0f172a 100%);
+}
+
+html[data-theme="dark"] .tutor-profile-page h1,
+html[data-theme="dark"] .tutor-profile-page h2,
+html[data-theme="dark"] .tutor-profile-page h3,
+html[data-theme="dark"] .tutor-profile-page .profile-review-head strong,
+html[data-theme="dark"] .tutor-profile-page .profile-stats article strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-subtitle,
+html[data-theme="dark"] .tutor-profile-page .profile-meta,
+html[data-theme="dark"] .tutor-profile-page .profile-content-section > p,
+html[data-theme="dark"] .tutor-profile-page .profile-achievements,
+html[data-theme="dark"] .tutor-profile-page .profile-content-section .profile-note,
+html[data-theme="dark"] .tutor-profile-page .profile-stats article span {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-stats article,
+html[data-theme="dark"] .tutor-profile-page .profile-schedule span,
+html[data-theme="dark"] .tutor-profile-page .profile-info-item {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-reviews article {
+  border-top-color: var(--border);
+}
+
+/* Tutor Dashboard, Requests, Classes, History & Modals */
+html[data-theme="dark"] .tutor-section-card,
+html[data-theme="dark"] .tutor-open-classes,
+html[data-theme="dark"] .tutor-schedule-empty,
+html[data-theme="dark"] .tutor-announcement,
+html[data-theme="dark"] .tutor-overview-stats article,
+html[data-theme="dark"] .tutor-calendar-toolbar,
+html[data-theme="dark"] .tutor-calendar-card,
+html[data-theme="dark"] .tutor-history-toolbar,
+html[data-theme="dark"] .tutor-history-stats article,
+html[data-theme="dark"] .tutor-history-item,
+html[data-theme="dark"] .tutor-profile-summary,
+html[data-theme="dark"] .tutor-profile-section,
+html[data-theme="dark"] .tutor-availability-card,
+html[data-theme="dark"] .tutor-lesson-modal,
+html[data-theme="dark"] .tutor-class-materials {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .tutor-section-heading h2,
+html[data-theme="dark"] .tutor-open-classes h2,
+html[data-theme="dark"] .tutor-profile-identity h1,
+html[data-theme="dark"] .tutor-profile-section h2,
+html[data-theme="dark"] .tutor-history-info strong,
+html[data-theme="dark"] .tutor-lesson-modal-header h2,
+html[data-theme="dark"] .tutor-lesson-time-card strong,
+html[data-theme="dark"] .tutor-lesson-student-copy > strong,
+html[data-theme="dark"] .tutor-lesson-course-grid strong,
+html[data-theme="dark"] .tutor-lesson-progress > div:first-child strong,
+html[data-theme="dark"] .tutor-material-row strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-section-heading p,
+html[data-theme="dark"] .tutor-history-info span,
+html[data-theme="dark"] .tutor-history-info small,
+html[data-theme="dark"] .tutor-history-rating span,
+html[data-theme="dark"] .tutor-lesson-time-card > div > span,
+html[data-theme="dark"] .tutor-lesson-links > span,
+html[data-theme="dark"] .tutor-lesson-student-copy > span,
+html[data-theme="dark"] .tutor-lesson-student-copy > small,
+html[data-theme="dark"] .tutor-lesson-course-grid small,
+html[data-theme="dark"] .tutor-lesson-fee-row > span,
+html[data-theme="dark"] .tutor-material-row small,
+html[data-theme="dark"] .tutor-material-note,
+html[data-theme="dark"] .tutor-material-empty,
+html[data-theme="dark"] .tutor-profile-login,
+html[data-theme="dark"] .tutor-profile-bio,
+html[data-theme="dark"] .tutor-profile-section p,
+html[data-theme="dark"] .tutor-profile-theme-blue .shared-label,
+html[data-theme="dark"] .tutor-profile-theme-blue .shared-hint,
+html[data-theme="dark"] .tutor-profile-theme-blue .image-upload-controls small {
+  color: var(--text-muted);
+}
+
+/* Search box & empty state on tab=requests / tab=classes */
+html[data-theme="dark"] .tutor-search-box {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-search-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+}
+
+html[data-theme="dark"] .tutor-search-box input {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-open-empty {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-open-empty > span {
+  background: var(--bg-elevated);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tutor-open-empty strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-open-empty p {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-enrollment-card,
+html[data-theme="dark"] .tutor-lesson-time-card,
+html[data-theme="dark"] .tutor-lesson-info-card,
+html[data-theme="dark"] .tutor-lesson-links,
+html[data-theme="dark"] .tutor-lesson-student-card,
+html[data-theme="dark"] .tutor-lesson-course-card,
+html[data-theme="dark"] .tutor-lesson-materials,
+html[data-theme="dark"] .tutor-lesson-course-grid > div,
+html[data-theme="dark"] .tutor-material-row {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-enrollment-card:hover {
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .tutor-student-avatar,
+html[data-theme="dark"] .tutor-lesson-time-icon,
+html[data-theme="dark"] .tutor-lesson-student-avatar {
+  background: var(--bg-card);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tutor-enrollment-student strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-enrollment-student span,
+html[data-theme="dark"] .tutor-enrollment-details,
+html[data-theme="dark"] .tutor-enrollment-period {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-enrollment-details {
+  border-top-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-outline-button,
+html[data-theme="dark"] .tutor-refresh-button,
+html[data-theme="dark"] .tutor-calendar-day-heading,
+html[data-theme="dark"] .tutor-calendar-corner,
+html[data-theme="dark"] .tutor-calendar-time,
+html[data-theme="dark"] .tutor-month-controls button,
+html[data-theme="dark"] .tutor-month-controls input,
+html[data-theme="dark"] .tutor-history-toolbar-actions button,
+html[data-theme="dark"] .tutor-material-upload {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-calendar-cell {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-calendar-event {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-profile-subjects span,
+html[data-theme="dark"] .tutor-profile-theme-blue .choice-chip,
+html[data-theme="dark"] .tutor-profile-theme-blue .shared-file-button {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tutor-profile-theme-blue .choice-chip.selected {
+  background: #0c4a6e;
+  border-color: var(--accent);
+  color: #e0f2fe;
+}
+
+html[data-theme="dark"] .tutor-profile-alert,
+html[data-theme="dark"] .tutor-feedback {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tutor-feedback-error {
+  background: rgba(159, 18, 57, 0.22);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
+}
+
+html[data-theme="dark"] .tutor-feedback-success {
+  background: rgba(20, 83, 45, 0.25);
+  border-color: rgba(34, 197, 94, 0.45);
+  color: #86efac;
+}
+
+/* Tutor Schedule / Availability Grid */
+html[data-theme="dark"] .tutor-schedule-page .tutor-schedule-card,
+html[data-theme="dark"] .tutor-schedule-page .schedule-grid,
+html[data-theme="dark"] .schedule-grid th,
+html[data-theme="dark"] .schedule-grid td {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+/* Admin Dashboard & Tuition (all 8 sections + checkout) */
+html[data-theme="dark"] .admin-shell {
+  --admin-ink: var(--text-primary);
+  --admin-muted: var(--text-muted);
+  --admin-gold: var(--accent);
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-content {
+  color: var(--text-primary);
+}
+
+/* Admin Welcome Banner (blue gradient preserved, decorative ring & right pulse softened) */
+html[data-theme="dark"] .admin-welcome {
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+}
+
+html[data-theme="dark"] .admin-welcome::after {
+  border-color: rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 0 34px rgba(255, 255, 255, 0.025),
+    0 0 0 76px rgba(255, 255, 255, 0.015);
+}
+
+html[data-theme="dark"] .admin-welcome-art {
+  background: rgba(11, 18, 32, 0.24);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+html[data-theme="dark"] .admin-user-chip > span {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+}
+
+/* Main Admin Panels & 4 Top Stat Cards */
+html[data-theme="dark"] .admin-panel,
+html[data-theme="dark"] .admin-stat-card,
+html[data-theme="dark"] .admin-table-wrap,
+html[data-theme="dark"] .tuition-checkout-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme="dark"] .admin-stat-card > strong,
+html[data-theme="dark"] .admin-panel-heading h3,
+html[data-theme="dark"] .admin-payment-heading h3,
+html[data-theme="dark"] .admin-classes-panel > .admin-panel-heading h3,
+html[data-theme="dark"] .admin-session-panels .admin-panel-heading h3,
+html[data-theme="dark"] .admin-alerts-panel > .admin-panel-heading h3 {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-stat-top,
+html[data-theme="dark"] .admin-summary-row span {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-stat-card > small,
+html[data-theme="dark"] .admin-panel-heading p,
+html[data-theme="dark"] .admin-alerts-panel > .admin-panel-heading p,
+html[data-theme="dark"] .admin-user-chip small {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-eyebrow,
+html[data-theme="dark"] .admin-summary-footer,
+html[data-theme="dark"] .admin-text-button,
+html[data-theme="dark"] .admin-current-link,
+html[data-theme="dark"] .admin-session-state a,
+html[data-theme="dark"] .admin-overview-alert-row svg {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-welcome .admin-eyebrow {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+html[data-theme="dark"] .admin-stat-icon.violet,
+html[data-theme="dark"] .admin-stat-icon.blue,
+html[data-theme="dark"] .admin-quick-icon {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+html[data-theme="dark"] .admin-stat-icon.amber {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .admin-stat-icon.rose {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fb7185;
+}
+
+/* Admin Payment Stats (all tuition metric cards + translucent icon boxes) */
+html[data-theme="dark"] .admin-payment-metric,
+html[data-theme="dark"] .admin-payment-metric.revenue {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-payment-metric.revenue {
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html[data-theme="dark"] .admin-payment-metric-top {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-payment-metric > strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-payment-metric-icon {
+  background: rgba(56, 189, 248, 0.15);
+  color: #38bdf8;
+}
+
+html[data-theme="dark"] .admin-payment-metric.waiting .admin-payment-metric-icon {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .admin-payment-metric.paid .admin-payment-metric-icon {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+}
+
+html[data-theme="dark"] .admin-payment-metric.unpaid .admin-payment-metric-icon {
+  background: rgba(148, 163, 184, 0.16);
+  color: #cbd5e1;
+}
+
+/* Overview Quick Links, Health & Alert Rows */
+html[data-theme="dark"] .admin-quick-link {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-quick-link:hover {
+  border-color: var(--accent);
+  background: #1c2e4f;
+}
+
+html[data-theme="dark"] .admin-summary-row,
+html[data-theme="dark"] .admin-summary-footer,
+html[data-theme="dark"] .admin-health-row,
+html[data-theme="dark"] .admin-overview-alert-row {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-health-row,
+html[data-theme="dark"] .admin-overview-alert-row {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-overview-alert-row small {
+  color: var(--text-muted);
+}
+
+/* Accounts Tab & Tables */
+html[data-theme="dark"] .admin-search,
+html[data-theme="dark"] .admin-account-toolbar select,
+html[data-theme="dark"] .admin-class-search,
+html[data-theme="dark"] .admin-class-detail-search,
+html[data-theme="dark"] .admin-activity-search {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-search input {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-account-toolbar select {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-user-table th {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-user-table td {
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-empty-cell {
+  color: var(--text-muted) !important;
+}
+
+html[data-theme="dark"] .admin-account-cell strong,
+html[data-theme="dark"] .admin-class-heading h4,
+html[data-theme="dark"] .admin-student-result strong,
+html[data-theme="dark"] .admin-selected-student strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-avatar {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.25);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-role-badge.student {
+  background: rgba(56, 189, 248, 0.16);
+  color: #38bdf8;
+}
+
+html[data-theme="dark"] .admin-role-badge.tutor {
+  background: rgba(129, 140, 248, 0.16);
+  color: #a5b4fc;
+}
+
+html[data-theme="dark"] .admin-role-badge.admin {
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .admin-status.active {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+}
+
+html[data-theme="dark"] .admin-status.blocked {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fb7185;
+}
+
+html[data-theme="dark"] .admin-row-action {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fda4af;
+}
+
+html[data-theme="dark"] .admin-row-action.restore {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #6ee7b7;
+}
+
+html[data-theme="dark"] .admin-refresh-button,
+html[data-theme="dark"] .admin-logout,
+html[data-theme="dark"] .tuition-checkout-back {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-refresh-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: #1c2e4f;
+}
+
+/* Classes & Classrooms Tab */
+html[data-theme="dark"] .admin-class-tools {
+  background: rgba(17, 28, 48, 0.94);
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-class-filters button,
+html[data-theme="dark"] .admin-alert-filters button {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-class-filters button > span,
+html[data-theme="dark"] .admin-alert-filters button > span {
+  background: var(--bg-input);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-class-filters button:hover,
+html[data-theme="dark"] .admin-class-filters button.active,
+html[data-theme="dark"] .admin-alert-filters button:hover,
+html[data-theme="dark"] .admin-alert-filters button.active {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-class-filters button.active > span,
+html[data-theme="dark"] .admin-alert-filters button.active > span {
+  background: rgba(56, 189, 248, 0.24);
+  color: #e0f2fe;
+}
+
+html[data-theme="dark"] .admin-class-result-count,
+html[data-theme="dark"] .admin-class-expand,
+html[data-theme="dark"] .admin-class-summary-name small,
+html[data-theme="dark"] .admin-class-people small,
+html[data-theme="dark"] .admin-class-payment > small,
+html[data-theme="dark"] .admin-meeting-link-form > label {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-student-result,
+html[data-theme="dark"] .admin-class-card,
+html[data-theme="dark"] .admin-session-row,
+html[data-theme="dark"] .admin-tutor-row,
+html[data-theme="dark"] .admin-alert-item {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-student-result:hover,
+html[data-theme="dark"] .admin-class-card:hover,
+html[data-theme="dark"] .admin-class-card[open],
+html[data-theme="dark"] .admin-session-row:hover,
+html[data-theme="dark"] .admin-tutor-row:hover,
+html[data-theme="dark"] .admin-alert-item:hover {
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .admin-class-card[open] > .admin-class-summary,
+html[data-theme="dark"] .admin-meeting-link-form,
+html[data-theme="dark"] .admin-alert-filters {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-selected-student {
+  background: var(--bg-elevated);
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+html[data-theme="dark"] .admin-selected-student > div > span {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-selected-student button {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-class-summary-name strong,
+html[data-theme="dark"] .admin-class-people strong,
+html[data-theme="dark"] .admin-class-schedule strong,
+html[data-theme="dark"] .admin-class-session-list > strong,
+html[data-theme="dark"] .admin-session-info strong,
+html[data-theme="dark"] .admin-tutor-info > strong,
+html[data-theme="dark"] .admin-tutor-stats strong,
+html[data-theme="dark"] .admin-alert-copy strong,
+html[data-theme="dark"] .admin-activity-row strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-class-people > div,
+html[data-theme="dark"] .admin-class-schedule > span,
+html[data-theme="dark"] .admin-class-tuition,
+html[data-theme="dark"] .admin-class-payment,
+html[data-theme="dark"] .admin-class-session-list,
+html[data-theme="dark"] .admin-tutor-stats {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-class-tuition > span,
+html[data-theme="dark"] .admin-class-payment > span,
+html[data-theme="dark"] .admin-class-schedule,
+html[data-theme="dark"] .admin-session-info span,
+html[data-theme="dark"] .admin-session-info small,
+html[data-theme="dark"] .admin-session-state small,
+html[data-theme="dark"] .admin-tutor-info > span,
+html[data-theme="dark"] .admin-tutor-info > small:first-of-type,
+html[data-theme="dark"] .admin-tutor-stats,
+html[data-theme="dark"] .admin-alert-copy small,
+html[data-theme="dark"] .admin-activity-row span,
+html[data-theme="dark"] .admin-activity-row small {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-class-tuition > strong {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-class-session-list > span {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-class-session-list > span.completed {
+  background: rgba(52, 211, 153, 0.16);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #34d399;
+}
+
+html[data-theme="dark"] .admin-class-session-list > span.pending {
+  background: var(--bg-input);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-class-sessions,
+html[data-theme="dark"] .admin-count-pill,
+html[data-theme="dark"] .admin-session-date,
+html[data-theme="dark"] .admin-activity-mark,
+html[data-theme="dark"] .admin-session-state a,
+html[data-theme="dark"] .admin-tutor-info > small:nth-of-type(2),
+html[data-theme="dark"] .admin-alert-open {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-session-date small {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-class-status.active,
+html[data-theme="dark"] .admin-class-payment.paid:not(.test) > strong,
+html[data-theme="dark"] .admin-class-mini-payment.paid:not(.test),
+html[data-theme="dark"] .admin-class-link-state.has-link,
+html[data-theme="dark"] .admin-state-done,
+html[data-theme="dark"] .admin-approve-button {
+  background: rgba(52, 211, 153, 0.15);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #34d399;
+}
+
+html[data-theme="dark"] .admin-class-status.pending,
+html[data-theme="dark"] .admin-class-payment > strong,
+html[data-theme="dark"] .admin-class-payment.pending_confirmation > strong,
+html[data-theme="dark"] .admin-class-mini-payment,
+html[data-theme="dark"] .admin-class-mini-payment.pending_confirmation,
+html[data-theme="dark"] .admin-class-link-state.missing-link,
+html[data-theme="dark"] .admin-state-warning,
+html[data-theme="dark"] .admin-count-pill.warning,
+html[data-theme="dark"] .admin-alert-icon.pending {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.35);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .admin-class-status.rejected,
+html[data-theme="dark"] .admin-alert-icon.missing-link,
+html[data-theme="dark"] .admin-reject-button {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #fb7185;
+}
+
+html[data-theme="dark"] .admin-class-payment.test > strong,
+html[data-theme="dark"] .admin-class-mini-payment.test {
+  background: rgba(148, 163, 184, 0.15);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-alert-icon.missing-schedule {
+  background: rgba(129, 140, 248, 0.15);
+  border-color: rgba(129, 140, 248, 0.35);
+  color: #a5b4fc;
+}
+
+html[data-theme="dark"] .admin-alert-filters button.pending.active {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .admin-alert-filters button.missing-link.active {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fb7185;
+}
+
+html[data-theme="dark"] .admin-alert-filters button.missing-schedule.active {
+  background: rgba(129, 140, 248, 0.15);
+  border-color: rgba(129, 140, 248, 0.45);
+  color: #a5b4fc;
+}
+
+html[data-theme="dark"] .admin-alert-type.pending {
+  color: #fbbf24;
+}
+
+html[data-theme="dark"] .admin-alert-type.missing-link {
+  color: #fb7185;
+}
+
+html[data-theme="dark"] .admin-alert-type.missing-schedule {
+  color: #a5b4fc;
+}
+
+html[data-theme="dark"] .admin-enrollment-actions {
+  background: rgba(251, 191, 36, 0.12);
+  border-color: rgba(251, 191, 36, 0.32);
+}
+
+html[data-theme="dark"] .admin-enrollment-actions > span {
+  color: #fde68a;
+}
+
+html[data-theme="dark"] .admin-cancellation-request-list {
+  background: rgba(244, 63, 94, 0.1);
+  border-color: rgba(244, 63, 94, 0.3);
+}
+
+html[data-theme="dark"] .admin-cancellation-request-list > strong {
+  color: #fda4af;
+}
+
+html[data-theme="dark"] .admin-cancellation-request-list article {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-cancellation-request-list article > span {
+  color: var(--accent-gold);
+}
+
+html[data-theme="dark"] .admin-cancellation-request-list article p {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-cancellation-request-list article small {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-tutor-row > .admin-avatar {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.32);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-tutor-subjects span {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-tutor-actions .admin-status {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+html[data-theme="dark"] .admin-tutor-course-form label {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-meeting-link-form input,
+html[data-theme="dark"] .admin-tutor-course-form input {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-class-filter-empty,
+html[data-theme="dark"] .admin-alert-filter-empty {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-class-filter-empty strong,
+html[data-theme="dark"] .admin-alert-filter-empty strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .admin-class-filter-empty button {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .admin-activity-row {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .admin-activity-status {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-activity-error,
+html[data-theme="dark"] .admin-alert {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.4);
+  color: #fda4af;
+}
+
+/* Finance Tab & Tuition Checkout */
+html[data-theme="dark"] .tuition-checkout {
+  background: var(--bg-page);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tuition-admin-panel {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tuition-admin-panel .tuition-qr-panel {
+  background: linear-gradient(112deg, var(--bg-card) 50%, var(--bg-elevated) 100%);
+  border-color: var(--border-strong);
+}
+
+html[data-theme="dark"] .tuition-section-heading h3,
+html[data-theme="dark"] .tuition-record-heading h4,
+html[data-theme="dark"] .tuition-payment-history h4,
+html[data-theme="dark"] .tuition-checkout-heading h1,
+html[data-theme="dark"] .tuition-checkout-summary strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tuition-section-icon,
+html[data-theme="dark"] .tuition-checkout-heading > svg {
+  background: rgba(56, 189, 248, 0.15);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tuition-qr-content > p:not([role]),
+html[data-theme="dark"] .tuition-qr-file,
+html[data-theme="dark"] .tuition-qr-preview figure,
+html[data-theme="dark"] .tuition-qr-placeholder,
+html[data-theme="dark"] .tuition-record-heading p,
+html[data-theme="dark"] .tuition-record-amount small,
+html[data-theme="dark"] .tuition-record-details,
+html[data-theme="dark"] .tuition-payout-form label,
+html[data-theme="dark"] .tuition-checkout-heading p,
+html[data-theme="dark"] .tuition-checkout-summary span,
+html[data-theme="dark"] .tuition-checkout-transfer p {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tuition-qr-preview,
+html[data-theme="dark"] .tuition-empty,
+html[data-theme="dark"] .tuition-finance-card,
+html[data-theme="dark"] .tuition-checkout-summary,
+html[data-theme="dark"] .tuition-checkout-transfer {
+  background: var(--bg-elevated);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tuition-record-heading strong,
+html[data-theme="dark"] .tuition-checkout-summary b {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tuition-record-details code,
+html[data-theme="dark"] .tuition-checkout-transfer code {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tuition-status-pill,
+html[data-theme="dark"] .tuition-count {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .tuition-status-pill.is-ready {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+html[data-theme="dark"] .tuition-secondary {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tuition-text-button {
+  color: var(--accent);
+}
+
+html[data-theme="dark"] .tuition-payout-form {
+  border-top-color: var(--border);
+}
+
+/* Notification Center */
+html[data-theme="dark"] .notification-panel {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .notification-panel-header,
+html[data-theme="dark"] .notification-push-settings,
+html[data-theme="dark"] .notification-item {
+  border-color: var(--border);
+}
+
+html[data-theme="dark"] .notification-item:hover {
+  background: var(--bg-elevated);
+}
+
+html[data-theme="dark"] .notification-item.unread {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+html[data-theme="dark"] .notification-item strong {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .notification-item p {
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .notification-item small {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .notification-push-settings,
+html[data-theme="dark"] .notification-push-hint,
+html[data-theme="dark"] .notification-push-message {
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .notification-panel-header span,
+html[data-theme="dark"] .notification-push-settings span,
+html[data-theme="dark"] .notification-empty {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .notification-panel-header > button,
+html[data-theme="dark"] .notification-push-settings button {
+  background: var(--bg-card);
+  border-color: var(--border-strong);
+  color: var(--accent-gold);
+}
+
+/* Login & Register */
+html[data-theme="dark"] .login-container {
+  background: var(--bg-page);
+}
+
+html[data-theme="dark"] .login-card,
+html[data-theme="dark"] .login-right {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .login-right h2,
+html[data-theme="dark"] .login-right label {
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] .tab-switch {
+  background: var(--bg-elevated);
+}
+
+html[data-theme="dark"] .tab-active {
+  background: var(--bg-page);
+  color: var(--accent-gold);
+}
+
+html[data-theme="dark"] .tab-inactive {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .login-right .form-input {
+  background-color: var(--bg-input) !important;
+  border-color: var(--border-strong) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Form Controls & Placeholders */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+html[data-theme="dark"] input:disabled,
+html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] textarea:disabled {
+  background-color: var(--bg-input-disabled);
+  color: var(--text-muted);
+}

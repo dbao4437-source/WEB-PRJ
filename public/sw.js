@@ -1,6 +1,6 @@
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {};
-  event.waitUntil(self.registration.showNotification(data.title || 'TutorCenter', {
+  event.waitUntil(self.registration.showNotification(data.title || 'NHB Education', {
     body: data.body || 'Bạn có thông báo mới.',
     data: { url: data.url || '/' },
     tag: data.tag || 'tutorcenter-notification',

@@ -12,7 +12,7 @@ const formatTutor = (tutor, owner) => {
   return {
     _id: data._id,
     name: data.name || data.fullName,
-    fullName: data.fullName || data.name || 'Giảng viên TutorCenter',
+    fullName: data.fullName || data.name || 'Giảng viên NHB Education',
     subjectsTaught: data.subjectsTaught?.length ? data.subjectsTaught : data.subjects || data.specialties || data.expertise || [],
     subjects: data.subjects || data.subjectsTaught || data.specialties || data.expertise || [],
     title: data.title || '',

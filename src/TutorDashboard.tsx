@@ -33,6 +33,7 @@ import TutorProfileTab from './components/TutorProfileTab';
 import type { MergedTutorProfile } from './components/TutorProfileTab';
 import { getMyTutorProfile, getTutor, updateAvailability } from './api/tutorApi.js';
 import { avatarUrl } from './utils/avatarUrl.js';
+import ThemeSwitch from './components/ThemeSwitch';
 
 type LessonSession = {
   lessonDate: string;
@@ -1084,10 +1085,11 @@ export default function TutorDashboard() {
       <div className="tutor-workspace">
         <header className="tutor-topbar">
           <div className="tutor-topbar-brand">
-            <div className="tutor-brand-icon"><GraduationCap size={19}/></div>
-            <div><strong>TutorCenter</strong><span>Không gian gia sư</span></div>
+            <div className="tutor-brand-icon"><img src="/logos/logo.png" alt="NHB Education" className="tutor-brand-logo-img" /></div>
+            <div><strong>NHB Education</strong><span>Không gian gia sư</span></div>
           </div>
           <div className="tutor-topbar-user">
+            <ThemeSwitch />
             <span>{profile.fullName || 'Gia sư'}</span>
             <div className="tutor-topbar-avatar">{profile.avatar ? <img src={avatarUrl(profile.avatar)} alt="Ảnh đại diện"/> : <GraduationCap size={17}/>}</div>
           </div>

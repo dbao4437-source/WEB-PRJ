@@ -1,6 +1,6 @@
-# TutorCenter — Hệ thống Quản lý Gia sư & Kết nối Học viên
+# NHB Education — Hệ thống Quản lý Gia sư & Kết nối Học viên
 
-TutorCenter là ứng dụng web full-stack (React + TypeScript + Vite ở frontend; Express + MongoDB/Mongoose ở backend) hỗ trợ kết nối học viên/phụ huynh, gia sư và quản trị viên trung tâm.
+NHB Education là ứng dụng web full-stack (React + TypeScript + Vite ở frontend; Express + MongoDB/Mongoose ở backend) hỗ trợ kết nối học viên/phụ huynh, gia sư và quản trị viên trung tâm.
 
 ## Tính năng chính
 
@@ -49,7 +49,7 @@ VAPID_SUBJECT=mailto:admin@example.com
 Nếu dùng script tạo tài khoản Admin (`npm run admin:create`), bổ sung thêm các biến sau vào `backend/.env` (hoặc `.env` ở thư mục gốc):
 
 ```env
-ADMIN_EMAIL=admin@tutorcenter.vn
+ADMIN_EMAIL=admin@nhbeducation.vn
 ADMIN_PASSWORD=MatKhauManhItNhat8KyTu
 ADMIN_NAME=Quản trị viên
 ```

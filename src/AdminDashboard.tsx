@@ -27,6 +27,7 @@ import {
 } from "./AdminManagementPanels";
 import AdminPaymentStats from "./features/enrollments/components/AdminPaymentStats";
 import AdminTuitionPanel from "./features/enrollments/components/AdminTuitionPanel";
+import ThemeSwitch from "./components/ThemeSwitch";
 import "./AdminDashboard.css";
 
 type AdminUser = {
@@ -545,9 +546,11 @@ export default function AdminDashboard() {
     <div className="admin-shell">
       <aside className="admin-sidebar">
         <div className="admin-brand">
-          <span className="admin-brand-mark">T</span>
+          <span className="admin-brand-mark">
+            <img src="/logos/logo.png" alt="NHB Education" className="admin-brand-logo-img" />
+          </span>
           <span>
-            Tutor<span>Center</span>
+            NHB <span>Education</span>
             <small>QUẢN TRỊ</small>
           </span>
         </div>
@@ -615,11 +618,12 @@ export default function AdminDashboard() {
         <header className="admin-topbar">
           <div>
             <span className="admin-breadcrumb">
-              TutorCenter <span>/</span> {sectionTitles[section]}
+              NHB Education <span>/</span> {sectionTitles[section]}
             </span>
             <h1>{sectionTitles[section]}</h1>
           </div>
           <div className="admin-topbar-right">
+            <ThemeSwitch />
             <button className="admin-notification" aria-label="Thông báo">
               <Bell size={18} />
             </button>

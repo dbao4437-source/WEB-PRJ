@@ -71,11 +71,18 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  color: #fff;
-  background: #168ce1;
-  font-size: 18px;
-  font-weight: 900;
-  box-shadow: 0 4px 10px rgba(22, 140, 225, 0.22);
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.tutor-logo-img,
+.tutor-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: inherit;
 }
 .tutor-logo-text {
   font-size: 16px;
@@ -265,8 +272,9 @@
   display: grid;
   place-items: center;
   border-radius: 10px;
-  color: #1688d5;
-  background: #e8f6ff;
+  overflow: hidden;
+  padding: 0;
+  background: transparent;
 }
 .tutor-topbar-brand > div:last-child {
   display: grid;

@@ -22,7 +22,7 @@ type AppSidebarProps = {
 export default function AppSidebar({
   items,
   onBrandClick,
-  brandAriaLabel = 'TutorCenter - tổng quan',
+  brandAriaLabel = 'NHB Education - tổng quan',
   showNotifications = true,
   onLogout,
 }: AppSidebarProps) {
@@ -49,13 +49,15 @@ export default function AppSidebar({
           type="button"
           className="tutor-sidebar-brand"
           aria-label={brandAriaLabel}
-          title="TutorCenter"
+          title="NHB Education"
           onClick={onBrandClick}
         >
           <span className="tutor-sidebar-icon">
-            <span className="tutor-logo-mark">T</span>
+            <span className="tutor-logo-mark">
+              <img src="/logos/logo.png" alt="NHB Education" className="tutor-logo-img" />
+            </span>
           </span>
-          <span className="tutor-sidebar-label tutor-logo-text">TutorCenter</span>
+          <span className="tutor-sidebar-label tutor-logo-text">NHB Education</span>
         </button>
 
         <nav className="tutor-sidebar-nav" aria-label="Điều hướng chính">

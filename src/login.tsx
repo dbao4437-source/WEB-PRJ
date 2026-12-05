@@ -1,16 +1,35 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import "./login.css";
 
+type AuthNotice = {
+  type: "success" | "error";
+  text: string;
+};
+
 export default function Login() {
   const [email, setEmail] = useState("");
-  const [success, setSuccess] = useState(" ");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [notice, setNotice] = useState<AuthNotice | null>(null);
+  const redirectTimerRef = useRef<number | null>(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current !== null) {
+        window.clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (redirectTimerRef.current !== null) {
+      window.clearTimeout(redirectTimerRef.current);
+      redirectTimerRef.current = null;
+    }
+    setNotice(null);
+
     try {
       const response = await fetch("https://web-prj-2eg8.onrender.com/api/auth/login", {
         method: "POST",
@@ -20,20 +39,29 @@ export default function Login() {
       const data = await response.json();
 
       if (response.ok) {
-        setSuccess("Đăng ký thành công! Đang chuyển hướng về trang chủ...");
+        setNotice({
+          type: "success",
+          text: "Đăng nhập thành công! Đang chuyển hướng về trang chủ...",
+        });
         localStorage.setItem("token", data.token);
-        localStorage.setItem("role", data.user.role); // Lưu token (nếu backend trả về token khi đăng ký)
+        localStorage.setItem("role", data.user.role);
         localStorage.setItem("userId", data.user.id);
         localStorage.setItem("userName", data.user.fullName);
         localStorage.setItem("userEmail", data.user.email);
-        setTimeout(() => {
+        redirectTimerRef.current = window.setTimeout(() => {
           navigate("/"); // Chuyển hướng về trang chủ
         }, 1500);
       } else {
-        setError(data.message || "Đăng ký thất bại");
+        setNotice({
+          type: "error",
+          text: data.message || "Đăng nhập thất bại",
+        });
       }
     } catch (err) {
-      setError("Lỗi kết nối đến server!");
+      setNotice({
+        type: "error",
+        text: "Lỗi kết nối đến server!",
+      });
     }
   };
 
@@ -44,8 +72,10 @@ export default function Login() {
         <div className="login-left">
           <div>
             <div className="brand-logo">
-              <div className="logo-box">T</div>
-              <span className="brand-name">TutorCenter</span>
+              <div className="logo-box">
+                <img src="/logos/logo.png" alt="NHB Education" className="logo-box-img" />
+              </div>
+              <span className="brand-name">NHB Education</span>
             </div>
 
             <h1>Học cùng gia sư</h1>
@@ -63,14 +93,24 @@ export default function Login() {
           </div>
 
           <div className="tab-switch">
-            <button className="tab-active">Đăng nhập</button>
-            <Link to="/register" className="tab-inactive">
+            <button type="button" className="tab-active">Đăng nhập</button>
+            <Link
+              to="/register"
+              className="tab-inactive"
+              onClick={() => setNotice(null)}
+            >
               Đăng ký
             </Link>
           </div>
 
-          {success.trim() && <div className="success-message">{success}</div>}
-          {error && <div className="error-message">{error}</div>}
+          {notice && (
+            <div
+              className={notice.type === "success" ? "success-message" : "error-message"}
+              role={notice.type === "error" ? "alert" : "status"}
+            >
+              {notice.text}
+            </div>
+          )}
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="form-group">
@@ -79,7 +119,10 @@ export default function Login() {
                 type="email"
                 placeholder="email@gmail.com"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (notice?.type === "error") setNotice(null);
+                }}
                 required
                 className="form-input"
                 style={{ color: "#000000", backgroundColor: "#ffffff" }}
@@ -97,7 +140,10 @@ export default function Login() {
                 type="password"
                 placeholder="Nhập mật khẩu"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (notice?.type === "error") setNotice(null);
+                }}
                 required
                 className="form-input"
               />

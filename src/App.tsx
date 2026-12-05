@@ -14,7 +14,7 @@ import TuitionPayment from "./features/enrollments/pages/TuitionPayment";
 import "./login.css";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { CalendarDays, GraduationCap, LayoutDashboard, Search, User } from "lucide-react";
+import { CalendarDays, LayoutDashboard, Search, User } from "lucide-react";
 import AppSidebar, { type SidebarNavItem } from "./components/AppSidebar";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
@@ -22,6 +22,7 @@ import TutorList from "./pages/TutorList.jsx";
 import TutorProfile from "./pages/TutorProfile.jsx";
 import TutorSchedule from "./pages/TutorSchedule.jsx";
 import { avatarUrl } from "./utils/avatarUrl.js";
+import ThemeSwitch from "./components/ThemeSwitch";
 import "./StudentDashboard.css";
 import "./TutorDashboard.css";
 
@@ -64,26 +65,21 @@ function Home() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-            <div
+            <img
+              src="/logos/logo.png"
+              alt="NHB Education"
               style={{
                 width: "40px",
                 height: "40px",
-                backgroundColor: "#fef08a",
-                color: "#ca8a04",
-                borderRadius: "12px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "20px",
-                fontWeight: "bold",
+                objectFit: "contain",
+                borderRadius: "10px",
+                display: "block",
               }}
-            >
-              T
-            </div>
+            />
             <span
               style={{ fontWeight: "700", fontSize: "20px", color: "#713f12" }}
             >
-              TutorCenter
+              NHB Education
             </span>
           </div>
 
@@ -302,10 +298,11 @@ function PublicTutorLayout({ children }: { children: ReactNode }) {
       <div className="tutor-workspace">
         <header className="tutor-topbar">
           <div className="tutor-topbar-brand">
-            <div className="tutor-brand-icon"><GraduationCap size={19} aria-hidden="true" /></div>
-            <div><strong>TutorCenter</strong><span>Không gian học viên</span></div>
+            <div className="tutor-brand-icon"><img src="/logos/logo.png" alt="NHB Education" className="tutor-brand-logo-img" /></div>
+            <div><strong>NHB Education</strong><span>Không gian học viên</span></div>
           </div>
           <div className="tutor-topbar-user">
+            <ThemeSwitch />
             {token ? (
               <>
                 <span>{displayName}</span>

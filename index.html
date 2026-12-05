@@ -2,9 +2,27 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/logos/logo.png" />
+    <link rel="apple-touch-icon" href="/logos/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>b-i-t-p-l-n-web</title>
+    <meta
+      name="description"
+      content="NHB Education — Hệ thống quản lý gia sư và kết nối học viên"
+    />
+    <meta name="application-name" content="NHB Education" />
+    <title>NHB Education</title>
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('tutorcenter_theme') === 'dark') {
+            var root = document.documentElement;
+            root.setAttribute('data-theme', 'dark');
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

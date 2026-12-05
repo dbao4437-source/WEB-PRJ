@@ -40,7 +40,7 @@ export default function StudentPayments({ enrollments }: { enrollments: StudentP
     <section className="student-courses-panel">
       <header className="student-payments-overview">
         <div className="student-payments-overview-copy">
-          <span className="student-payments-kicker"><Sparkles size={14} /> TUTORCENTER <i /> LEARNING FINANCE</span>
+          <span className="student-payments-kicker"><Sparkles size={14} /> NHB EDUCATION <i /> LEARNING FINANCE</span>
           <h2>Đầu tư cho <span>hành trình học tập</span></h2>
           <p>Theo dõi học phí, thanh toán và tiến độ các lớp học của bạn.</p>
           <div className="student-payments-overview-amount">

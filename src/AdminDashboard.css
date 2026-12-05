@@ -1388,8 +1388,17 @@
   color: #806311;
 }
 .admin-brand-mark {
-  background: #168ce1;
-  box-shadow: 0 4px 10px rgba(22, 140, 225, 0.22);
+  background: transparent;
+  box-shadow: none;
+  overflow: hidden;
+  padding: 0;
+}
+.admin-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  border-radius: inherit;
 }
 .admin-nav-item {
   color: #755900;

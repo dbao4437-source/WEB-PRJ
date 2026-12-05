@@ -23,7 +23,7 @@ app.use('/api/tutors', tutorRoutes);
 app.use('/api/overview', overviewRoutes);
 
 app.get('/', (req, res) => {
-  res.send('Tutor Center API đang chạy');
+  res.send('NHB Education API đang chạy');
 });
 
 app.use((error, _req, res, _next) => {

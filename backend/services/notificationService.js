@@ -16,8 +16,8 @@ const sendBrowserPush = async (recipientId) => {
     process.env.VAPID_PRIVATE_KEY
   );
   const payload = JSON.stringify({
-    title: 'TutorCenter',
-    body: 'Bạn có thông báo mới. Mở TutorCenter để xem.',
+    title: 'NHB Education',
+    body: 'Bạn có thông báo mới. Mở NHB Education để xem.',
     url: '/',
   });
 
