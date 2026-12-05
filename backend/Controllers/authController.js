@@ -272,9 +272,16 @@ exports.updateAdminEnrollmentStatus = async (req, res) => {
     if (!enrollment) return res.status(404).json({ message: 'Không tìm thấy yêu cầu đăng ký' });
     if (enrollment.status !== 'pending') return res.status(409).json({ message: 'Yêu cầu này đã được xử lý' });
 
+    let tutorProfile = await Tutor.findById(enrollment.tutorId).select('_id userId busySlots').lean();
+    if (!tutorProfile) {
+      tutorProfile = await Tutor.findOne({ userId: enrollment.tutorId }).select('_id userId busySlots').lean();
+    }
+
     if (status === 'active') {
       const scheduleConflict = await findScheduleConflict({
-        tutorId: enrollment.tutorId,
+        tutorId: tutorProfile?._id || enrollment.tutorId,
+        tutorUserId: tutorProfile?.userId || null,
+        tutor: tutorProfile,
         studentId: student._id,
         excludeEnrollmentId: enrollment._id,
         schedule: enrollment,
@@ -290,7 +297,6 @@ exports.updateAdminEnrollmentStatus = async (req, res) => {
     const message = accepted
       ? `Trung tâm đã duyệt lớp ${enrollment.subject} với gia sư ${enrollment.tutorName}.`
       : `Trung tâm chưa chấp thuận yêu cầu học môn ${enrollment.subject}.`;
-    const tutorProfile = await Tutor.findById(enrollment.tutorId).select('userId').lean();
     const notifications = [createNotification({
       recipientId: student._id, type: accepted ? 'enrollment_accepted' : 'enrollment_rejected',
       title, message, relatedEnrollmentId: String(enrollment._id),
@@ -545,9 +551,9 @@ exports.enrollStudent = async (req, res) => {
       return res.status(400).json({ message: 'Hãy cập nhật lớp đang học trong hồ sơ trước' });
     }
 
-    let tutor = await Tutor.findById(tutorId).select('name fullName userId hourlyRate pricePerSession pricePer25Min price');
+    let tutor = await Tutor.findById(tutorId).select('name fullName userId busySlots hourlyRate pricePerSession pricePer25Min price');
     if (!tutor) {
-      tutor = await Tutor.findOne({ userId: tutorId }).select('name fullName userId hourlyRate pricePerSession pricePer25Min price');
+      tutor = await Tutor.findOne({ userId: tutorId }).select('name fullName userId busySlots hourlyRate pricePerSession pricePer25Min price');
     }
     if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư đã chọn' });
 
@@ -587,6 +593,8 @@ exports.enrollStudent = async (req, res) => {
 
     const scheduleConflict = await findScheduleConflict({
       tutorId: tutor._id,
+      tutorUserId: tutor.userId || null,
+      tutor,
       studentId: student._id,
       schedule: { daysOfWeek: selectedDays, startTime, startDate, endDate, durationMinutes, timeZone: enrollmentTimeZone },
     });
@@ -970,6 +978,8 @@ exports.updateTutorEnrollmentStatus = async (req, res) => {
     if (status === 'active') {
       const scheduleConflict = await findScheduleConflict({
         tutorId: tutor._id,
+        tutorUserId: user._id,
+        tutor,
         studentId: student._id,
         excludeEnrollmentId: enrollment._id,
         schedule: enrollment,
