@@ -1,13 +1,4 @@
-/**
- * Danh sách ảnh đại diện mặc định cho từng gia sư:
- * - Gia sư 1–6: sử dụng ảnh cục bộ trong `public/images/tutors/tutors1.jpg` ... `tutors6.jpg`.
- * - Gia sư 7–24: sử dụng ảnh chân dung studio từ Pexels (cùng phong cách sáng, gọn gàng, đúng giới tính).
- *
- * Nếu muốn thay bất kỳ gia sư nào bằng ảnh cục bộ:
- * 1. Bỏ file ảnh vào `public/images/tutors/`.
- * 2. Đổi URL bên dưới sang `/images/tutors/<tên-file>` và khởi động lại backend.
- *    (Nếu gia sư tự tải ảnh lên từ máy trong trang Hồ sơ, ảnh tự tải sẽ luôn được ưu tiên.)
- */
+
 const TUTOR_AVATARS = {
   'Nguyễn Minh Anh': '/images/tutors/tutors1.jpg',
   'Trần Hoàng Nam': '/images/tutors/tutors2.jpg',
