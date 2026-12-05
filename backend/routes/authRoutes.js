@@ -7,20 +7,14 @@ const {
   getTutorDashboard,
   updateTutorEnrollmentStatus,
   completeTutorLesson,
-<<<<<<< HEAD
   requestTutorLessonCancellation,
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   enrollStudent,
   markEnrollmentAttendance,
   changePassword,
   updateUserStatus,
   deleteUserByAdmin,
   getAdminDashboard,
-<<<<<<< HEAD
   searchAdminAuditLogs,
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   updateAdminMeetingLink,
   updateAdminEnrollmentStatus,
   updateTutorCourseSettings,
@@ -50,10 +44,7 @@ router.put('/profile', authMiddleware, updateProfile);
 router.get('/tutor/dashboard', authMiddleware, getTutorDashboard);
 router.put('/tutor/students/:studentId/enrollments/:enrollmentId', authMiddleware, updateTutorEnrollmentStatus);
 router.put('/tutor/students/:studentId/enrollments/:enrollmentId/sessions/:lessonDate/complete', authMiddleware, completeTutorLesson);
-<<<<<<< HEAD
 router.post('/tutor/students/:studentId/enrollments/:enrollmentId/sessions/:lessonDate/cancellation-requests', authMiddleware, requestTutorLessonCancellation);
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 router.post('/tutor/students/:studentId/enrollments/:enrollmentId/materials', authMiddleware, uploadClassMaterial);
 router.get('/students/:studentId/enrollments/:enrollmentId/materials/:materialId', authMiddleware, downloadClassMaterial);
 router.post('/enrollments', authMiddleware, enrollStudent);
@@ -62,10 +53,7 @@ router.put('/enrollments/:enrollmentId/pay', authMiddleware, payEnrollmentTuitio
 router.put('/enrollments/:enrollmentId/attendance', authMiddleware, markEnrollmentAttendance);
 router.put('/change-password', authMiddleware, changePassword);
 router.get('/admin/dashboard', authMiddleware, adminMiddleware, getAdminDashboard);
-<<<<<<< HEAD
 router.get('/admin/audit-logs', authMiddleware, adminMiddleware, searchAdminAuditLogs);
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 router.put('/admin/tutors/:id/course-settings', authMiddleware, adminMiddleware, updateTutorCourseSettings);
 router.get('/admin/tuition/qr', authMiddleware, adminMiddleware, getTuitionQr);
 router.put('/admin/tuition/qr', authMiddleware, adminMiddleware, updateTuitionQr);

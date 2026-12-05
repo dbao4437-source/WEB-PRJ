@@ -7,6 +7,26 @@ const AdminAuditLog = require('../models/AdminAuditLog');
 const sessionSecret = require('../services/sessionSecret');
 const { findScheduleConflict } = require('../features/enrollments/services/scheduleConflictService');
 
+const resolveSessionFee = (tutor, owner, durationMinutes = 90) => {
+  const explicitSession = Number(tutor?.pricePerSession || owner?.pricePerSession || 0);
+  if (Number.isFinite(explicitSession) && explicitSession > 0) {
+    return Math.round(explicitSession);
+  }
+  const hourlyRate = Number(tutor?.hourlyRate || owner?.hourlyRate || 0);
+  if (Number.isFinite(hourlyRate) && hourlyRate > 0) {
+    return Math.round((hourlyRate * durationMinutes) / 60);
+  }
+  const rate25Min = Number(tutor?.pricePer25Min || owner?.pricePer25Min || 0);
+  if (Number.isFinite(rate25Min) && rate25Min > 0) {
+    return Math.round((rate25Min * durationMinutes) / 25);
+  }
+  const fallbackPrice = Number(tutor?.price || 0);
+  if (Number.isFinite(fallbackPrice) && fallbackPrice > 0) {
+    return Math.round((fallbackPrice * durationMinutes) / 60);
+  }
+  return 0;
+};
+
 const recordAdminActivity = async ({ actorId, action, targetType, targetId, targetLabel, details }) => {
   try {
     const actor = await User.findById(actorId).select('fullName').lean();
@@ -31,13 +51,8 @@ exports.getAdminDashboard = async (_req, res) => {
       User.find().select('fullName email phone role status createdAt updatedAt').sort({ createdAt: -1 }).limit(50).lean(),
       User.find({ role: 'student' })
         .select('fullName grade enrollments').lean(),
-<<<<<<< HEAD
-      User.find({ role: 'tutor' }).select('fullName email phone status title bio subjectsTaught educationLevel institution major tutorProfileId rating reviewCount pricePerSession pricePer25Min').lean(),
-      Tutor.find().select('userId email pricePerSession pricePer25Min price').lean(),
-=======
-      User.find({ role: 'tutor' }).select('fullName email phone status title bio subjectsTaught educationLevel institution major tutorProfileId rating reviewCount pricePerSession sessionsPerCourse pricePer25Min').lean(),
-      Tutor.find().select('userId email pricePerSession sessionsPerCourse pricePer25Min price').lean(),
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
+      User.find({ role: 'tutor' }).select('fullName email phone status title bio subjectsTaught educationLevel institution major tutorProfileId rating reviewCount hourlyRate pricePerSession pricePer25Min').lean(),
+      Tutor.find().select('userId email hourlyRate pricePerSession pricePer25Min price').lean(),
       AdminAuditLog.find().sort({ createdAt: -1 }).limit(40).lean(),
     ]);
 
@@ -73,10 +88,7 @@ exports.getAdminDashboard = async (_req, res) => {
       meetingLink: enrollment.meetingLink || '',
       curriculumLink: enrollment.curriculumLink || '',
       sessions: enrollment.sessions || [],
-<<<<<<< HEAD
       cancellationRequests: enrollment.cancellationRequests || [],
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     })));
 
     const centerReceipts = classRows.filter((item) => item.paymentRecipient === 'center'
@@ -88,7 +100,8 @@ exports.getAdminDashboard = async (_req, res) => {
     const tutorProfilesById = new Map(tutorProfiles.map((profile) => [String(profile._id), profile]));
     const tutorDirectory = tutorUsers.map((tutor) => {
       const tutorId = String(tutor.tutorProfileId || tutorIdByUserId.get(String(tutor._id)) || tutorIdByEmail.get(String(tutor.email).toLowerCase()) || '');
-      const tutorClasses = classRows.filter((item) => item.tutorId === tutorId);
+      const validIds = new Set([tutorId, String(tutor._id)].filter(Boolean));
+      const tutorClasses = classRows.filter((item) => validIds.has(item.tutorId));
       const profile = tutorProfilesById.get(tutorId);
       return {
         _id: String(tutor._id), fullName: tutor.fullName, email: tutor.email, phone: tutor.phone || '',
@@ -97,12 +110,7 @@ exports.getAdminDashboard = async (_req, res) => {
         institution: tutor.institution || '', major: tutor.major || '', rating: tutor.rating || 0,
         reviewCount: tutor.reviewCount || 0, classCount: tutorClasses.filter((item) => item.status === 'active').length,
         pendingCount: tutorClasses.filter((item) => item.status === 'pending').length,
-        pricePerSession: Number(profile?.pricePerSession || tutor.pricePerSession)
-          || Math.round(Number(profile?.pricePer25Min || tutor.pricePer25Min || profile?.price || 0) * 90 / 25),
-<<<<<<< HEAD
-=======
-        sessionsPerCourse: Number(profile?.sessionsPerCourse || tutor.sessionsPerCourse || 0),
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
+        pricePerSession: resolveSessionFee(profile, tutor),
       };
     });
     const alerts = classRows.flatMap((item) => {
@@ -156,7 +164,6 @@ exports.getAdminDashboard = async (_req, res) => {
   }
 };
 
-<<<<<<< HEAD
 exports.searchAdminAuditLogs = async (req, res) => {
   try {
     const searchTerm = typeof req.query.search === 'string' ? req.query.search.trim() : '';
@@ -207,8 +214,6 @@ exports.searchAdminAuditLogs = async (req, res) => {
   }
 };
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 exports.updateAdminMeetingLink = async (req, res) => {
   try {
     const { studentId, enrollmentId } = req.params;
@@ -321,31 +326,17 @@ const countWeeklySessions = (startDate, endDate, dayOfWeek) => {
   return firstSession > end ? 0 : Math.floor((end - firstSession) / 604800000) + 1;
 };
 
-<<<<<<< HEAD
-=======
-const getCourseEndDate = (startDate, daysOfWeek, totalSessions) => {
-  let date = new Date(`${startDate}T00:00:00Z`);
-  let count = 0;
-  for (let offset = 0; offset < 4000; offset += 1) {
-    if (daysOfWeek.includes(date.getUTCDay())) count += 1;
-    if (count >= totalSessions) return date.toISOString().slice(0, 10);
-    date.setUTCDate(date.getUTCDate() + 1);
-  }
-  return '';
-};
-
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const syncStudentEnrollmentPricing = async (student) => {
   if (!student?.enrollments?.length) return false;
   const tutorIds = [...new Set(student.enrollments.map((item) => String(item.tutorId)).filter((id) => mongoose.isValidObjectId(id)))];
   if (!tutorIds.length) return false;
   const tutors = await Tutor.find({ _id: { $in: tutorIds } })
-    .select('name fullName userId pricePerSession sessionsPerCourse pricePer25Min price')
+    .select('name fullName userId hourlyRate pricePerSession sessionsPerCourse pricePer25Min price')
     .lean();
   const tutorById = new Map(tutors.map((tutor) => [String(tutor._id), tutor]));
   const ownerIds = [...new Set(tutors.map((tutor) => String(tutor.userId || '')).filter((id) => mongoose.isValidObjectId(id)))];
   const owners = await User.find({ $or: [{ _id: { $in: ownerIds } }, { tutorProfileId: { $in: tutorIds } }] })
-    .select('pricePerSession sessionsPerCourse pricePer25Min tutorProfileId')
+    .select('hourlyRate pricePerSession sessionsPerCourse pricePer25Min tutorProfileId')
     .lean();
   const ownerById = new Map(owners.map((owner) => [String(owner._id), owner]));
   const ownersByTutorId = new Map(owners.filter((owner) => owner.tutorProfileId).map((owner) => [String(owner.tutorProfileId), owner]));
@@ -356,8 +347,7 @@ const syncStudentEnrollmentPricing = async (student) => {
     const tutor = tutorById.get(String(enrollment.tutorId));
     if (!tutor) continue;
     const owner = (tutor.userId && ownerById.get(String(tutor.userId))) || ownersByTutorId.get(String(tutor._id));
-    const legacyRate = Number(tutor.pricePer25Min || owner?.pricePer25Min || tutor.price || 0);
-    const feePerSession = Math.round(Number(tutor.pricePerSession || owner?.pricePerSession || legacyRate * 90 / 25));
+    const feePerSession = resolveSessionFee(tutor, owner, enrollment.durationMinutes || 90);
     const days = enrollment.daysOfWeek?.length ? enrollment.daysOfWeek : [enrollment.dayOfWeek].filter(Number.isInteger);
     let totalSessions = Number(enrollment.totalSessions || tutor.sessionsPerCourse || owner?.sessionsPerCourse || 0);
     if (!totalSessions && enrollment.startDate && enrollment.endDate) {
@@ -385,7 +375,6 @@ const getDateInTimeZone = (date, timeZone) => {
   return `${values.year}-${values.month}-${values.day}`;
 };
 
-<<<<<<< HEAD
 const getTimeInTimeZone = (date, timeZone) => {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone,
@@ -403,8 +392,6 @@ const addCalendarDays = (dateKey, days) => {
   return date.toISOString().slice(0, 10);
 };
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const findAuthenticatedUser = async (identity) => {
   if (identity.id) {
     const userById = await User.findById(identity.id);
@@ -466,40 +453,52 @@ const ensureTutorProfile = async (user) => {
   return tutor;
 };
 
+const resolveTutorIdentityIds = async (user, primaryTutor) => {
+  const queryOr = [];
+  if (user?._id && mongoose.isValidObjectId(user._id)) queryOr.push({ userId: user._id });
+  if (user?.tutorProfileId && mongoose.isValidObjectId(user.tutorProfileId)) queryOr.push({ _id: user.tutorProfileId });
+  if (user?.email) queryOr.push({ email: String(user.email).toLowerCase() });
+  const matchingProfiles = queryOr.length
+    ? await Tutor.find({ $or: queryOr }).select('_id').lean()
+    : [];
+  const byId = new Map();
+  for (const candidate of [
+    primaryTutor?._id,
+    user?.tutorProfileId,
+    user?._id,
+    ...matchingProfiles.map((doc) => doc._id),
+  ]) {
+    if (candidate && mongoose.isValidObjectId(candidate)) {
+      byId.set(String(candidate), new mongoose.Types.ObjectId(String(candidate)));
+    }
+  }
+  return {
+    objectIds: [...byId.values()],
+    idSet: new Set(byId.keys()),
+  };
+};
+
 exports.findAuthenticatedUser = findAuthenticatedUser;
 exports.ensureTutorProfile = ensureTutorProfile;
 exports.syncStudentEnrollmentPricing = syncStudentEnrollmentPricing;
+exports.resolveSessionFee = resolveSessionFee;
+exports.resolveTutorIdentityIds = resolveTutorIdentityIds;
 
 exports.updateTutorCourseSettings = async (req, res) => {
   try {
     const { id } = req.params;
-<<<<<<< HEAD
     const { pricePerSession } = req.body || {};
     if (!mongoose.isObjectIdOrHexString(id)) {
       return res.status(400).json({ message: 'Mã gia sư không hợp lệ.' });
     }
     if (!Number.isSafeInteger(pricePerSession) || pricePerSession <= 0) {
       return res.status(400).json({ message: 'Nhập học phí một buổi là số nguyên dương.' });
-=======
-    const { pricePerSession, sessionsPerCourse } = req.body || {};
-    if (!mongoose.isObjectIdOrHexString(id)) {
-      return res.status(400).json({ message: 'Mã gia sư không hợp lệ.' });
-    }
-    if (!Number.isSafeInteger(pricePerSession) || pricePerSession <= 0
-      || !Number.isInteger(sessionsPerCourse) || sessionsPerCourse < 1 || sessionsPerCourse > 500
-      || !Number.isSafeInteger(pricePerSession * sessionsPerCourse)) {
-      return res.status(400).json({ message: 'Nhập học phí nguyên dương và số buổi từ 1 đến 500.' });
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     }
 
     const user = await User.findOne({ _id: id, role: 'tutor' });
     if (!user) return res.status(404).json({ message: 'Không tìm thấy tài khoản gia sư.' });
     const tutor = await ensureTutorProfile(user);
-<<<<<<< HEAD
     tutor.set({ pricePerSession });
-=======
-    tutor.set({ pricePerSession, sessionsPerCourse });
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     await tutor.save();
     await recordAdminActivity({
       actorId: req.user.id,
@@ -507,31 +506,18 @@ exports.updateTutorCourseSettings = async (req, res) => {
       targetType: 'user',
       targetId: user._id,
       targetLabel: user.fullName,
-<<<<<<< HEAD
       details: `Đã cập nhật học phí: ${pricePerSession.toLocaleString('vi-VN')} ₫/buổi`,
     });
     res.json({ success: true, data: { pricePerSession } });
   } catch (error) {
     console.error('Không thể lưu cấu hình khóa học:', error.message);
     res.status(500).json({ message: 'Không thể lưu học phí của gia sư.' });
-=======
-      details: `Đã cập nhật khóa học: ${pricePerSession.toLocaleString('vi-VN')} ₫/buổi · ${sessionsPerCourse} buổi/khóa`,
-    });
-    res.json({ success: true, data: { pricePerSession, sessionsPerCourse } });
-  } catch (error) {
-    console.error('Không thể lưu cấu hình khóa học:', error.message);
-    res.status(500).json({ message: 'Không thể lưu học phí và số buổi của gia sư.' });
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   }
 };
 
 exports.enrollStudent = async (req, res) => {
   try {
-<<<<<<< HEAD
     const { tutorId, subject, dayOfWeek, daysOfWeek, startTime, startDate, endDate, timeZone } = req.body;
-=======
-    const { tutorId, subject, dayOfWeek, daysOfWeek, startTime, startDate, timeZone } = req.body;
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     const selectedDays = Array.isArray(daysOfWeek) ? daysOfWeek.map(Number) : [Number(dayOfWeek)];
     if (!mongoose.isValidObjectId(tutorId) || !subject || !String(subject).trim()) {
       return res.status(400).json({ message: 'Vui lòng chọn gia sư và môn học hợp lệ' });
@@ -540,11 +526,7 @@ exports.enrollStudent = async (req, res) => {
       || new Set(selectedDays).size !== 2 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime || '')) {
       return res.status(400).json({ message: 'Vui lòng chọn ngày và giờ học hợp lệ' });
     }
-<<<<<<< HEAD
     if (!isValidCalendarDate(startDate) || !isValidCalendarDate(endDate) || endDate < startDate) {
-=======
-    if (!isValidCalendarDate(startDate)) {
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       return res.status(400).json({ message: 'Vui lòng chọn khoảng thời gian học hợp lệ' });
     }
     const enrollmentTimeZone = typeof timeZone === 'string' && timeZone.trim() ? timeZone.trim() : 'Asia/Ho_Chi_Minh';
@@ -562,16 +544,17 @@ exports.enrollStudent = async (req, res) => {
       return res.status(400).json({ message: 'Hãy cập nhật lớp đang học trong hồ sơ trước' });
     }
 
-<<<<<<< HEAD
-    const tutor = await Tutor.findById(tutorId).select('name fullName userId pricePerSession pricePer25Min price');
+    let tutor = await Tutor.findById(tutorId).select('name fullName userId hourlyRate pricePerSession pricePer25Min price');
+    if (!tutor) {
+      tutor = await Tutor.findOne({ userId: tutorId }).select('name fullName userId hourlyRate pricePerSession pricePer25Min price');
+    }
     if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư đã chọn' });
 
     const tutorOwner = tutor.userId
-      ? await User.findById(tutor.userId).select('pricePerSession pricePer25Min').lean()
-      : await User.findOne({ tutorProfileId: tutor._id }).select('pricePerSession pricePer25Min').lean();
-    const legacyRate = Number(tutor.pricePer25Min || tutorOwner?.pricePer25Min || tutor.price || 0);
-    const pricePerSession = Number(tutor.pricePerSession || tutorOwner?.pricePerSession || Math.round(legacyRate * 90 / 25));
+      ? await User.findById(tutor.userId).select('hourlyRate pricePerSession pricePer25Min').lean()
+      : await User.findOne({ tutorProfileId: tutor._id }).select('hourlyRate pricePerSession pricePer25Min').lean();
     const durationMinutes = 90;
+    const pricePerSession = resolveSessionFee(tutor, tutorOwner, durationMinutes);
     if (!Number.isFinite(pricePerSession) || pricePerSession <= 0) {
       return res.status(400).json({ message: 'Trung tâm chưa thiết lập học phí cho khóa này.' });
     }
@@ -590,32 +573,6 @@ exports.enrollStudent = async (req, res) => {
     if (!Number.isSafeInteger(tuitionFee)) {
       return res.status(400).json({ message: 'Tổng học phí khóa học vượt quá giới hạn cho phép.' });
     }
-=======
-    const tutor = await Tutor.findById(tutorId).select('name fullName userId pricePerSession sessionsPerCourse pricePer25Min price');
-    if (!tutor) return res.status(404).json({ message: 'Không tìm thấy gia sư đã chọn' });
-
-    const tutorOwner = tutor.userId
-      ? await User.findById(tutor.userId).select('pricePerSession sessionsPerCourse pricePer25Min').lean()
-      : await User.findOne({ tutorProfileId: tutor._id }).select('pricePerSession sessionsPerCourse pricePer25Min').lean();
-    const legacyRate = Number(tutor.pricePer25Min || tutorOwner?.pricePer25Min || tutor.price || 0);
-    const pricePerSession = Number(tutor.pricePerSession || tutorOwner?.pricePerSession || Math.round(legacyRate * 90 / 25));
-    const durationMinutes = 90;
-    const configuredSessionCount = Number(tutor.sessionsPerCourse || tutorOwner?.sessionsPerCourse || 0);
-    if (!Number.isInteger(configuredSessionCount) || configuredSessionCount < 0 || configuredSessionCount > 500) {
-      return res.status(400).json({ message: 'Số buổi của khóa học không hợp lệ.' });
-    }
-    const totalSessions = configuredSessionCount;
-    if (!Number.isFinite(pricePerSession) || pricePerSession <= 0) {
-      return res.status(400).json({ message: 'Trung tâm chưa thiết lập học phí cho khóa này.' });
-    }
-    if (totalSessions === 0) {
-      return res.status(400).json({ message: 'Trung tâm chưa thiết lập số buổi cho khóa này.' });
-    }
-    const endDate = getCourseEndDate(startDate, selectedDays, totalSessions);
-    if (!endDate) return res.status(400).json({ message: 'Không thể tự tính thời hạn khóa học.' });
-    const feePerSession = Math.round(pricePerSession);
-    const tuitionFee = feePerSession * totalSessions;
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
     const cleanSubject = String(subject).trim();
     const existingEnrollment = student.enrollments.find(
@@ -878,8 +835,7 @@ exports.updateProfile = async (req, res) => {
         subjectsTaught: updatedUser.subjectsTaught || [],
       });
       await tutor.save();
-      profile.pricePerSession = tutor.pricePerSession || updatedUser.pricePerSession
-        || Math.round(Number(tutor.pricePer25Min || updatedUser.pricePer25Min || tutor.price || 0) * 90 / 25);
+      profile.pricePerSession = resolveSessionFee(tutor, updatedUser);
     }
 
     res.status(200).json({
@@ -900,13 +856,14 @@ exports.getTutorDashboard = async (req, res) => {
     }
 
     const tutor = await ensureTutorProfile(user);
+    const { objectIds, idSet } = await resolveTutorIdentityIds(user, tutor);
     const students = await User.find({
       role: 'student',
-      'enrollments.tutorId': tutor._id,
+      'enrollments.tutorId': { $in: objectIds },
     }).select('fullName grade enrollments').lean();
 
     const enrollments = students.flatMap((student) => student.enrollments
-      .filter((enrollment) => String(enrollment.tutorId) === String(tutor._id) && enrollment.status !== 'rejected')
+      .filter((enrollment) => idSet.has(String(enrollment.tutorId)) && enrollment.status !== 'rejected')
       .map((enrollment) => ({
         _id: String(enrollment._id),
         studentId: String(student._id),
@@ -943,10 +900,7 @@ exports.getTutorDashboard = async (req, res) => {
         meetingLink: enrollment.meetingLink || '',
         curriculumLink: enrollment.curriculumLink || '',
         sessions: enrollment.sessions || [],
-<<<<<<< HEAD
         cancellationRequests: enrollment.cancellationRequests || [],
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
         status: enrollment.status || 'active',
         enrolledAt: enrollment.enrolledAt,
       })));
@@ -968,7 +922,7 @@ exports.getTutorDashboard = async (req, res) => {
           major: user.major || '',
           title: user.title || '',
           subjectsTaught: user.subjectsTaught || [],
-          pricePerSession: tutor.pricePerSession || user.pricePerSession || Math.round(Number(tutor.pricePer25Min || user.pricePer25Min || tutor.price || 0) * 90 / 25),
+          pricePerSession: resolveSessionFee(tutor, user),
           pricePer25Min: user.pricePer25Min || tutor.pricePer25Min || tutor.price || 0,
           bio: user.bio || '',
         },
@@ -997,11 +951,12 @@ exports.updateTutorEnrollmentStatus = async (req, res) => {
     }
 
     const tutor = await ensureTutorProfile(user);
+    const { idSet } = await resolveTutorIdentityIds(user, tutor);
     const student = await User.findOne({ _id: req.params.studentId, role: 'student' });
     if (!student) return res.status(404).json({ message: 'Không tìm thấy học viên' });
 
     const enrollment = student.enrollments.id(req.params.enrollmentId);
-    if (!enrollment || String(enrollment.tutorId) !== String(tutor._id)) {
+    if (!enrollment || !idSet.has(String(enrollment.tutorId))) {
       return res.status(404).json({ message: 'Không tìm thấy yêu cầu học này' });
     }
     if (enrollment.status !== 'pending') {
@@ -1060,10 +1015,11 @@ exports.completeTutorLesson = async (req, res) => {
     }
 
     const tutor = await ensureTutorProfile(user);
+    const { idSet } = await resolveTutorIdentityIds(user, tutor);
     const student = await User.findOne({ _id: req.params.studentId, role: 'student' });
     if (!student) return res.status(404).json({ message: 'Không tìm thấy học viên' });
     const enrollment = student.enrollments.id(req.params.enrollmentId);
-    if (!enrollment || String(enrollment.tutorId) !== String(tutor._id)) {
+    if (!enrollment || !idSet.has(String(enrollment.tutorId))) {
       return res.status(404).json({ message: 'Không tìm thấy lớp học này' });
     }
     if (enrollment.status === 'pending' || enrollment.status === 'rejected') {
@@ -1134,7 +1090,6 @@ exports.completeTutorLesson = async (req, res) => {
   }
 };
 
-<<<<<<< HEAD
 exports.requestTutorLessonCancellation = async (req, res) => {
   try {
     const user = await findAuthenticatedUser(req.user);
@@ -1159,10 +1114,11 @@ exports.requestTutorLessonCancellation = async (req, res) => {
     }
 
     const tutor = await ensureTutorProfile(user);
+    const { idSet } = await resolveTutorIdentityIds(user, tutor);
     const student = await User.findOne({ _id: req.params.studentId, role: 'student' });
     if (!student) return res.status(404).json({ message: 'Không tìm thấy học viên' });
     const enrollment = student.enrollments.id(req.params.enrollmentId);
-    if (!enrollment || String(enrollment.tutorId) !== String(tutor._id)) {
+    if (!enrollment || !idSet.has(String(enrollment.tutorId))) {
       return res.status(404).json({ message: 'Không tìm thấy lớp học này' });
     }
     if (enrollment.status !== 'active' || enrollment.paymentStatus !== 'paid') {
@@ -1265,8 +1221,6 @@ exports.requestTutorLessonCancellation = async (req, res) => {
   }
 };
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 // 4. ĐỔI MẬT KHẨU (PUT /api/auth/change-password)
 exports.changePassword = async (req, res) => {
   try {

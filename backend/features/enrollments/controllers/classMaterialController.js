@@ -5,6 +5,7 @@ const User = require('../../../models/User');
 const {
   findAuthenticatedUser,
   ensureTutorProfile,
+  resolveTutorIdentityIds,
 } = require('../../../Controllers/authController');
 
 const uploadDirectory = path.resolve(__dirname, '../../../uploads/class-materials');
@@ -50,9 +51,10 @@ exports.uploadClassMaterial = async (req, res) => {
     if (!validIds(req)) return res.status(400).json({ message: 'Invalid student or class ID.' });
 
     const tutor = await ensureTutorProfile(tutorUser);
+    const { idSet } = await resolveTutorIdentityIds(tutorUser, tutor);
     const { student, enrollment, error } = await getStudentEnrollment(req);
     if (error) return res.status(error.status).json({ message: error.message });
-    if (String(enrollment.tutorId) !== String(tutor._id)) {
+    if (!idSet.has(String(enrollment.tutorId))) {
       return res.status(404).json({ message: 'Student or class not found.' });
     }
 
@@ -134,7 +136,8 @@ exports.downloadClassMaterial = async (req, res) => {
     }
     if (user.role === 'tutor') {
       const tutor = await ensureTutorProfile(user);
-      if (String(enrollment.tutorId) !== String(tutor._id)) {
+      const { idSet } = await resolveTutorIdentityIds(user, tutor);
+      if (!idSet.has(String(enrollment.tutorId))) {
         return res.status(404).json({ message: 'Material not found.' });
       }
     }

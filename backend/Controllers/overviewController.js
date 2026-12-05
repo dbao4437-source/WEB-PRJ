@@ -1,5 +1,8 @@
 const Overview = require('../models/Overview');
 const Tutor = require('../models/Tutor');
+const { resolveTutorAvatar } = require('../data/tutorAvatars');
+
+const MAX_FEATURED_TUTORS = 24;
 
 const initialOverview = {
   key: 'main',
@@ -29,18 +32,37 @@ exports.getOverview = async (_req, res) => {
     ).lean();
 
     const tutors = await Tutor.find().lean();
-    const featuredTutors = tutors
-      .sort((a, b) => Number(b.rating || 0) - Number(a.rating || 0) || Number(b.reviewCount || 0) - Number(a.reviewCount || 0))
-      .map((tutor) => ({
+    const mappedTutors = tutors.map((tutor) => {
+      const name = tutor.fullName || tutor.name || 'Giảng viên TutorCenter';
+      const subjectsList = tutor.subjectsTaught?.length
+        ? tutor.subjectsTaught
+        : tutor.subjects || tutor.specialties || [];
+      const exp = Number(tutor.experienceYears);
+      return {
         _id: tutor._id,
-        name: tutor.fullName || tutor.name || 'Giảng viên TutorCenter',
+        name,
+        avatar: resolveTutorAvatar(name, tutor.avatar),
         title: tutor.title || '',
         bio: tutor.bio || '',
-        avatar: tutor.avatar || '',
-        subjects: tutor.subjectsTaught?.length ? tutor.subjectsTaught : tutor.subjects || tutor.specialties || [],
+        subjectsTaught: subjectsList,
+        subjects: subjectsList,
         achievements: tutor.achievements || [],
         rating: Number(tutor.rating || 0),
-      }));
+        reviewCount: Number(tutor.reviewCount || 0),
+        ...(Number.isFinite(exp) && exp > 0 ? { experienceYears: exp } : {}),
+      };
+    });
+    const hasAvatar = (tutor) => typeof tutor.avatar === 'string' && tutor.avatar.trim().length > 0;
+    const featuredTutors = mappedTutors
+      .sort((a, b) => {
+        const avatarDiff = Number(hasAvatar(b)) - Number(hasAvatar(a));
+        if (avatarDiff !== 0) return avatarDiff;
+        return (
+          Number(b.rating || 0) - Number(a.rating || 0) ||
+          Number(b.reviewCount || 0) - Number(a.reviewCount || 0)
+        );
+      })
+      .slice(0, MAX_FEATURED_TUTORS);
 
     res.json({ success: true, data: { ...overview, featuredTutors } });
   } catch (error) {

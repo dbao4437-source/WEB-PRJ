@@ -101,99 +101,103 @@ export default function TutorProfile({ tutorIdProp = '', onBook } = {}) {
   return (
     <section className="tutor-profile-page">
       <Link className="tc-back" to="/tutors">← Quay lại danh sách</Link>
+
       <header className="profile-header-card">
         <div className="profile-cover"><span>TRI THỨC · TẬN TÂM · TIẾN BỘ</span></div>
         <div className="profile-identity">
-          {tutor.avatar ? (
-            <img className="profile-avatar" src={avatarUrl(tutor.avatar)} alt={`Ảnh đại diện gia sư ${tutor.name}`} />
-          ) : (
-            <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{tutor.name?.charAt(0) || '?'}</span>
-          )}
-          <div className="profile-identity-text">
-            <h1>{tutor.name}</h1>
-            <p>
-              {subjects.join(' · ') || 'Đa môn'} <i>•</i> {areas.join(', ') || 'Hà Nội'} <i>•</i> <strong>★ {ratingValue.toFixed(1)}</strong>
-            </p>
+          <div className="profile-identity-left">
+            {tutor.avatar ? (
+              <img className="profile-avatar" src={avatarUrl(tutor.avatar)} alt={`Ảnh đại diện gia sư ${tutor.name}`} />
+            ) : (
+              <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{tutor.name?.charAt(0) || '?'}</span>
+            )}
+            <div className="profile-identity-text">
+              <h1>{tutor.name}</h1>
+              <p>
+                {subjects.join(' · ') || 'Đa môn'} <i>•</i> {areas.join(', ') || 'Hà Nội'} <i>•</i> <strong>★ {ratingValue.toFixed(1)}</strong>
+              </p>
+            </div>
+          </div>
+          <div className="profile-identity-actions">
+            <button
+              className="profile-book-button"
+              type="button"
+              onClick={() => (onBook ? onBook(tutor) : alert('Vui lòng đăng nhập bằng tài khoản học viên để đặt lịch học.'))}
+            >
+              Đăng ký học
+            </button>
           </div>
         </div>
       </header>
 
       <div className="profile-columns">
-        <aside className="profile-panel profile-personal">
-          <h2>Thông tin cá nhân</h2>
-          <InfoItem label="Học phí">{formatMoney(tutor.fee)} đ/giờ</InfoItem>
-          <InfoItem label="Hình thức dạy">{tutor.mode === 'Cả hai' ? 'Online & Offline' : tutor.mode}</InfoItem>
-          <InfoItem label="Kinh nghiệm">{Number(tutor.experienceYears || 0)} năm</InfoItem>
-          <InfoItem label="Trình độ / Học vấn">{tutor.education}</InfoItem>
-          <InfoItem label="Chứng chỉ">{certificates.join(', ')}</InfoItem>
-          <InfoItem label="Khu vực dạy">{areas.join(', ')}</InfoItem>
-          <InfoItem label="Môn dạy">{subjects.join(', ')}</InfoItem>
-          <InfoItem label="Cấp lớp">{levels.map((level) => LEVEL_LABELS[level] || level).join(', ')}</InfoItem>
-          <InfoItem label="Chuyên ngành">{tutor.major}</InfoItem>
+        <aside className="profile-sidebar-column">
+          <section className="profile-panel profile-personal">
+            <h2>Thông tin cá nhân</h2>
+            <InfoItem label="Học phí">{formatMoney(tutor.fee)} đ/giờ</InfoItem>
+            <InfoItem label="Hình thức dạy">{tutor.mode === 'Cả hai' ? 'Online & Offline' : tutor.mode}</InfoItem>
+            <InfoItem label="Kinh nghiệm">{Number(tutor.experienceYears || 0)} năm</InfoItem>
+            <InfoItem label="Trình độ / Học vấn">{tutor.education}</InfoItem>
+            <InfoItem label="Chứng chỉ">{certificates.join(', ')}</InfoItem>
+            <InfoItem label="Khu vực dạy">{areas.join(', ')}</InfoItem>
+            <InfoItem label="Môn dạy">{subjects.join(', ')}</InfoItem>
+            <InfoItem label="Cấp lớp">{levels.map((level) => LEVEL_LABELS[level] || level).join(', ')}</InfoItem>
+            <InfoItem label="Chuyên ngành">{tutor.major}</InfoItem>
 
-          <button
-            className="profile-book-button"
-            type="button"
-            onClick={() => (onBook ? onBook(tutor) : alert('Vui lòng đăng nhập bằng tài khoản học viên để đặt lịch học.'))}
-          >
-            Đăng ký học
-          </button>
-
-          <div className="profile-rating-summary">
-            <strong className="profile-rating-score">{ratingValue.toFixed(1)}</strong>
-            <div className="profile-rating-meta">
-              <div className="profile-rating-stars" aria-label={`Đánh giá ${ratingValue.toFixed(1)} trên 5 sao`}>
-                {Array.from({ length: 5 }, (_, index) => (
-                  <span key={index} className={index < filledStars ? 'filled' : ''}>★</span>
-                ))}
+            <div className="profile-rating-summary">
+              <strong className="profile-rating-score">{ratingValue.toFixed(1)}</strong>
+              <div className="profile-rating-meta">
+                <div className="profile-rating-stars" aria-label={`Đánh giá ${ratingValue.toFixed(1)} trên 5 sao`}>
+                  {Array.from({ length: 5 }, (_, index) => (
+                    <span key={index} className={index < filledStars ? 'filled' : ''}>★</span>
+                  ))}
+                </div>
+                <span>{reviews.length} đánh giá</span>
               </div>
-              <span>{reviews.length} đánh giá</span>
             </div>
-          </div>
+          </section>
         </aside>
 
         <div className="profile-main-column">
-          <div className="profile-top-cards">
-            <section className="profile-panel profile-content-section">
-              <h2>Giới thiệu &amp; phương pháp giảng dạy</h2>
-              <p>{tutor.bio || 'Gia sư chưa cập nhật phần giới thiệu.'}</p>
-              {tutor.teachingStyle && <p>{tutor.teachingStyle}</p>}
-            </section>
-            <section className="profile-panel profile-activity">
-              <h2>Tổng quan hoạt động</h2>
-              <div className="profile-stats">
-                <article><strong>{stats.studentsCount}</strong><span>Học viên đã dạy</span></article>
-                <article><strong>{stats.lessonsCount}</strong><span>Buổi đã hoàn thành</span></article>
-                <article><strong>{stats.responseTime}</strong><span>Thời gian phản hồi</span></article>
-              </div>
-            </section>
-          </div>
+          <section className="profile-panel profile-activity">
+            <h2>Tổng quan hoạt động</h2>
+            <div className="profile-stats">
+              <article><strong>{stats.studentsCount}</strong><span>Học viên đã dạy</span></article>
+              <article><strong>{stats.lessonsCount}</strong><span>Buổi đã hoàn thành</span></article>
+              <article><strong>{stats.responseTime}</strong><span>Thời gian phản hồi</span></article>
+            </div>
+          </section>
 
-          <div className="profile-mid-cards">
-            <section className="profile-panel profile-content-section">
-              <h2>Thành tích nổi bật</h2>
-              {achievements.length > 0 ? (
-                <ul className="profile-achievements">
-                  {achievements.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
-                </ul>
+          <section className="profile-panel profile-content-section">
+            <h2>Giới thiệu &amp; phương pháp giảng dạy</h2>
+            <p>{tutor.bio || 'Gia sư chưa cập nhật phần giới thiệu.'}</p>
+            {tutor.teachingStyle && <p>{tutor.teachingStyle}</p>}
+          </section>
+
+          <section className="profile-panel profile-content-section">
+            <h2>Thành tích nổi bật</h2>
+            {achievements.length > 0 ? (
+              <ul className="profile-achievements">
+                {achievements.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}
+              </ul>
+            ) : (
+              <p>Chưa cập nhật thành tích nổi bật.</p>
+            )}
+          </section>
+
+          <section className="profile-panel profile-content-section">
+            <h2>Lịch rảnh trong tuần</h2>
+            <div className="profile-schedule">
+              {availability.length > 0 ? (
+                availability.map((slot, index) => (
+                  <span key={`${slot.day}-${slot.shift}-${index}`}>{slot.day} · {slot.shift}</span>
+                ))
               ) : (
-                <p>Chưa cập nhật thành tích nổi bật.</p>
+                <span>Lịch linh hoạt</span>
               )}
-            </section>
-            <section className="profile-panel profile-content-section">
-              <h2>Lịch rảnh trong tuần</h2>
-              <div className="profile-schedule">
-                {availability.length > 0 ? (
-                  availability.map((slot, index) => (
-                    <span key={`${slot.day}-${slot.shift}-${index}`}>{slot.day} · {slot.shift}</span>
-                  ))
-                ) : (
-                  <span>Lịch linh hoạt</span>
-                )}
-              </div>
-              <p className="profile-note">Có thể chọn ca phù hợp khi đăng ký học thử.</p>
-            </section>
-          </div>
+            </div>
+            <p className="profile-note">Có thể chọn ca phù hợp khi đăng ký học thử.</p>
+          </section>
 
           <section className="profile-panel profile-content-section">
             <h2>Đánh giá từ học viên</h2>

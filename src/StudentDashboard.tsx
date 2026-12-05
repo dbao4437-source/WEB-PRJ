@@ -1,22 +1,19 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   CalendarDays,
-<<<<<<< HEAD
   ArrowUpRight,
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   Search,
   BookOpen,
   User,
-  LogOut,
   Sparkles,
   CheckCircle2,
   Layers,
   GraduationCap,
   Save,
-  Award,
+  ChevronLeft,
+  ChevronRight,
   ChevronDown,
   Clock3,
   Wallet,
@@ -25,11 +22,13 @@ import {
 } from 'lucide-react';
 import './StudentDashboard.css';
 import './TutorDashboard.css';
-import NotificationCenter from './NotificationCenter';
+import AppSidebar from './components/AppSidebar';
 import StudentPayments from './features/enrollments/components/StudentPayments';
 import { useParams, useSearchParams } from 'react-router-dom';
 import TutorList from './pages/TutorList.jsx';
 import TutorProfile from './pages/TutorProfile.jsx';
+import { getTutors } from './api/tutorApi.js';
+import { avatarUrl } from './utils/avatarUrl.js';
 
 type ClassMaterial = {
   _id: string;
@@ -93,20 +92,6 @@ const countWeeklySessions = (startDate: string, endDate: string, dayOfWeek: numb
   const firstSession = start + offset * 86400000;
   return firstSession > end ? 0 : Math.floor((end - firstSession) / 604800000) + 1;
 };
-<<<<<<< HEAD
-=======
-const getEndDateForSessions = (startDate: string, days: number[], sessionCount: number) => {
-  if (!startDate || !days.length || sessionCount <= 0) return '';
-  const date = new Date(`${startDate}T00:00:00Z`);
-  let count = 0;
-  for (let offset = 0; offset < 4000; offset += 1) {
-    if (days.includes(date.getUTCDay())) count += 1;
-    if (count >= sessionCount) return date.toISOString().slice(0, 10);
-    date.setUTCDate(date.getUTCDate() + 1);
-  }
-  return '';
-};
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const countSessionsForDays = (start: string, end: string, days: number[]) =>
   days.reduce((total, day) => total + countWeeklySessions(start, end, day), 0);
 const formatVnd = (amount: number) => `${Math.round(amount).toLocaleString('vi-VN')} ₫`;
@@ -233,26 +218,34 @@ export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState(state?.studentTab === 'payments' ? 'payments' : 'overview');
   const { id: routeTutorId = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const hasMountedRouteTutor = useRef(false);
   useEffect(() => {
     if (routeTutorId) {
       setActiveTab('tutors');
       return;
     }
+    hasMountedRouteTutor.current = false;
     const tabFromUrl = searchParams.get('tab');
     if (tabFromUrl && ['overview', 'tutors', 'courses', 'payments', 'schedule', 'profile'].includes(tabFromUrl)) {
       setActiveTab(tabFromUrl);
     }
   }, [routeTutorId, searchParams]);
   useEffect(() => {
-    if (routeTutorId && activeTab !== 'tutors') {
-      navigate(activeTab === 'overview' ? '/' : `/?tab=${activeTab}`);
+    if (routeTutorId) {
+      if (activeTab === 'tutors') {
+        hasMountedRouteTutor.current = true;
+        return;
+      }
+      if (hasMountedRouteTutor.current) {
+        navigate(activeTab === 'overview' ? '/' : `/?tab=${activeTab}`);
+      }
       return;
     }
-    if (!routeTutorId && activeTab === 'tutors' && searchParams.get('tab') !== 'tutors') {
+    if (activeTab === 'tutors' && searchParams.get('tab') !== 'tutors') {
       const next = new URLSearchParams(searchParams);
       next.set('tab', 'tutors');
       setSearchParams(next, { replace: true });
-    } else if (!routeTutorId && activeTab !== 'tutors' && searchParams.get('tab') === 'tutors') {
+    } else if (activeTab !== 'tutors' && searchParams.get('tab') === 'tutors') {
       setSearchParams(activeTab === 'overview' ? {} : { tab: activeTab }, { replace: true });
     }
   }, [activeTab, routeTutorId, navigate, searchParams, setSearchParams]);
@@ -267,14 +260,82 @@ export default function StudentDashboard() {
   const [bookingSecondDay, setBookingSecondDay] = useState(4);
   const [bookingTime, setBookingTime] = useState('18:00');
   const [bookingStartDate, setBookingStartDate] = useState(() => getLocalDateKey(new Date()));
-<<<<<<< HEAD
   const [bookingEndDate, setBookingEndDate] = useState('');
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const [bookingSubject, setBookingSubject] = useState('');
   const [bookingMessage, setBookingMessage] = useState('');
   const [overviewData, setOverviewData] = useState<any>(null);
   const [overviewError, setOverviewError] = useState('');
+  const [homeTutors, setHomeTutors] = useState<any[]>([]);
+  const [homeTutorsLoaded, setHomeTutorsLoaded] = useState(false);
+  const [homeTutorsError, setHomeTutorsError] = useState('');
+  const [brokenFacultyImages, setBrokenFacultyImages] = useState<Record<string, boolean>>({});
+  const facultyTrackRef = useRef<HTMLDivElement | null>(null);
+  const facultyScrollTsRef = useRef(0);
+  const facultyDragStartXRef = useRef<number | null>(null);
+  const facultyDraggedRef = useRef(false);
+  const [canPrevFaculty, setCanPrevFaculty] = useState(false);
+  const [canNextFaculty, setCanNextFaculty] = useState(false);
+
+  const scrollFacultyBy = (direction: -1 | 1) => {
+    const track = facultyTrackRef.current;
+    if (!track) return;
+    const prefersReduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({
+      left: direction * (track.clientWidth + 18),
+      behavior: prefersReduced ? 'auto' : 'smooth',
+    });
+  };
+
+  useEffect(() => {
+    const track = facultyTrackRef.current;
+    if (!track) {
+      setCanPrevFaculty(false);
+      setCanNextFaculty(false);
+      return;
+    }
+
+    let rafId = 0;
+    const updateNavState = () => {
+      rafId = 0;
+      setCanPrevFaculty(track.scrollLeft > 4);
+      setCanNextFaculty(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+    };
+    const scheduleUpdate = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateNavState);
+    };
+    const handleScroll = () => {
+      facultyScrollTsRef.current = Date.now();
+      scheduleUpdate();
+    };
+
+    updateNavState();
+    track.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      track.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [homeTutors.length, activeTab]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setHomeTutorsError('');
+    getTutors({ page: 1, limit: 24 })
+      .then((result: any) => {
+        if (cancelled) return;
+        setHomeTutors(Array.isArray(result?.data) ? result.data : []);
+        setHomeTutorsLoaded(true);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setHomeTutors([]);
+        setHomeTutorsLoaded(true);
+        setHomeTutorsError('Không thể tải danh sách gia sư.');
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -293,7 +354,6 @@ export default function StudentDashboard() {
     const subject = bookingSubject.trim() || bookingTutor.subjectsTaught?.[0] || bookingTutor.subjects?.[0] || '';
     if (!subject) { setBookingMessage('Vui lòng nhập môn học.'); return; }
     if (!bookingStartDate || !bookingEndDate) {
-<<<<<<< HEAD
       setBookingMessage('Vui lòng chọn ngày bắt đầu và ngày kết thúc.');
       return;
     }
@@ -307,9 +367,6 @@ export default function StudentDashboard() {
     }
     if (bookingFeePerSession <= 0) {
       setBookingMessage('Trung tâm chưa thiết lập học phí cho khóa này.');
-=======
-      setBookingMessage('Không thể tính ngày kết thúc khóa học.');
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       return;
     }
     try {
@@ -489,13 +546,10 @@ export default function StudentDashboard() {
 
   const visibleEnrollments = enrollments.filter((item) => item.status !== 'rejected');
   const activeEnrollments = visibleEnrollments.filter(canAccessLessons);
-<<<<<<< HEAD
   const activeCourseCount = enrollments.filter(canAccessLessons).length;
   const waitingCourseCount = enrollments.filter(
     (item) => item.status === 'pending' || (item.status === 'active' && !canAccessLessons(item)),
   ).length;
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const registeredSubjects = Array.from(visibleEnrollments.reduce((subjects, item) => {
     const name = item.subject.trim().normalize('NFC');
     const key = name.toLocaleLowerCase('vi-VN');
@@ -503,21 +557,19 @@ export default function StudentDashboard() {
     return subjects;
   }, new Map<string, string>()).values());
   const bookingDurationMinutes = 90;
-  const bookingFeePerSession = Math.round(Number(bookingTutor?.pricePerSession || Number(bookingTutor?.pricePer25Min || 0) * bookingDurationMinutes / 25));
+  const bookingHourlyRate = Number(bookingTutor?.hourlyRate || bookingTutor?.fee || 0);
+  const bookingFeePerSession = (() => {
+    const explicitSession = Number(bookingTutor?.pricePerSession || 0);
+    if (explicitSession > 0) return Math.round(explicitSession);
+    if (bookingHourlyRate > 0) return Math.round((bookingHourlyRate * bookingDurationMinutes) / 60);
+    const rate25 = Number(bookingTutor?.pricePer25Min || 0);
+    if (rate25 > 0) return Math.round((rate25 * bookingDurationMinutes) / 25);
+    const fallbackPrice = Number(bookingTutor?.price || 0);
+    return fallbackPrice > 0 ? Math.round((fallbackPrice * bookingDurationMinutes) / 60) : 0;
+  })();
   const bookingDays = [Number(bookingDay), Number(bookingSecondDay)];
-<<<<<<< HEAD
   const bookingScheduledSessionCount = countSessionsForDays(bookingStartDate, bookingEndDate, bookingDays);
   const bookingCourseTotal = bookingFeePerSession * bookingScheduledSessionCount;
-=======
-  const bookingEndDate = getEndDateForSessions(bookingStartDate, bookingDays, Number(bookingTutor?.sessionsPerCourse || 0));
-  const bookingScheduledSessionCount = countSessionsForDays(bookingStartDate, bookingEndDate, bookingDays);
-  const bookingUsesConfiguredSessionCount = Number(bookingTutor?.sessionsPerCourse) > 0;
-  const bookingTotalSessions = bookingUsesConfiguredSessionCount
-    ? Number(bookingTutor.sessionsPerCourse)
-    : bookingScheduledSessionCount;
-  const bookingDateRangeFitsCourse = !bookingUsesConfiguredSessionCount || bookingTotalSessions === bookingScheduledSessionCount;
-  const bookingCourseTotal = bookingFeePerSession * bookingTotalSessions;
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
@@ -530,33 +582,17 @@ export default function StudentDashboard() {
 
   return (
     <div className="student-dashboard tutor-dashboard">
-      <aside className="tutor-sidebar" aria-label="Điều hướng học viên">
-        <button type="button" className="tutor-sidebar-brand" aria-label="TutorCenter - tổng quan" onClick={() => setActiveTab('overview')}>
-          <span className="tutor-logo-mark">T</span>
-          <span className="tutor-logo-caption">Tutor</span>
-        </button>
-        <nav className="tutor-sidebar-nav">
-          {navigation.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              title={label}
-              aria-label={label}
-              aria-current={activeTab === id ? 'page' : undefined}
-              onClick={() => setActiveTab(id)}
-              className={`tutor-sidebar-link${activeTab === id ? ' active' : ''}`}
-            >
-              <Icon size={19}/>
-            </button>
-          ))}
-        </nav>
-        <div className="tutor-sidebar-bottom">
-          <div className="tutor-sidebar-notifications"><NotificationCenter/></div>
-          <button type="button" className="tutor-sidebar-link tutor-sidebar-logout" title="Đăng xuất" aria-label="Đăng xuất" onClick={handleLogout}>
-            <LogOut size={18}/>
-          </button>
-        </div>
-      </aside>
+      <AppSidebar
+        items={navigation.map(({ id, label, icon }) => ({
+          id,
+          label,
+          icon,
+          active: activeTab === id,
+          onSelect: () => setActiveTab(id),
+        }))}
+        onBrandClick={() => setActiveTab('overview')}
+        onLogout={handleLogout}
+      />
 
       <div className="tutor-workspace">
         <header className="tutor-topbar">
@@ -604,27 +640,135 @@ export default function StudentDashboard() {
             <section id="overview-partners"><div className="overview-section-heading overview-partner-heading"><h2>Các trường đối tác</h2></div>
               <div className="overview-partner-grid">{(overviewData?.partners || []).slice().sort((a:any,b:any)=>a.order-b.order).map((partner:any)=><article className="overview-partner-card" key={partner.code}><img className="overview-partner-logo" src={partner.logo} alt={`Logo ${partner.name}`}/><div><strong>{partner.code}</strong><span>{partner.description}</span></div></article>)}</div>
             </section>
-            <section><div className="overview-section-heading"><h2>Đội ngũ gia sư</h2></div>
-              <div className="overview-faculty-grid">
-                {(overviewData?.featuredTutors || []).map((lecturer: any) => (
-                  <article className="overview-faculty-card" key={lecturer._id}>
-                    <div className={`overview-faculty-photo ${lecturer.name.toLowerCase().includes('kevin') ? 'faculty-photo-kevin' : ''}`}>
-                      {lecturer.avatar ? <img src={lecturer.avatar} alt={lecturer.name} />
-                        : lecturer.name.toLowerCase().includes('kevin') ? <img src="/images/featured-lecturer.jpg" alt={lecturer.name} />
-                        : <div className="overview-faculty-placeholder"><User size={34} /><span>{lecturer.name.split(' ').slice(-1)[0]}</span></div>}
-                    </div>
-                    <div className="overview-faculty-info">
-                      {lecturer.title && <span className="overview-faculty-title">{lecturer.title}</span>}
-                      <h3>{lecturer.name}</h3>
-                      {lecturer.bio && <p>{lecturer.bio}</p>}
-                      {(lecturer.achievements?.length > 0 || lecturer.subjects?.length > 0) && (
-                        <div className="overview-achievements"><Award size={16} /><span>{lecturer.achievements?.length ? lecturer.achievements.join(' · ') : lecturer.subjects.join(', ')}</span></div>
-                      )}
-                    </div>
-                  </article>
-                ))}
-                {overviewData && overviewData.featuredTutors.length === 0 && <p className="overview-faculty-empty">Chưa có hồ sơ gia sư.</p>}
+            <section>
+              <div className="overview-section-heading">
+                <h2>Đội ngũ gia sư</h2>
+                <Link className="overview-view-all" to="/tutors">Xem tất cả gia sư</Link>
               </div>
+              {(() => {
+                if (homeTutorsError) {
+                  return <p className="overview-faculty-empty" role="alert">{homeTutorsError}</p>;
+                }
+                if (homeTutorsLoaded && homeTutors.length === 0) {
+                  return <p className="overview-faculty-empty">Chưa có gia sư để hiển thị.</p>;
+                }
+                if (homeTutors.length === 0) return null;
+                const isCentered = homeTutors.length < 4;
+                return (
+                  <div className="overview-faculty-slider">
+                    <button
+                      type="button"
+                      className={`overview-faculty-nav overview-faculty-nav-prev${canPrevFaculty ? '' : ' is-hidden'}`}
+                      aria-label="Xem gia sư trước"
+                      aria-hidden={!canPrevFaculty}
+                      tabIndex={canPrevFaculty ? 0 : -1}
+                      onClick={() => scrollFacultyBy(-1)}
+                    >
+                      <ChevronLeft size={20} />
+                    </button>
+                    <div
+                      ref={facultyTrackRef}
+                      className={`overview-faculty-track${isCentered ? ' is-centered' : ''}`}
+                      tabIndex={0}
+                      aria-label="Danh sách gia sư tiêu biểu"
+                      onPointerDown={(e) => {
+                        facultyDragStartXRef.current = e.clientX;
+                        facultyDraggedRef.current = false;
+                      }}
+                      onPointerMove={(e) => {
+                        if (facultyDragStartXRef.current !== null && Math.abs(e.clientX - facultyDragStartXRef.current) > 8) {
+                          facultyDraggedRef.current = true;
+                        }
+                      }}
+                      onPointerUp={() => {
+                        facultyDragStartXRef.current = null;
+                      }}
+                      onPointerCancel={() => {
+                        facultyDragStartXRef.current = null;
+                        facultyDraggedRef.current = false;
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'ArrowLeft') {
+                          e.preventDefault();
+                          scrollFacultyBy(-1);
+                        } else if (e.key === 'ArrowRight') {
+                          e.preventDefault();
+                          scrollFacultyBy(1);
+                        }
+                      }}
+                    >
+                      {homeTutors.map((lecturer: any) => {
+                        const tutorId = String(lecturer.id || lecturer._id || '');
+                        const displayName = (lecturer.name || lecturer.fullName || 'Giảng viên TutorCenter').trim();
+                        const isKevin = displayName.toLowerCase().includes('kevin');
+                        const rawPhoto = lecturer.avatar || (isKevin ? '/images/featured-lecturer.jpg' : '');
+                        const photoSrc = rawPhoto ? avatarUrl(rawPhoto) : '';
+                        const showPhoto = Boolean(photoSrc) && !brokenFacultyImages[tutorId];
+                        const initial = (displayName.split(/\s+/).slice(-1)[0]?.[0] || 'G').toUpperCase();
+
+                        const rawSubjects: string[] = Array.isArray(lecturer.subjectsTaught) && lecturer.subjectsTaught.length > 0
+                          ? lecturer.subjectsTaught
+                          : Array.isArray(lecturer.subjects)
+                            ? lecturer.subjects
+                            : [];
+                        const subjectLine = rawSubjects.length > 0
+                          ? `Gia sư môn ${rawSubjects.slice(0, 2).join(' · ')}${rawSubjects.length > 2 ? ` +${rawSubjects.length - 2}` : ''}`
+                          : lecturer.title || 'Gia sư TutorCenter';
+
+                        const ratingNum = Number(lecturer.rating || 0);
+                        const expNum = Number(lecturer.experienceYears || 0);
+                        const metaParts: string[] = [];
+                        if (ratingNum > 0) metaParts.push(`★ ${ratingNum}`);
+                        if (expNum > 0) metaParts.push(`${expNum} năm kinh nghiệm`);
+
+                        return (
+                          <Link
+                            className="overview-faculty-card"
+                            key={tutorId}
+                            to={`/tutors/${tutorId}`}
+                            aria-label={`Xem hồ sơ gia sư ${displayName}`}
+                            onClick={(e) => {
+                              if (facultyDraggedRef.current || Date.now() - facultyScrollTsRef.current < 250) {
+                                e.preventDefault();
+                                facultyDraggedRef.current = false;
+                              }
+                            }}
+                          >
+                            <div className="overview-faculty-avatar">
+                              {showPhoto ? (
+                                <img
+                                  src={photoSrc}
+                                  alt={displayName}
+                                  width={112}
+                                  height={112}
+                                  loading="lazy"
+                                  onError={() => setBrokenFacultyImages((prev) => ({ ...prev, [tutorId]: true }))}
+                                />
+                              ) : (
+                                <span className="overview-faculty-initial" aria-hidden="true">{initial}</span>
+                              )}
+                            </div>
+                            <h3>{displayName}</h3>
+                            <p className="overview-faculty-role">{subjectLine}</p>
+                            {lecturer.bio && <p className="overview-faculty-bio">{lecturer.bio}</p>}
+                            {metaParts.length > 0 && <span className="overview-faculty-meta">{metaParts.join(' · ')}</span>}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="button"
+                      className={`overview-faculty-nav overview-faculty-nav-next${canNextFaculty ? '' : ' is-hidden'}`}
+                      aria-label="Xem gia sư tiếp theo"
+                      aria-hidden={!canNextFaculty}
+                      tabIndex={canNextFaculty ? 0 : -1}
+                      onClick={() => scrollFacultyBy(1)}
+                    >
+                      <ChevronRight size={20} />
+                    </button>
+                  </div>
+                );
+              })()}
             </section>
           </section>
         )}
@@ -637,6 +781,7 @@ export default function StudentDashboard() {
                 onBook={(tutor: any) => {
                   setBookingMessage('');
                   setBookingStartDate(getLocalDateKey(new Date()));
+                  setBookingEndDate('');
                   setBookingSubject(tutor.subjects?.[0] || tutor.subjectsTaught?.[0] || '');
                   const freeSlots: Array<{ day: string; shift: string }> = Array.isArray(tutor.availability) ? tutor.availability : [];
                   const dayToNum: Record<string, number> = {
@@ -660,10 +805,12 @@ export default function StudentDashboard() {
                       setBookingSecondDay(d[1] ?? d[0]);
                     }
                   }
+                  const hourlyRateValue = Number(tutor.hourlyRate || tutor.fee || 0);
                   setBookingTutor({
                     ...tutor,
                     _id: tutor._id || tutor.id,
-                    pricePerSession: tutor.pricePerSession || Math.round((Number(tutor.fee || tutor.hourlyRate || 0)) * 1.5),
+                    hourlyRate: hourlyRateValue,
+                    pricePerSession: Number(tutor.pricePerSession || 0) || Math.round((hourlyRateValue * 90) / 60),
                   });
                 }}
               />
@@ -703,18 +850,13 @@ export default function StudentDashboard() {
                     {tutor.teachingForm && <div className="tutor-meta-info"><span>Hình thức: {tutor.teachingForm}</span></div>}
                   </div>
                 </div>
-<<<<<<< HEAD
                 <div className="tutor-card-right"><div><div className="price-text">{formatVnd(Number(tutor.pricePerSession || Number(tutor.pricePer25Min||0)*90/25))}<span style={{fontSize:12,fontWeight:500}}>/buổi 90 phút</span></div><div className="price-sub">Học phí tham khảo</div></div><button className="btn-primary-custom" onClick={()=>{setBookingMessage('');setBookingEndDate('');setBookingStartDate(getLocalDateKey(new Date()));setBookingSubject(tutor.subjectsTaught?.[0]||tutor.subjects?.[0]||'');setBookingTutor(tutor);}}>Đặt lịch học ngay</button></div>
-=======
-                <div className="tutor-card-right"><div><div className="price-text">{formatVnd(Number(tutor.pricePerSession || Number(tutor.pricePer25Min||0)*90/25))}<span style={{fontSize:12,fontWeight:500}}>/buổi 90 phút</span></div><div className="price-sub">Học phí tham khảo</div></div><button className="btn-primary-custom" onClick={()=>{setBookingMessage('');setBookingSubject(tutor.subjectsTaught?.[0]||tutor.subjects?.[0]||'');setBookingTutor(tutor);}}>Đặt lịch học ngay</button></div>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
               </article>)}
             </div>
           </>
         )}
 
         {activeTab === 'courses' && (
-<<<<<<< HEAD
           <section className="student-courses-panel student-my-classes-panel">
             <header className="student-my-classes-hero">
               <div className="student-my-classes-hero-copy">
@@ -795,18 +937,6 @@ export default function StudentDashboard() {
                 ))}
               </div>
             )}
-=======
-          <section className="student-courses-panel">
-            <h2>Lớp học của tôi</h2>
-            {enrollments.length === 0 ? <p>Bạn chưa có lớp học nào.</p> : <div className="student-enrollment-list">{enrollments.map((item) => <article className="student-enrollment-card" key={item._id}>
-              <strong>{item.className} · {item.subject}</strong>
-              <span className={`enrollment-status enrollment-status-${enrollmentBadge(item)}`}>{enrollmentLabel(item)}</span>
-              <p>Gia sư: {item.tutorName}</p>{item.feePerSession ? <p>Học phí mỗi buổi: {formatVnd(item.feePerSession)}</p> : <p>Chưa có báo giá cho lớp đăng ký cũ.</p>}{item.feePerSession ? <p>Tổng khóa: {item.totalSessions || 0} buổi · {formatVnd(item.tuitionFee || 0)}</p> : null}
-              <p>Lịch hằng tuần: {item.dayOfWeek !== undefined ? getEnrollmentDaysLabel(item.daysOfWeek, item.dayOfWeek) : 'Chưa xếp'} · {item.startTime || 'Chưa xếp giờ'}</p>
-              <p>Thời hạn: {item.startDate || 'Chưa có ngày bắt đầu'} – {item.endDate || 'Chưa có ngày kết thúc'}</p>
-              <button className="btn-outline-custom" onClick={() => { setSelectedLessonDate(null); setMaterialDownloadError(''); setSelectedLesson(item); }}>Xem thông tin lớp</button>
-            </article>)}</div>}
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
           </section>
         )}
 
@@ -869,13 +999,8 @@ export default function StudentDashboard() {
             <div className="booking-tutor-summary"><span className="booking-tutor-avatar"><User size={18}/></span><div><small>GIA SƯ</small><strong>{bookingTutor.name || bookingTutor.fullName}</strong></div></div>
             <div className="booking-modal-fields">
               <label className="booking-field booking-field-subject"><span>Môn học</span><input value={bookingSubject} onChange={(event)=>setBookingSubject(event.target.value)} placeholder="Ví dụ: Toán học" required /></label>
-<<<<<<< HEAD
               <label className="booking-field"><span>Ngày bắt đầu</span><input type="date" value={bookingStartDate} min={getLocalDateKey(new Date())} max={bookingEndDate || undefined} onChange={(event)=>{const date=event.target.value;setBookingStartDate(date);if(bookingEndDate&&bookingEndDate<date)setBookingEndDate('');}} required /></label>
               <label className="booking-field"><span>Ngày kết thúc</span><input type="date" value={bookingEndDate} min={bookingStartDate} onChange={(event)=>setBookingEndDate(event.target.value)} required /></label>
-=======
-              <label className="booking-field"><span>Ngày bắt đầu</span><input type="date" value={bookingStartDate} min={getLocalDateKey(new Date())} max={bookingEndDate} onChange={(event)=>setBookingStartDate(event.target.value)} required /></label>
-              <label className="booking-field"><span>Ngày kết thúc (tự tính)</span><input type="date" value={bookingEndDate} readOnly required /></label>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
               <div className="booking-field booking-field-choice">
                 <span className="booking-field-choice-label"><CalendarDays size={15}/>Ngày học hàng tuần</span>
                 <BookingSelect
@@ -903,7 +1028,11 @@ export default function StudentDashboard() {
             </div>
             <div style={{ margin: '14px 0', padding: '14px 16px', borderRadius: 14, background: '#fff9df', border: '1px solid #f5df8b', color: '#713f12' }}>
               <strong>Dự tính học phí khóa học</strong>
-<<<<<<< HEAD
+              {bookingHourlyRate > 0 && (
+                <div style={{ marginTop: 4, fontSize: 13 }}>
+                  Học phí gia sư: {formatVnd(bookingHourlyRate)} / giờ → {formatVnd(bookingFeePerSession)} / buổi (90 phút)
+                </div>
+              )}
               <div style={{ marginTop: 6 }}>{formatVnd(bookingFeePerSession)} / buổi × {bookingScheduledSessionCount} buổi = <strong>{formatVnd(bookingCourseTotal)}</strong></div>
               <small>{bookingEndDate
                 ? 'Số buổi được tính theo ngày học và khoảng thời gian đã chọn. Mỗi buổi dài 90 phút.'
@@ -914,17 +1043,6 @@ export default function StudentDashboard() {
             {bookingScheduledSessionCount > 500 && <p className="booking-modal-message" role="status">Khóa học không thể vượt quá 500 buổi.</p>}
             {bookingMessage&&<p className="booking-modal-message" role="status">{bookingMessage}</p>}
             <footer className="booking-modal-footer"><button className="booking-cancel-button" onClick={()=>setBookingTutor(null)}>Hủy</button><button className="booking-confirm-button" onClick={saveEnrollment} disabled={bookingFeePerSession <= 0 || !bookingEndDate || bookingScheduledSessionCount <= 0 || bookingScheduledSessionCount > 500}><Save size={17}/> Xác nhận đăng ký</button></footer>
-=======
-              <div style={{ marginTop: 6 }}>{formatVnd(bookingFeePerSession)} / buổi × {bookingTotalSessions} buổi = <strong>{formatVnd(bookingCourseTotal)}</strong></div>
-              <small>{bookingUsesConfiguredSessionCount
-                ? 'Trung tâm thiết lập học phí và số buổi. Mỗi buổi dài 90 phút.'
-                : 'Trung tâm chưa thiết lập số buổi cho khóa này.'}</small>
-            </div>
-            {bookingFeePerSession <= 0 && <p className="booking-modal-message" role="status">Trung tâm chưa thiết lập học phí cho khóa này.</p>}
-            {!bookingDateRangeFitsCourse && <p className="booking-modal-message" role="status">Khoảng ngày đã chọn chưa đủ dài cho số buổi của khóa học.</p>}
-            {bookingMessage&&<p className="booking-modal-message" role="status">{bookingMessage}</p>}
-            <footer className="booking-modal-footer"><button className="booking-cancel-button" onClick={()=>setBookingTutor(null)}>Hủy</button><button className="booking-confirm-button" onClick={saveEnrollment} disabled={bookingFeePerSession <= 0 || bookingTotalSessions <= 0 || !bookingDateRangeFitsCourse}><Save size={17}/> Xác nhận đăng ký</button></footer>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
           </section>
         </div>
       )}

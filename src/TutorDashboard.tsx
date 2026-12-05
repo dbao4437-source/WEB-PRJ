@@ -12,7 +12,6 @@ import {
   GraduationCap,
   History,
   LayoutDashboard,
-  LogOut,
   MapPin,
   RefreshCw,
   Save,
@@ -25,7 +24,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import NotificationCenter from './NotificationCenter';
+import AppSidebar from './components/AppSidebar';
 import './TutorDashboard.css';
 import { useSearchParams } from 'react-router-dom';
 import AvailabilityGrid from './components/AvailabilityGrid.jsx';
@@ -41,7 +40,6 @@ type LessonSession = {
   feedback?: string;
 };
 
-<<<<<<< HEAD
 type LessonCancellationRequest = {
   _id?: string;
   lessonDate: string;
@@ -53,8 +51,6 @@ type LessonCancellationRequest = {
 
 type MakeupSchedule = { date: string; time: string };
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 type ClassMaterial = {
   _id: string;
   name: string;
@@ -89,10 +85,7 @@ type TutorEnrollment = {
   enrolledAt?: string;
   status: 'pending' | 'active' | 'rejected';
   sessions?: LessonSession[];
-<<<<<<< HEAD
   cancellationRequests?: LessonCancellationRequest[];
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 };
 
 type TutorProfile = {
@@ -160,7 +153,6 @@ const timeSlots = Array.from({ length: 48 }, (_, index) => {
   const minute = index % 2 === 0 ? '00' : '30';
   return { time: `${hour}:${minute}`, minutes: index * 30 };
 });
-<<<<<<< HEAD
 const quickCancellationReasons = [
   'Bận việc đột xuất',
   'Ốm / sức khỏe không đảm bảo',
@@ -168,23 +160,18 @@ const quickCancellationReasons = [
   'Việc gia đình',
 ];
 const emptyMakeupSchedules = (): MakeupSchedule[] => Array.from({ length: 3 }, () => ({ date: '', time: '' }));
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 const getLocalDateKey = (date: Date) => {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return localDate.toISOString().slice(0, 10);
 };
 
-<<<<<<< HEAD
 const addDaysToDateKey = (dateKey: string, days: number) => {
   const date = new Date(`${dateKey}T12:00:00`);
   date.setDate(date.getDate() + days);
   return getLocalDateKey(date);
 };
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const getZonedDateKey = (date: Date, timeZone = 'Asia/Ho_Chi_Minh') => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -311,7 +298,6 @@ const formatCurrency = (amount: number) => `VND ${Math.round(amount).toLocaleStr
 const formatFileSize = (size: number) => size < 1024 * 1024
   ? `${Math.max(1, Math.round(size / 1024))} KB`
   : `${(size / (1024 * 1024)).toFixed(1)} MB`;
-<<<<<<< HEAD
 const formatLessonTimeRange = (startTime: string | undefined, durationMinutes: number) => {
   if (!startTime || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) return startTime || 'Chưa xếp giờ';
   const [hours, minutes] = startTime.split(':').map(Number);
@@ -322,8 +308,6 @@ const formatLessonTimeRange = (startTime: string | undefined, durationMinutes: n
 const formatLessonDate = (date: string | undefined) => date
   ? new Date(`${date}T12:00:00`).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' })
   : 'Chưa cập nhật';
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 export default function TutorDashboard() {
   const navigate = useNavigate();
@@ -452,7 +436,6 @@ export default function TutorDashboard() {
   const [reportError, setReportError] = useState('');
   const [reportMessage, setReportMessage] = useState('');
   const [isSubmittingReport, setIsSubmittingReport] = useState(false);
-<<<<<<< HEAD
   const [selectedScheduleLesson, setSelectedScheduleLesson] = useState<{ enrollment: TutorEnrollment; lessonDate: string } | null>(null);
   const [isCancellationFormOpen, setIsCancellationFormOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
@@ -462,17 +445,12 @@ export default function TutorDashboard() {
   const [cancelRequestSuccess, setCancelRequestSuccess] = useState(false);
   const [cancelRequestMessage, setCancelRequestMessage] = useState('');
   const [isSubmittingCancelRequest, setIsSubmittingCancelRequest] = useState(false);
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const [weekOffset, setWeekOffset] = useState(0);
   const [week, setWeek] = useState<WeekView>(() => buildWeek(0));
   const [scheduleNow] = useState(() => new Date());
   const [timeRange, setTimeRange] = useState('all');
   const [historyMonth, setHistoryMonth] = useState(getCurrentMonthKey);
-<<<<<<< HEAD
   const [historyEnrollmentId, setHistoryEnrollmentId] = useState('');
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
   useEffect(() => {
     const controller = new AbortController();
@@ -547,7 +525,6 @@ export default function TutorDashboard() {
     };
   }, [activeTab]);
 
-<<<<<<< HEAD
   useEffect(() => {
     if (!selectedScheduleLesson) return;
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -557,23 +534,28 @@ export default function TutorDashboard() {
     return () => window.removeEventListener('keydown', closeOnEscape);
   }, [selectedScheduleLesson]);
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const pendingEnrollments = enrollments.filter((item) => item.status === 'pending');
+  const awaitingPaymentEnrollments = enrollments.filter((item) => item.status === 'active' && item.paymentStatus !== 'paid');
   const activeEnrollments = enrollments.filter((item) => item.status === 'active' && item.paymentStatus === 'paid');
-  const uniqueStudentCount = new Set(activeEnrollments.map((item) => item.studentId)).size;
+  const managedEnrollments = [...enrollments].sort((a, b) => {
+    const rank = (item: TutorEnrollment) => {
+      if (item.status === 'active' && item.paymentStatus === 'paid') return 0;
+      if (item.status === 'active' && item.paymentStatus === 'pending_confirmation') return 1;
+      if (item.status === 'active') return 2;
+      if (item.status === 'pending') return 3;
+      return 4;
+    };
+    return rank(a) - rank(b);
+  });
+  const uniqueStudentCount = new Set(managedEnrollments.map((item) => item.studentId)).size;
   const historyItems = useMemo<HistoryItem[]>(() => enrollments
     .flatMap((enrollment) => (enrollment.sessions || [])
       .filter((session) => session.completedAt)
       .map((session) => ({ enrollment, session })))
     .sort((a, b) => b.session.lessonDate.localeCompare(a.session.lessonDate)), [enrollments]);
-<<<<<<< HEAD
   const monthHistory = historyItems.filter((item) => item.session.lessonDate.startsWith(historyMonth)
     && (!historyEnrollmentId || item.enrollment._id === historyEnrollmentId));
   const historyFilterEnrollment = enrollments.find((item) => item._id === historyEnrollmentId);
-=======
-  const monthHistory = historyItems.filter((item) => item.session.lessonDate.startsWith(historyMonth));
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const historyMinutes = monthHistory.reduce((total, item) => total + (item.enrollment.durationMinutes || 90), 0);
   const historyEstimate = (profile.pricePerSession > 0 || monthHistory.some((item) => item.enrollment.feePerSession))
     ? monthHistory.reduce((total, item) => total + (item.enrollment.feePerSession || profile.pricePerSession || 0), 0)
@@ -805,13 +787,8 @@ export default function TutorDashboard() {
     }
   };
 
-<<<<<<< HEAD
   const openLessonReport = (enrollment: TutorEnrollment, lessonDate?: string) => {
     const date = lessonDate ?? sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
-=======
-  const openLessonReport = (enrollment: TutorEnrollment) => {
-    const date = sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     if (!date) return;
     setReportEnrollment(enrollment);
     setReportDate(date);
@@ -820,7 +797,6 @@ export default function TutorDashboard() {
     setReportError('');
   };
 
-<<<<<<< HEAD
   const openScheduleLesson = (enrollment: TutorEnrollment, lessonDate: string) => {
     setSelectedScheduleLesson({ enrollment, lessonDate });
     setIsCancellationFormOpen(false);
@@ -905,12 +881,26 @@ export default function TutorDashboard() {
     }
   };
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const renderEnrollmentCard = (enrollment: TutorEnrollment, isRequest = false) => {
     const sessionDate = sessionDates[enrollment._id] ?? latestSessionDates[enrollment._id] ?? '';
     const completedSession = enrollment.sessions?.find((session) => session.lessonDate === sessionDate && session.completedAt);
     const completedSessionCount = enrollment.sessions?.filter((session) => session.completedAt).length || 0;
+    const isPendingApproval = isRequest || enrollment.status === 'pending';
+    const isPaidActive = enrollment.status === 'active' && enrollment.paymentStatus === 'paid';
+    const isPendingPaymentReview = enrollment.status === 'active' && enrollment.paymentStatus === 'pending_confirmation';
+    const isAwaitingPayment = enrollment.status === 'active' && !isPaidActive;
+    const badgeClass = isPendingApproval
+      ? 'pending'
+      : isAwaitingPayment
+        ? 'waiting-payment'
+        : 'active';
+    const badgeLabel = isPendingApproval
+      ? 'Chờ duyệt'
+      : isPendingPaymentReview
+        ? 'Chờ xác nhận học phí'
+        : isAwaitingPayment
+          ? 'Chờ thanh toán học phí'
+          : 'Đang dạy';
     return (
       <article className="tutor-enrollment-card" key={enrollment._id}>
         <div className="tutor-enrollment-heading">
@@ -919,7 +909,7 @@ export default function TutorDashboard() {
             <strong>{enrollment.studentName}</strong>
             <span>{enrollment.grade || enrollment.className || 'Khối lớp chưa cập nhật'}</span>
           </div>
-          <span className={`tutor-status-badge ${isRequest ? 'pending' : 'active'}`}>{isRequest ? 'Chờ duyệt' : 'Đang dạy'}</span>
+          <span className={`tutor-status-badge ${badgeClass}`}>{badgeLabel}</span>
         </div>
         <div className="tutor-enrollment-details">
           <span><BookOpen size={15}/>{enrollment.subject}</span>
@@ -934,10 +924,10 @@ export default function TutorDashboard() {
             Học phí khóa: {enrollment.totalSessions || 0} buổi × {formatCurrency(enrollment.feePerSession || 0)} = {formatCurrency(enrollment.tuitionFee || 0)}
           </p>
         ) : null}
-        {!isRequest && enrollment.totalSessions ? (
+        {isPaidActive && enrollment.totalSessions ? (
           <p className="tutor-enrollment-period">Buổi đã hoàn thành: {completedSessionCount}/{enrollment.totalSessions}</p>
         ) : null}
-        {isRequest ? (
+        {isPendingApproval ? (
           <div className="tutor-request-actions">
             <button type="button" className="tutor-accept-button" disabled={processingId === enrollment._id} onClick={() => handleEnrollmentDecision(enrollment, 'active')}>
               <Check size={16}/> Nhận học viên
@@ -945,6 +935,12 @@ export default function TutorDashboard() {
             <button type="button" className="tutor-reject-button" disabled={processingId === enrollment._id} onClick={() => handleEnrollmentDecision(enrollment, 'rejected')}>
               <X size={16}/> Từ chối
             </button>
+          </div>
+        ) : isAwaitingPayment ? (
+          <div className="tutor-payment-pending-note" role="status">
+            {isPendingPaymentReview
+              ? 'Học viên đã gửi xác nhận chuyển khoản, đang chờ trung tâm xác nhận học phí. Lịch dạy, đánh giá buổi học và tài liệu sẽ tự động mở sau khi xác nhận.'
+              : 'Lớp đã được duyệt, đang chờ học viên thanh toán học phí. Lịch dạy, đánh giá buổi học và tài liệu sẽ tự động mở sau khi học phí được xác nhận.'}
           </div>
         ) : (
           <div className="tutor-session-report">
@@ -970,14 +966,14 @@ export default function TutorDashboard() {
                 </button>}
           </div>
         )}
-        {!isRequest && enrollment.paymentStatus === 'paid' && enrollment.paymentRecipient === 'center' && (
+        {isPaidActive && enrollment.paymentStatus === 'paid' && enrollment.paymentRecipient === 'center' && (
           <p className="tutor-enrollment-period">
             {enrollment.tutorPayout
               ? `Trung tâm đã ghi nhận trả lương ${formatCurrency(enrollment.tutorPayout.amount)} · ${new Date(enrollment.tutorPayout.paidAt).toLocaleDateString('vi-VN')}`
               : 'Trung tâm chưa ghi nhận trả lương cho lớp này.'}
           </p>
         )}
-        {!isRequest && enrollment.paymentStatus === 'paid' && (
+        {isPaidActive && enrollment.paymentStatus === 'paid' && (
           <section className="tutor-class-materials">
             <header className="tutor-class-materials-heading">
               <div><FileText size={17}/><strong>Tài liệu lớp học</strong><span>{enrollment.materials?.length || 0}</span></div>
@@ -1033,7 +1029,6 @@ export default function TutorDashboard() {
       ? [{ enrollment, dayIndex, slotIndex, durationRows: Math.min(Math.max(1, Math.ceil((enrollment.durationMinutes || 90) / 30)), visibleSlots.length - slotIndex) }]
       : []);
   });
-<<<<<<< HEAD
   const selectedScheduleSession = selectedScheduleLesson?.enrollment.sessions?.find(
     (session) => session.lessonDate === selectedScheduleLesson.lessonDate,
   );
@@ -1055,8 +1050,6 @@ export default function TutorDashboard() {
   const selectedScheduleProgress = selectedTotalSessions
     ? Math.min(100, Math.round((selectedCompletedSessionCount / selectedTotalSessions) * 100))
     : 0;
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const nextScheduledEnrollment = activeEnrollments
     .map((enrollment) => ({ enrollment, dateKey: getNextScheduledDate(enrollment, scheduleNow) }))
     .filter((item) => item.dateKey)
@@ -1074,34 +1067,18 @@ export default function TutorDashboard() {
 
   return (
     <div className="student-dashboard tutor-dashboard">
-      <aside className="tutor-sidebar" aria-label="Điều hướng gia sư">
-        <button type="button" className="tutor-sidebar-brand" aria-label="TutorCenter - tổng quan" onClick={() => setActiveTab('overview')}>
-          <span className="tutor-logo-mark">T</span>
-          <span className="tutor-logo-caption">Tutor</span>
-        </button>
-        <nav className="tutor-sidebar-nav">
-          {navigation.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              title={label}
-              aria-label={label}
-              aria-current={activeTab === id ? 'page' : undefined}
-              onClick={() => setActiveTab(id)}
-              className={`tutor-sidebar-link${activeTab === id ? ' active' : ''}`}
-            >
-              <Icon size={19}/>
-              {id === 'requests' && pendingEnrollments.length > 0 && <span className="tutor-sidebar-badge">{pendingEnrollments.length}</span>}
-            </button>
-          ))}
-        </nav>
-        <div className="tutor-sidebar-bottom">
-          <div className="tutor-sidebar-notifications"><NotificationCenter/></div>
-          <button type="button" className="tutor-sidebar-link tutor-sidebar-logout" title="Đăng xuất" aria-label="Đăng xuất" onClick={handleLogout}>
-            <LogOut size={18}/>
-          </button>
-        </div>
-      </aside>
+      <AppSidebar
+        items={navigation.map(({ id, label, icon }) => ({
+          id,
+          label,
+          icon,
+          badge: id === 'requests' ? pendingEnrollments.length : undefined,
+          active: activeTab === id,
+          onSelect: () => setActiveTab(id),
+        }))}
+        onBrandClick={() => setActiveTab('overview')}
+        onLogout={handleLogout}
+      />
 
       <div className="tutor-workspace">
         <header className="tutor-topbar">
@@ -1141,7 +1118,8 @@ export default function TutorDashboard() {
                 </header>
                 <div className="tutor-open-summary">
                   <span><i className="tutor-dot red"/> <strong>{pendingEnrollments.length}</strong> yêu cầu đang chờ</span>
-                  <span><i className="tutor-dot blue"/> <strong>{activeEnrollments.length}</strong> lớp đã nhận</span>
+                  <span><i className="tutor-dot amber"/> <strong>{awaitingPaymentEnrollments.length}</strong> lớp chờ học phí</span>
+                  <span><i className="tutor-dot blue"/> <strong>{activeEnrollments.length}</strong> lớp đang dạy</span>
                   <button type="button" onClick={handleRefresh}><RefreshCw size={13}/> Làm mới danh sách</button>
                 </div>
                 {requestMessage && <p className="tutor-feedback tutor-feedback-success" role="status">{requestMessage}</p>}
@@ -1151,8 +1129,21 @@ export default function TutorDashboard() {
                   : <div className="tutor-request-list">{pendingEnrollments.slice(0, 3).map((item) => renderEnrollmentCard(item, true))}</div>}
               </section>
 
+              {awaitingPaymentEnrollments.length > 0 && (
+                <section className="tutor-open-classes">
+                  <header className="tutor-open-classes-heading">
+                    <div className="tutor-section-title">
+                      <span className="tutor-target-icon"><BookOpen size={19}/></span>
+                      <div><h2>Lớp chờ thanh toán học phí</h2></div>
+                    </div>
+                    <button type="button" className="tutor-outline-button" onClick={() => setActiveTab('classes')}><BookOpen size={15}/> Xem tất cả</button>
+                  </header>
+                  <div className="tutor-request-list">{awaitingPaymentEnrollments.slice(0, 3).map((item) => renderEnrollmentCard(item))}</div>
+                </section>
+              )}
+
               <section className="tutor-overview-stats">
-                <article><span className="tutor-stat-icon"><BookOpen size={18}/></span><div><strong>{activeEnrollments.length}</strong><span>Lớp đang dạy</span></div></article>
+                <article><span className="tutor-stat-icon"><BookOpen size={18}/></span><div><strong>{managedEnrollments.length}</strong><span>Lớp đang quản lý</span></div></article>
                 <article><span className="tutor-stat-icon"><Users size={18}/></span><div><strong>{uniqueStudentCount}</strong><span>Học viên</span></div></article>
                 <article><span className="tutor-stat-icon"><Clock3 size={18}/></span><div><strong>{historyItems.length}</strong><span>Buổi đã hoàn thành</span></div></article>
               </section>
@@ -1185,7 +1176,17 @@ export default function TutorDashboard() {
               </section>
               <section className="tutor-calendar-card">
                 {activeEnrollments.length === 0
-                  ? <div className="tutor-open-empty"><span><CalendarDays size={22}/></span><strong>Chưa có buổi dạy nào</strong><p>Lịch sẽ được cập nhật khi bạn nhận lớp.</p></div>
+                  ? (
+                    <div className="tutor-open-empty">
+                      <span><CalendarDays size={22}/></span>
+                      <strong>{awaitingPaymentEnrollments.length > 0 || pendingEnrollments.length > 0 ? 'Chưa có lớp đủ điều kiện mở lịch dạy' : 'Chưa có buổi dạy nào'}</strong>
+                      <p>
+                        {awaitingPaymentEnrollments.length > 0 || pendingEnrollments.length > 0
+                          ? `Bạn hiện có ${awaitingPaymentEnrollments.length} lớp chờ học phí và ${pendingEnrollments.length} yêu cầu chờ duyệt. Lịch dạy sẽ hiển thị ngay khi học phí được xác nhận.`
+                          : 'Lịch sẽ được cập nhật khi bạn nhận lớp và học phí được xác nhận.'}
+                      </p>
+                    </div>
+                  )
                   : scheduleEvents.length === 0
                     ? (
                       <div className="tutor-open-empty tutor-schedule-empty">
@@ -1238,7 +1239,6 @@ export default function TutorDashboard() {
                           </React.Fragment>
                         ))}
                         {scheduleEvents.map(({ enrollment, dayIndex, slotIndex, durationRows }) => (
-<<<<<<< HEAD
                           <button
                             type="button"
                             className="tutor-calendar-event"
@@ -1246,26 +1246,14 @@ export default function TutorDashboard() {
                             style={{ gridColumn: dayIndex + 2, gridRow: `${slotIndex + 2} / span ${durationRows}` }}
                             aria-label={`Xem buổi học ${enrollment.subject} với học viên ${enrollment.studentName}, ${week.days[dayIndex].label} ${week.days[dayIndex].date}`}
                             onClick={() => openScheduleLesson(enrollment, week.days[dayIndex].key)}
-=======
-                          <article
-                            className="tutor-calendar-event"
-                            key={`${enrollment._id}-${week.days[dayIndex].key}`}
-                            style={{ gridColumn: dayIndex + 2, gridRow: `${slotIndex + 2} / span ${durationRows}` }}
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                           >
                             <strong>{enrollment.startTime} · {enrollment.subject}</strong>
                             <span>{enrollment.studentName}</span>
                             <small>{enrollment.className} · {enrollment.durationMinutes || 90} phút</small>
                             {enrollment.meetingLink
-<<<<<<< HEAD
                               ? <small className="tutor-calendar-room-link">Có phòng học trực tuyến ↗</small>
                               : <small className="tutor-calendar-room-missing">Chưa có link phòng học</small>}
                           </button>
-=======
-                              ? <a className="tutor-calendar-room-link" href={enrollment.meetingLink} target="_blank" rel="noreferrer">Mở phòng học ↗</a>
-                              : <small className="tutor-calendar-room-missing">Chưa có link phòng học</small>}
-                          </article>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                         ))}
                       </div>
                     </div>
@@ -1351,10 +1339,17 @@ export default function TutorDashboard() {
               </section>
               {reportMessage && <p className="tutor-feedback tutor-feedback-success" role="status">{reportMessage}</p>}
               <section className="tutor-section-card">
-                <header className="tutor-section-heading"><div><span className="tutor-section-kicker">ĐANG HOẠT ĐỘNG</span><h2>{activeEnrollments.length} lớp đã nhận</h2></div><button type="button" className="tutor-refresh-button" onClick={handleRefresh}><RefreshCw size={15}/> Làm mới</button></header>
-                {activeEnrollments.length === 0
-                  ? <div className="tutor-open-empty"><span><BookOpen size={22}/></span><strong>Bạn chưa nhận lớp nào</strong><p>Các lớp đã được xác nhận sẽ xuất hiện tại đây.</p></div>
-                  : <div className="tutor-request-list">{activeEnrollments.map((item) => renderEnrollmentCard(item))}</div>}
+                <header className="tutor-section-heading">
+                  <div>
+                    <span className="tutor-section-kicker">QUẢN LÝ LỚP HỌC</span>
+                    <h2>{managedEnrollments.length} lớp học</h2>
+                    <p>{activeEnrollments.length} đang dạy · {awaitingPaymentEnrollments.length} chờ học phí · {pendingEnrollments.length} chờ duyệt</p>
+                  </div>
+                  <button type="button" className="tutor-refresh-button" onClick={handleRefresh}><RefreshCw size={15}/> Làm mới</button>
+                </header>
+                {managedEnrollments.length === 0
+                  ? <div className="tutor-open-empty"><span><BookOpen size={22}/></span><strong>Bạn chưa có lớp nào</strong><p>Các lớp học viên đăng ký hoặc đang chờ xác nhận học phí sẽ xuất hiện tại đây.</p></div>
+                  : <div className="tutor-request-list">{managedEnrollments.map((item) => renderEnrollmentCard(item))}</div>}
               </section>
             </>
           )}
@@ -1371,15 +1366,11 @@ export default function TutorDashboard() {
                   <input aria-label="Chọn tháng" type="month" value={historyMonth} onChange={(event) => setHistoryMonth(event.target.value)}/>
                   <button type="button" aria-label="Tháng sau" onClick={() => handleMonthChange(1)}><ChevronRight size={17}/></button>
                 </div>
-<<<<<<< HEAD
                 <div className="tutor-history-toolbar-actions">
                   {historyEnrollmentId && <span className="tutor-history-filter-label">{historyFilterEnrollment?.className || historyFilterEnrollment?.subject || 'Lớp đã chọn'}</span>}
                   {historyEnrollmentId && <button type="button" onClick={() => setHistoryEnrollmentId('')}>Xem tất cả lớp</button>}
                   <span>{monthHistory.length} buổi trong lịch sử</span>
                 </div>
-=======
-                <span>{monthHistory.length} buổi trong lịch sử</span>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
               </div>
               <section className="tutor-history-stats">
                 <article><strong>{monthHistory.length}</strong><span>Buổi đã dạy</span></article>
@@ -1511,7 +1502,6 @@ export default function TutorDashboard() {
           )}
           </>)}
 
-<<<<<<< HEAD
           {selectedScheduleLesson && (
             <div
               className="tutor-modal-backdrop"
@@ -1763,8 +1753,6 @@ export default function TutorDashboard() {
             </div>
           )}
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
           {reportMessage && <p className="tutor-feedback tutor-feedback-success" role="status">{reportMessage}</p>}
           {reportEnrollment && (
             <div className="tutor-modal-backdrop" onMouseDown={(event) => {

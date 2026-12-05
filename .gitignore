@@ -11,4 +11,8 @@ vendor/
 
 # Bỏ qua file hệ thống
 .DS_Store
-Thumbs.db
+Thumbs.dbnode_modules/
+backend/node_modules/
+.env
+backend/.env
+dist/

@@ -30,18 +30,22 @@ const getShiftFromStartTime = (startTime = '') => {
   return 'Tối';
 };
 
-async function getBookedSlotsForTutor(tutorId) {
-  if (!tutorId) return [];
+async function getBookedSlotsForTutor(tutorId, tutorUserId = null) {
+  const candidateIds = [tutorId, tutorUserId]
+    .filter((id) => id && mongoose.isValidObjectId(id))
+    .map((id) => new mongoose.Types.ObjectId(String(id)));
+  if (!candidateIds.length) return [];
+  const idSet = new Set(candidateIds.map((id) => String(id)));
   const students = await User.find({
     role: 'student',
-    'enrollments.tutorId': tutorId,
+    'enrollments.tutorId': { $in: candidateIds },
   }).select('fullName enrollments').lean();
 
   const seen = new Set();
   const slots = [];
   for (const student of students) {
     for (const enrollment of student.enrollments || []) {
-      if (String(enrollment.tutorId) !== String(tutorId) || enrollment.status !== 'active') continue;
+      if (!idSet.has(String(enrollment.tutorId)) || enrollment.status !== 'active') continue;
       const shift = getShiftFromStartTime(enrollment.startTime);
       if (!shift) continue;
       const days = enrollment.daysOfWeek?.length
@@ -84,6 +88,7 @@ function tutorDTO(document, { includePrivate = false } = {}) {
     userId: String(tutor.userId?._id || tutor.userId || ''),
     name: fullName,
     fullName,
+    title: tutor.title || '',
     avatar: resolveTutorAvatar(fullName, tutor.avatar),
     subjects,
     subjectsTaught: subjects,
@@ -259,7 +264,7 @@ async function findTutorById(id, { includePrivate = false, includeLoginEmail = f
   const tutor = await query.lean();
   const dto = tutorDTO(tutor, { includePrivate });
   if (!dto) return null;
-  const bookedSlots = await getBookedSlotsForTutor(tutor._id);
+  const bookedSlots = await getBookedSlotsForTutor(tutor._id, tutor.userId?._id || tutor.userId);
   const busySlots = Array.isArray(tutor.busySlots) ? tutor.busySlots : [];
   dto.busySlots = busySlots;
   dto.bookedSlots = bookedSlots;

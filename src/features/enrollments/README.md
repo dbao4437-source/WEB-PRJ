@@ -25,11 +25,7 @@ The feature folder owns the payment views and payment controller. The dashboards
 
 ## Học phí qua QR trung tâm
 
-<<<<<<< HEAD
 Quản trị viên mở **Gia sư → Chỉnh học phí** để thiết lập đơn giá mỗi buổi. Số buổi của lượt đăng ký mới được tính từ lịch học và ngày kết thúc do học viên chọn.
-=======
-Quản trị viên mở **Gia sư → Chỉnh học phí** để thiết lập đơn giá và số buổi cho lượt đăng ký mới.
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
 1. Quản trị viên mở **Tài chính** và lưu ảnh QR của tài khoản trung tâm.
 2. Học viên mở **Học phí**, quét QR, chuyển đúng số tiền và gửi xác nhận.

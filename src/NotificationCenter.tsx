@@ -1,6 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import "./NotificationCenter.css";
+
+type NotificationCenterProps = {
+  showSidebarLabel?: boolean;
+  onOpenChange?: (open: boolean) => void;
+};
 
 type AppNotification = {
   _id: string;
@@ -20,8 +25,12 @@ const base64UrlToBytes = (value: string) => {
   return Uint8Array.from(raw, (character) => character.charCodeAt(0));
 };
 
-export default function NotificationCenter() {
+export default function NotificationCenter({
+  showSidebarLabel = false,
+  onOpenChange,
+}: NotificationCenterProps = {}) {
   const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [webPushConfigured, setWebPushConfigured] = useState(false);
@@ -29,6 +38,28 @@ export default function NotificationCenter() {
   const [isPushBusy, setIsPushBusy] = useState(false);
   const [error, setError] = useState("");
   const [pushMessage, setPushMessage] = useState("");
+
+  useEffect(() => {
+    onOpenChange?.(isOpen);
+  }, [isOpen, onOpenChange]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     let active = true;
@@ -230,20 +261,29 @@ export default function NotificationCenter() {
   };
 
   return (
-    <div className="notification-center">
+    <div className="notification-center" ref={containerRef}>
       <button
         type="button"
-        className="notification-icon"
+        className={`notification-icon${showSidebarLabel ? " tutor-sidebar-link" : ""}`}
         title="Thông báo"
         aria-label={`Thông báo${unreadCount ? `, ${unreadCount} chưa đọc` : ""}`}
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <Bell size={17} color="#713F12" />
-        {unreadCount > 0 && (
-          <span className="notification-unread-badge">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
+        <span className={showSidebarLabel ? "tutor-sidebar-icon" : undefined}>
+          <Bell
+            size={showSidebarLabel ? 22 : 17}
+            color="#713F12"
+            aria-hidden="true"
+          />
+          {unreadCount > 0 && (
+            <span className="notification-unread-badge">
+              {unreadCount > 9 ? "9+" : unreadCount}
+            </span>
+          )}
+        </span>
+        {showSidebarLabel && (
+          <span className="tutor-sidebar-label">Thông báo</span>
         )}
       </button>
       {isOpen && (

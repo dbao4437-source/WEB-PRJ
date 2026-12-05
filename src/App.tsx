@@ -14,7 +14,8 @@ import TuitionPayment from "./features/enrollments/pages/TuitionPayment";
 import "./login.css";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router-dom";
-import { CalendarDays, LayoutDashboard, LogOut, Search } from "lucide-react";
+import { CalendarDays, GraduationCap, LayoutDashboard, Search, User } from "lucide-react";
+import AppSidebar, { type SidebarNavItem } from "./components/AppSidebar";
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import TutorList from "./pages/TutorList.jsx";
@@ -22,6 +23,7 @@ import TutorProfile from "./pages/TutorProfile.jsx";
 import TutorSchedule from "./pages/TutorSchedule.jsx";
 import { avatarUrl } from "./utils/avatarUrl.js";
 import "./StudentDashboard.css";
+import "./TutorDashboard.css";
 
 function Home() {
   const navigate = useNavigate();
@@ -253,68 +255,105 @@ function PublicTutorLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const token = localStorage.getItem("token");
   const role = user?.role || localStorage.getItem("role") || "";
-  const displayName = user?.fullName || user?.name || localStorage.getItem("userName") || "Tài khoản";
+  const displayName = user?.fullName || user?.name || localStorage.getItem("userName") || "Học viên / Khách";
+  const isTutorsActive = location.pathname.startsWith("/tutors");
+  const isScheduleActive = location.pathname === "/tutor/schedule";
 
   const handleLogout = () => {
     logout();
     navigate("/login");
   };
 
+  const publicSidebarItems: SidebarNavItem[] = [
+    {
+      id: "home",
+      label: "Trang chủ",
+      icon: LayoutDashboard,
+      active: location.pathname === "/",
+      onSelect: () => navigate("/"),
+    },
+    {
+      id: "tutors",
+      label: "Tìm gia sư",
+      icon: Search,
+      active: isTutorsActive,
+      onSelect: () => navigate("/tutors"),
+    },
+    ...(token && role === "tutor"
+      ? [{
+          id: "schedule",
+          label: "Lịch rảnh",
+          icon: CalendarDays,
+          active: isScheduleActive,
+          onSelect: () => navigate("/tutor/schedule"),
+        }]
+      : []),
+  ];
+
   return (
-    <div className="student-dashboard">
-      <header className="student-header">
-        <Link to="/" className="student-brand" style={{ textDecoration: "none" }}>
-          <span className="student-logo-box">T</span>
-          <span>
-            <b className="student-brand-title" style={{ display: "block" }}>
-              Tutor<span>Center</span>
-            </b>
-            <small className="student-brand-subtitle">Hệ thống học tập thông minh</small>
-          </span>
-        </Link>
+    <div className="student-dashboard tutor-dashboard">
+      <AppSidebar
+        items={publicSidebarItems}
+        onBrandClick={() => navigate("/")}
+        showNotifications={false}
+        onLogout={token ? handleLogout : undefined}
+      />
 
-        <nav className="student-nav-links" aria-label="Điều hướng công khai">
-          <Link className="nav-link-item" to="/">
-            <LayoutDashboard size={15} aria-hidden="true" /> Trang chủ
-          </Link>
-          <Link className={`nav-link-item${location.pathname.startsWith("/tutors") ? " active" : ""}`} to="/tutors">
-            <Search size={15} aria-hidden="true" /> Tìm kiếm gia sư
-          </Link>
-          {token && role === "tutor" && (
-            <Link className={`nav-link-item${location.pathname === "/tutor/schedule" ? " active" : ""}`} to="/tutor/schedule">
-              <CalendarDays size={15} aria-hidden="true" /> Lịch rảnh
-            </Link>
-          )}
-        </nav>
-
-        <div className="student-header-actions">
-          {token ? (
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              {user?.avatar ? (
-                <img
-                  src={avatarUrl(user.avatar)}
-                  alt={displayName}
-                  style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover" }}
-                />
-              ) : null}
-              <span style={{ fontSize: 13, fontWeight: 700, color: "#713f12" }}>{displayName}</span>
-              <button type="button" className="logout-btn" onClick={handleLogout}>
-                <LogOut size={14} aria-hidden="true" /> Đăng xuất
-              </button>
-            </div>
-          ) : (
-            <div style={{ display: "flex", gap: "8px" }}>
-              <Link className="logout-btn" to="/login">
-                Đăng nhập
-              </Link>
-              <Link className="logout-btn" to="/register">
-                Đăng ký
-              </Link>
-            </div>
-          )}
-        </div>
-      </header>
-      <main className="student-container">{children}</main>
+      <div className="tutor-workspace">
+        <header className="tutor-topbar">
+          <div className="tutor-topbar-brand">
+            <div className="tutor-brand-icon"><GraduationCap size={19} aria-hidden="true" /></div>
+            <div><strong>TutorCenter</strong><span>Không gian học viên</span></div>
+          </div>
+          <div className="tutor-topbar-user">
+            {token ? (
+              <>
+                <span>{displayName}</span>
+                <div className="tutor-topbar-avatar">
+                  {user?.avatar ? (
+                    <img src={avatarUrl(user.avatar)} alt={displayName} />
+                  ) : (
+                    <User size={17} aria-hidden="true" />
+                  )}
+                </div>
+              </>
+            ) : (
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Link
+                  to="/login"
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: "8px",
+                    background: "#eab308",
+                    color: "#fff",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                  }}
+                >
+                  Đăng nhập
+                </Link>
+                <Link
+                  to="/register"
+                  style={{
+                    padding: "7px 14px",
+                    borderRadius: "8px",
+                    background: "#fef3c7",
+                    border: "1px solid #f3e4b5",
+                    color: "#713f12",
+                    fontSize: "12px",
+                    fontWeight: 700,
+                    textDecoration: "none",
+                  }}
+                >
+                  Đăng ký
+                </Link>
+              </div>
+            )}
+          </div>
+        </header>
+        <main className="tutor-main student-main">{children}</main>
+      </div>
     </div>
   );
 }

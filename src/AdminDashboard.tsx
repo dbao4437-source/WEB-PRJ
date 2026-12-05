@@ -6,10 +6,7 @@ import {
   Bell,
   BookOpen,
   Check,
-<<<<<<< HEAD
   ChevronDown,
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   ClipboardList,
   GraduationCap,
   History,
@@ -88,10 +85,6 @@ export type AdminTutor = {
   classCount: number;
   pendingCount: number;
   pricePerSession: number;
-<<<<<<< HEAD
-=======
-  sessionsPerCourse: number;
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 };
 export type AdminAlert = {
   id: string;
@@ -142,7 +135,6 @@ export type AdminEnrollment = {
     rating?: number;
     feedback?: string;
   }>;
-<<<<<<< HEAD
   cancellationRequests?: Array<{
     _id?: string;
     lessonDate: string;
@@ -162,10 +154,6 @@ const getEnrollmentPaymentLabel = (item: AdminEnrollment) =>
       ? "Chờ xác nhận"
       : "Chưa thanh toán";
 
-=======
-};
-
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 const roleNames: Record<AdminUser["role"], string> = {
   student: "Học viên",
   tutor: "Gia sư",
@@ -229,7 +217,6 @@ export default function AdminDashboard() {
   const [linkDrafts, setLinkDrafts] = useState<Record<string, string>>({});
   const [classQuery, setClassQuery] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState("");
-<<<<<<< HEAD
   const [classCardQuery, setClassCardQuery] = useState("");
   const [classFilter, setClassFilter] = useState<
     "all" | "pending" | "unpaid" | "missing-link" | "rejected"
@@ -239,9 +226,6 @@ export default function AdminDashboard() {
   const [searchedActivityEntries, setSearchedActivityEntries] = useState<AdminAuditEntry[] | null>(null);
   const [activityLoading, setActivityLoading] = useState(false);
   const [activityError, setActivityError] = useState("");
-=======
-  const [savingEnrollmentId, setSavingEnrollmentId] = useState("");
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
 
   const loadDashboard = useCallback(async () => {
     const token = localStorage.getItem("token");
@@ -283,7 +267,6 @@ export default function AdminDashboard() {
     void loadDashboard();
   }, [loadDashboard]);
 
-<<<<<<< HEAD
   useEffect(() => {
     const searchTerm = activitySearch.trim();
     if (section !== "activity" || !searchTerm) {
@@ -337,8 +320,6 @@ export default function AdminDashboard() {
     };
   }, [activitySearch, section]);
 
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const filteredUsers = useMemo(
     () =>
       (data?.users || []).filter((user) => {
@@ -371,7 +352,6 @@ export default function AdminDashboard() {
       ),
     [data, selectedStudentId],
   );
-<<<<<<< HEAD
   const studentClassCounts = useMemo(
     () => ({
       all: studentEnrollments.length,
@@ -399,8 +379,6 @@ export default function AdminDashboard() {
       return matchesSearch && matchesFilter;
     });
   }, [classCardQuery, classFilter, studentEnrollments]);
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
   const upcomingSessions = useMemo(
     () => buildUpcomingSessions(data?.enrollments || []),
     [data],
@@ -535,11 +513,7 @@ export default function AdminDashboard() {
   };
 
   const stats = data?.stats;
-<<<<<<< HEAD
   const saveTutorCourseSettings = async (id: string, settings: Pick<AdminTutor, "pricePerSession">) => {
-=======
-  const saveTutorCourseSettings = async (id: string, settings: Pick<AdminTutor, "pricePerSession" | "sessionsPerCourse">) => {
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     const response = await fetch(`http://localhost:5000/api/auth/admin/tutors/${id}/course-settings`, {
       method: "PUT",
       headers: {
@@ -549,11 +523,7 @@ export default function AdminDashboard() {
       body: JSON.stringify(settings),
     });
     const result = await response.json();
-<<<<<<< HEAD
     if (!response.ok) throw new Error(result.message || "Không thể lưu học phí.");
-=======
-    if (!response.ok) throw new Error(result.message || "Không thể lưu học phí và số buổi.");
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
     setData((current) => current && ({
       ...current,
       tutors: current.tutors.map((tutor) => tutor._id === id ? { ...tutor, ...settings } : tutor),
@@ -639,15 +609,6 @@ export default function AdminDashboard() {
             Lịch sử
           </button>
         </nav>
-<<<<<<< HEAD
-=======
-        <div className="admin-sidebar-bottom">
-          <button className="admin-logout" onClick={logout}>
-            <LogOut size={17} />
-            Đăng xuất
-          </button>
-        </div>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
       </aside>
 
       <main className="admin-main">
@@ -668,13 +629,10 @@ export default function AdminDashboard() {
                 <strong>Quản trị viên</strong>
               </div>
             </div>
-<<<<<<< HEAD
             <button className="admin-logout admin-topbar-logout" onClick={logout}>
               <LogOut size={17} />
               Đăng xuất
             </button>
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
           </div>
         </header>
 
@@ -918,7 +876,6 @@ export default function AdminDashboard() {
                         </small>
                       </div>
                     </div>
-<<<<<<< HEAD
                     <button
                       onClick={() => {
                         setSelectedStudentId("");
@@ -926,14 +883,10 @@ export default function AdminDashboard() {
                         setClassFilter("all");
                       }}
                     >
-=======
-                    <button onClick={() => setSelectedStudentId("")}>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                       Đổi học viên
                     </button>
                   </div>
                   {studentEnrollments.length ? (
-<<<<<<< HEAD
                     <>
                       <div className="admin-class-tools">
                         <label className="admin-search admin-class-detail-search">
@@ -1026,33 +979,6 @@ export default function AdminDashboard() {
                                 </span>
                               </summary>
                               <div className="admin-class-details">
-=======
-                    <div className="admin-class-list">
-                      {studentEnrollments.map((item) => (
-                        <article className="admin-class-card" key={item._id}>
-                          <div className="admin-class-heading">
-                            <div>
-                              <span className="admin-role-badge student">
-                                {item.status === "pending"
-                                  ? "Chờ gia sư xác nhận"
-                                  : item.status === "rejected"
-                                    ? "Đã từ chối"
-                                    : "Đang học"}
-                              </span>
-                              <h4>
-                                {item.subject}{" "}
-                                <small>
-                                  ·{" "}
-                                  {item.className ||
-                                    `Lớp ${item.grade || "chưa rõ"}`}
-                                </small>
-                              </h4>
-                            </div>
-                            <span className="admin-class-sessions">
-                              {item.sessions?.length || 0} buổi đã ghi nhận
-                            </span>
-                          </div>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                           <div className="admin-class-people">
                             <div>
                               <small>HỌC VIÊN</small>
@@ -1087,7 +1013,6 @@ export default function AdminDashboard() {
                             </span>
                           </div>
                           {(item.feePerSession || item.tuitionFee) ? (
-<<<<<<< HEAD
                             <p className="admin-class-tuition">
                               <span>Học phí khóa</span>
                               <strong>
@@ -1109,15 +1034,6 @@ export default function AdminDashboard() {
                               </small>
                             ) : null}
                           </div>
-=======
-                            <p style={{ margin: '8px 0', fontWeight: 700 }}>
-                              Học phí khóa: {item.totalSessions || 0} buổi × {Number(item.feePerSession || 0).toLocaleString('vi-VN')} ₫ = {Number(item.tuitionFee || 0).toLocaleString('vi-VN')} ₫
-                            </p>
-                          ) : null}
-                          <p style={{ margin: '6px 0', color: item.paymentStatus === 'paid' && item.paymentMode !== 'test' ? '#15803d' : '#b45309' }}>
-                            Học phí: {item.paymentStatus === 'paid' ? (item.paymentMode === 'test' ? 'Không tính doanh thu' : 'Đã thanh toán') : item.paymentStatus === 'pending_confirmation' ? 'Chờ xác nhận' : 'Chưa thanh toán'}{item.paidAt ? ` · ${new Date(item.paidAt).toLocaleDateString('vi-VN')}` : item.paymentSubmittedAt ? ` · Gửi lúc ${new Date(item.paymentSubmittedAt).toLocaleDateString('vi-VN')}` : ''}
-                          </p>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                           {item.sessions?.length > 0 && (
                             <div className="admin-class-session-list">
                               <strong>Buổi đã ghi nhận:</strong>
@@ -1127,14 +1043,10 @@ export default function AdminDashboard() {
                                   b.lessonDate.localeCompare(a.lessonDate),
                                 )
                                 .map((session) => (
-<<<<<<< HEAD
                                   <span
                                     className={session.completedAt ? "completed" : "pending"}
                                     key={session.lessonDate}
                                   >
-=======
-                                  <span key={session.lessonDate}>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                                     {session.lessonDate}
                                     {session.completedAt
                                       ? " · Hoàn thành"
@@ -1143,7 +1055,6 @@ export default function AdminDashboard() {
                                 ))}
                             </div>
                           )}
-<<<<<<< HEAD
                           {item.cancellationRequests?.length ? (
                             <div className="admin-cancellation-request-list">
                                 <strong>Yêu cầu hủy ca</strong>
@@ -1156,8 +1067,6 @@ export default function AdminDashboard() {
                                 ))}
                             </div>
                           ) : null}
-=======
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                           {item.status === "pending" && (
                             <div className="admin-enrollment-actions">
                               <span>Yêu cầu này đang chờ duyệt</span>
@@ -1230,7 +1139,6 @@ export default function AdminDashboard() {
                               </a>
                             )}
                           </form>
-<<<<<<< HEAD
                               </div>
                             </details>
                           ))}
@@ -1251,11 +1159,6 @@ export default function AdminDashboard() {
                         </div>
                       )}
                     </>
-=======
-                        </article>
-                      ))}
-                    </div>
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                   ) : (
                     <div className="admin-class-empty">
                       <BookOpen size={25} />
@@ -1274,15 +1177,11 @@ export default function AdminDashboard() {
                       <button
                         className="admin-student-result"
                         key={student._id}
-<<<<<<< HEAD
                         onClick={() => {
                           setSelectedStudentId(student._id);
                           setClassCardQuery("");
                           setClassFilter("all");
                         }}
-=======
-                        onClick={() => setSelectedStudentId(student._id)}
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
                       >
                         <span className="admin-avatar">
                           {student.fullName
@@ -1345,7 +1244,6 @@ export default function AdminDashboard() {
           </div>
         ) : section === "activity" ? (
           <div className="admin-content">
-<<<<<<< HEAD
             <ActivityPanel
               entries={searchedActivityEntries ?? data?.auditLogs ?? []}
               search={activitySearch}
@@ -1353,9 +1251,6 @@ export default function AdminDashboard() {
               loading={activityLoading}
               error={activityError}
             />
-=======
-            <ActivityPanel entries={data?.auditLogs || []} />
->>>>>>> 5e8aa018bc8bbe54dc3c98a7fa61a1ae45977d10
           </div>
         ) : (
           <div className="admin-content">
