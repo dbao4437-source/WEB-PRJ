@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL || '/api';
+const API = 'https://web-prj-2eg8.onrender.com/api';
 
 export async function request(path, options = {}) {
   const token = localStorage.getItem('token');
