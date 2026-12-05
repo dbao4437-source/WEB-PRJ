@@ -3,6 +3,7 @@ const Tutor = require('../models/Tutor');
 const User = require('../models/User');
 
 const { resolveSessionFee } = require('./authController');
+const { resolveTutorAvatar, isLegacyOnlineAvatar, isCuratedTutorAvatar } = require('../data/tutorAvatars');
 
 const formatTutor = (tutor, owner) => {
   const data = typeof tutor.toObject === 'function' ? tutor.toObject() : tutor;
@@ -16,7 +17,7 @@ const formatTutor = (tutor, owner) => {
     subjects: data.subjects || data.subjectsTaught || data.specialties || data.expertise || [],
     title: data.title || '',
     bio: data.bio || '',
-    avatar: data.avatar || '',
+    avatar: resolveTutorAvatar(data.fullName || data.name, data.avatar),
     rating: data.rating ?? 5,
     reviewCount: data.reviewCount || 0,
     achievements: data.achievements || [],
@@ -126,7 +127,7 @@ const tutorService = require('../services/tutorService');
 const isValidProfileEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
 const UPLOAD_AVATAR_RE = /^\/uploads\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i;
 const DEFAULT_AVATAR_RE = /^\/images\/(?!.*\.\.)[A-Za-z0-9._/-]+\.(?:jpg|jpeg|png|webp|svg)$/i;
-const isAllowedAvatarPath = (value) => value === '' || UPLOAD_AVATAR_RE.test(value) || DEFAULT_AVATAR_RE.test(value);
+const isAllowedAvatarPath = (value) => value === '' || UPLOAD_AVATAR_RE.test(value) || DEFAULT_AVATAR_RE.test(value) || isCuratedTutorAvatar(value);
 
 const safeDeleteOldAvatar = async (previousAvatar, currentTutorId, currentUserId) => {
   if (!previousAvatar || !previousAvatar.startsWith('/uploads/')) return;
@@ -203,7 +204,7 @@ const mergeTutorAndUserProfile = (tutorDoc, userDoc) => {
   const education = dto.education || userObj.institution || '';
   const major = dto.major || userObj.major || '';
   const bio = dto.bio || userObj.bio || '';
-  const avatar = String(tutorObj.avatar || userObj.avatar || '').trim();
+  const avatar = resolveTutorAvatar(fullName, [tutorObj.avatar, userObj.avatar]);
   const phone = dto.phone || userObj.phone || '';
   const title = String(tutorObj.title || '').trim() || userObj.title || '';
   const loginEmail = userObj.email || dto.loginEmail || '';
@@ -257,7 +258,7 @@ const findOwnTutorAndUser = async (userId, { lean = false } = {}) => {
           fullName: user.fullName || '',
           title: user.title || '',
           bio: user.bio || '',
-          avatar: user.avatar || '',
+          avatar: resolveTutorAvatar(user.fullName, user.avatar),
           phone: user.phone || '',
           education: user.institution || '',
           major: user.major || '',
@@ -310,7 +311,8 @@ exports.updateMyTutor = async (req, res, next) => {
       ? String(body.fullName ?? body.name ?? '').trim()
       : (current.fullName || current.name || user.fullName || '');
     const previousAvatar = String(current.avatar || '').trim();
-    const avatar = body.avatar !== undefined ? String(body.avatar || '').trim() : previousAvatar;
+    const rawAvatar = body.avatar !== undefined ? String(body.avatar || '').trim() : previousAvatar;
+    const avatar = isLegacyOnlineAvatar(rawAvatar) ? resolveTutorAvatar(fullName, '') : rawAvatar;
     const gender = body.gender !== undefined ? String(body.gender || '').trim() : (user.gender || '');
     const rawBirthYear = body.birthYear !== undefined ? body.birthYear : user.birthYear;
     const birthYear = rawBirthYear === null || rawBirthYear === undefined || rawBirthYear === '' ? null : Number(rawBirthYear);

@@ -26,12 +26,17 @@ const TUTOR_AVATARS = {
   'Mai Trung Đức': 'https://images.pexels.com/photos/16370545/pexels-photo-16370545.jpeg?auto=compress&cs=tinysrgb&w=400',
 };
 
+const CURATED_TUTOR_AVATARS = new Set(Object.values(TUTOR_AVATARS));
 const isLegacyOnlineAvatar = (url) => /^https?:\/\/i\.pravatar\.cc\//i.test(String(url || '').trim());
+const isCuratedTutorAvatar = (url) => CURATED_TUTOR_AVATARS.has(String(url || '').trim());
 
 function resolveTutorAvatar(fullName, storedAvatar = '') {
-  const cleanStored = String(storedAvatar || '').trim();
-  if (cleanStored && !isLegacyOnlineAvatar(cleanStored)) {
-    return cleanStored;
+  const candidates = Array.isArray(storedAvatar) ? storedAvatar : [storedAvatar];
+  for (const candidate of candidates) {
+    const cleanStored = String(candidate || '').trim();
+    if (cleanStored && !isLegacyOnlineAvatar(cleanStored)) {
+      return cleanStored;
+    }
   }
   const cleanName = String(fullName || '').trim();
   return TUTOR_AVATARS[cleanName] || '';
@@ -40,4 +45,6 @@ function resolveTutorAvatar(fullName, storedAvatar = '') {
 module.exports = {
   TUTOR_AVATARS,
   resolveTutorAvatar,
+  isLegacyOnlineAvatar,
+  isCuratedTutorAvatar,
 };

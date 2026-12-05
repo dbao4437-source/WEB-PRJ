@@ -32,6 +32,7 @@ import ConfirmDialog from './components/shared/ConfirmDialog.jsx';
 import TutorProfileTab from './components/TutorProfileTab';
 import type { MergedTutorProfile } from './components/TutorProfileTab';
 import { getMyTutorProfile, getTutor, updateAvailability } from './api/tutorApi.js';
+import { avatarUrl } from './utils/avatarUrl.js';
 
 type LessonSession = {
   lessonDate: string;
@@ -1088,7 +1089,7 @@ export default function TutorDashboard() {
           </div>
           <div className="tutor-topbar-user">
             <span>{profile.fullName || 'Gia sư'}</span>
-            <div className="tutor-topbar-avatar">{profile.avatar ? <img src={profile.avatar} alt="Ảnh đại diện"/> : <GraduationCap size={17}/>}</div>
+            <div className="tutor-topbar-avatar">{profile.avatar ? <img src={avatarUrl(profile.avatar)} alt="Ảnh đại diện"/> : <GraduationCap size={17}/>}</div>
           </div>
         </header>
 
@@ -1429,7 +1430,7 @@ export default function TutorDashboard() {
               <section className="tutor-profile-summary">
                 <div className="tutor-profile-cover"/>
                 <div className="tutor-profile-summary-content">
-                  <div className="tutor-profile-avatar">{profile.avatar ? <img src={profile.avatar} alt={`Ảnh đại diện ${profile.fullName}`}/> : <span>{profile.fullName.split(' ').map((part) => part[0]).slice(-2).join('').toLocaleUpperCase() || 'T'}</span>}</div>
+                  <div className="tutor-profile-avatar">{profile.avatar ? <img src={avatarUrl(profile.avatar)} alt={`Ảnh đại diện ${profile.fullName}`}/> : <span>{profile.fullName.split(' ').map((part) => part[0]).slice(-2).join('').toLocaleUpperCase() || 'T'}</span>}</div>
                   <div className="tutor-profile-identity">
                     <span className="tutor-profile-kicker">HỒ SƠ GIA SƯ</span>
                     <h1>{profile.fullName || 'Tên gia sư'}</h1>

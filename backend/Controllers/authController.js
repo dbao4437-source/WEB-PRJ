@@ -6,6 +6,7 @@ const Tutor = require('../models/Tutor');
 const AdminAuditLog = require('../models/AdminAuditLog');
 const sessionSecret = require('../services/sessionSecret');
 const { findScheduleConflict } = require('../features/enrollments/services/scheduleConflictService');
+const { resolveTutorAvatar } = require('../data/tutorAvatars');
 
 const resolveSessionFee = (tutor, owner, durationMinutes = 90) => {
   const explicitSession = Number(tutor?.pricePerSession || owner?.pricePerSession || 0);
@@ -747,6 +748,9 @@ const enrollmentForStudent = (enrollment) => {
 const profileForAccount = (user) => {
   const profile = user.toObject();
   delete profile.password;
+  if (profile.role === 'tutor') {
+    profile.avatar = resolveTutorAvatar(profile.fullName, profile.avatar);
+  }
   (profile.enrollments || []).forEach(enrollmentForStudent);
   return profile;
 };
@@ -912,7 +916,7 @@ exports.getTutorDashboard = async (req, res) => {
           fullName: user.fullName,
           email: user.email,
           phone: user.phone,
-          avatar: user.avatar || '',
+          avatar: resolveTutorAvatar(user.fullName || tutor.fullName || tutor.name, [tutor.avatar, user.avatar]),
           gender: user.gender || '',
           birthYear: user.birthYear || null,
           region: user.region || '',
