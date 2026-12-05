@@ -1,5 +1,5 @@
 const express = require('express');
-const { getTutors, getTutorById, createTutor } = require('../Controllers/tutorController');
+const { createTutor } = require('../Controllers/tutorController');
 const authMiddleware = require('../middleware/authMiddleware');
 const authorize = require('../middleware/authorize');
 const { uploadImage } = require('../middleware/upload');
@@ -24,8 +24,6 @@ router.put('/me', authMiddleware, authorize('tutor'), updateMyTutor);
 router.put('/:id/availability', authMiddleware, authorize('tutor', 'admin'), updateAvailability);
 router.get('/:id', getTutor);
 router.put('/:id', authMiddleware, authorize('tutor'), updateTutorProfileById);
-router.get('/', getTutors);
-router.get('/:id', getTutorById);
-router.post('/', createTutor);
+router.post('/', authMiddleware, authorize('admin'), createTutor);
 
 module.exports = router;
