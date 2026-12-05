@@ -124,17 +124,3 @@ npm run dev
 
 Mở địa chỉ Vite in trong terminal, thường là `http://localhost:5173`. Sử dụng tài khoản học viên, gia sư và quản trị viên trong dữ liệu của môi trường đang chạy để thực hiện luồng trên.
 
-## Kiểm thử học phí và trả lương
-
-Chạy từ thư mục gốc sau khi cài thư viện và khởi động MongoDB cục bộ tại `127.0.0.1:27017`.
-
-```powershell
-node --test backend/test/tuition.integration.test.js
-```
-
-Bộ kiểm thử tạo cơ sở dữ liệu tạm. Các ca chính kiểm tra quyền theo vai trò, học phí theo khóa, QR, báo chuyển khoản trùng, đối soát, mở quyền vào lớp và ghi nhận lương đúng điều kiện. Để chạy thêm kịch bản giao diện trên Microsoft Edge, đặt biến môi trường trước khi chạy lại.
-
-```powershell
-$env:TUTORCENTER_BROWSER_QA = '1'
-node --test backend/test/tuition.integration.test.js
-```
