@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Award,
@@ -332,6 +332,9 @@ export default function TutorDashboard() {
   const [savingAvailability, setSavingAvailability] = useState(false);
   const [availabilityMessage, setAvailabilityMessage] = useState('');
   const [availabilityError, setAvailabilityError] = useState('');
+  const [bookedSlotsRefreshKey, setBookedSlotsRefreshKey] = useState(0);
+  const tutorProfileIdRef = useRef(tutorProfileIdV2);
+  tutorProfileIdRef.current = tutorProfileIdV2;
 
   useEffect(() => {
     const tabFromUrl = searchParams.get('tab');
@@ -377,6 +380,34 @@ export default function TutorDashboard() {
       cancelled = true;
     };
   }, [refreshKey]);
+
+  useEffect(() => {
+    if (bookedSlotsRefreshKey === 0) return;
+    let cancelled = false;
+    const syncBookedSlots = async () => {
+      try {
+        let id = tutorProfileIdRef.current;
+        if (!id) {
+          const myTutor: MergedTutorProfile = await getMyTutorProfile();
+          id = String(myTutor?._id || (myTutor as MergedTutorProfile & { id?: string })?.id || '');
+          if (!cancelled && id) setTutorProfileIdV2(id);
+        }
+        if (!id || cancelled) return;
+        const detail = await getTutor(id);
+        if (cancelled) return;
+        const payload = detail?.data && typeof detail.data === 'object' ? detail.data : detail;
+        if (Array.isArray(payload?.bookedSlots)) {
+          setBookedSlotsV2(payload.bookedSlots);
+        }
+      } catch {
+        // Keep current bookedSlots if a background refresh temporarily fails.
+      }
+    };
+    void syncBookedSlots();
+    return () => {
+      cancelled = true;
+    };
+  }, [bookedSlotsRefreshKey]);
 
   const handleSaveAvailability = async () => {
     if (!tutorProfileIdV2) {
@@ -525,6 +556,11 @@ export default function TutorDashboard() {
       cancelled = true;
       window.clearInterval(refreshInterval);
     };
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== 'schedule') return;
+    setBookedSlotsRefreshKey((current) => current + 1);
   }, [activeTab]);
 
   useEffect(() => {
@@ -748,6 +784,7 @@ export default function TutorDashboard() {
       const result = await readApiResponse(response);
       if (!response.ok) throw new Error(result.message || 'Không thể xử lý yêu cầu học');
       setEnrollments((current) => current.map((item) => item._id === enrollment._id ? { ...item, status } : item));
+      setBookedSlotsRefreshKey((current) => current + 1);
       setRequestMessage(status === 'active'
         ? `Đã nhận học viên ${enrollment.studentName}.`
         : `Đã từ chối yêu cầu của ${enrollment.studentName}.`);
