@@ -27,7 +27,7 @@ import StudentPayments from './features/enrollments/components/StudentPayments';
 import { useParams, useSearchParams } from 'react-router-dom';
 import TutorList from './pages/TutorList.jsx';
 import TutorProfile from './pages/TutorProfile.jsx';
-import { getTutors } from './api/tutorApi.js';
+import { getTutor, getTutors } from './api/tutorApi.js';
 import { avatarUrl } from './utils/avatarUrl.js';
 import ThemeSwitch from './components/ThemeSwitch';
 
@@ -96,10 +96,50 @@ const countWeeklySessions = (startDate: string, endDate: string, dayOfWeek: numb
 const countSessionsForDays = (start: string, end: string, days: number[]) =>
   days.reduce((total, day) => total + countWeeklySessions(start, end, day), 0);
 const formatVnd = (amount: number) => `${Math.round(amount).toLocaleString('vi-VN')} ₫`;
+const getShiftFromTime = (startTime: string): 'Sáng' | 'Chiều' | 'Tối' | '' => {
+  const [hourText] = String(startTime || '').split(':');
+  const hour = Number(hourText);
+  if (!Number.isFinite(hour)) return '';
+  if (hour < 12) return 'Sáng';
+  if (hour < 18) return 'Chiều';
+  return 'Tối';
+};
+const hasDateOverlap = (startA: string, endA: string, startB?: string, endB?: string) => {
+  if (startA && endB && startA > endB) return false;
+  if (startB && endA && startB > endA) return false;
+  return true;
+};
+const isTutorSlotBusy = (
+  tutor: any,
+  dayNum: number,
+  shift: string,
+  startDate: string,
+  endDate: string,
+): boolean => {
+  if (!tutor || !shift) return false;
+  const dayName = namesForModal[dayNum];
+  if (!dayName) return false;
+  const manualBusy: Array<{ day: string; shift: string }> = Array.isArray(tutor.busySlots) ? tutor.busySlots : [];
+  if (manualBusy.some((slot) => slot.day === dayName && slot.shift === shift)) return true;
+  const booked: Array<{
+    day: string;
+    shift: string;
+    startDate?: string;
+    endDate?: string;
+    ranges?: Array<{ startDate?: string; endDate?: string }>;
+  }> = Array.isArray(tutor.bookedSlots) ? tutor.bookedSlots : [];
+  const matchingBooked = booked.find((slot) => slot.day === dayName && slot.shift === shift);
+  if (!matchingBooked) return false;
+  const ranges = Array.isArray(matchingBooked.ranges) && matchingBooked.ranges.length
+    ? matchingBooked.ranges
+    : [{ startDate: matchingBooked.startDate, endDate: matchingBooked.endDate }];
+  return ranges.some((range) => hasDateOverlap(startDate, endDate, range.startDate, range.endDate));
+};
 
 type BookingSelectOption<T extends string | number> = {
   label: string;
   value: T;
+  disabled?: boolean;
 };
 
 function BookingSelect<T extends string | number>({
@@ -176,9 +216,13 @@ function BookingSelect<T extends string | number>({
               ref={(element) => { optionRefs.current[index] = element; }}
               type="button"
               role="option"
+              disabled={Boolean(option.disabled)}
               aria-selected={option.value === value}
+              aria-disabled={option.disabled || undefined}
               className={`booking-select-option${option.value === value ? ' selected' : ''}`}
+              style={option.disabled ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
               onClick={() => {
+                if (option.disabled) return;
                 onChange(option.value);
                 setIsOpen(false);
                 triggerRef.current?.focus();
@@ -571,6 +615,13 @@ export default function StudentDashboard() {
   const bookingDays = [Number(bookingDay), Number(bookingSecondDay)];
   const bookingScheduledSessionCount = countSessionsForDays(bookingStartDate, bookingEndDate, bookingDays);
   const bookingCourseTotal = bookingFeePerSession * bookingScheduledSessionCount;
+  const bookingShift = getShiftFromTime(bookingTime);
+  const bookingBusyDays = bookingTutor
+    ? bookingDays.filter((day) => isTutorSlotBusy(bookingTutor, day, bookingShift, bookingStartDate, bookingEndDate))
+    : [];
+  const bookingConflictWarning = bookingBusyDays.length > 0
+    ? `Gia sư đã bận vào ${bookingBusyDays.map((day) => `${namesForModal[day]} (${bookingShift})`).join(', ')}. Vui lòng chọn lịch khác.`
+    : '';
 
   const navigation = [
     { id: 'overview', label: 'Tổng quan', icon: LayoutDashboard },
@@ -809,16 +860,35 @@ export default function StudentDashboard() {
                       const [shiftName, d] = preferred;
                       setBookingTime(shiftToTime[shiftName] || '18:00');
                       setBookingDay(d[0]);
-                      setBookingSecondDay(d[1] ?? d[0]);
+                      setBookingSecondDay(d[1] ?? ((d[0] + 1) % 7));
                     }
                   }
                   const hourlyRateValue = Number(tutor.hourlyRate || tutor.fee || 0);
+                  const targetTutorId = String(tutor._id || tutor.id || '');
                   setBookingTutor({
                     ...tutor,
-                    _id: tutor._id || tutor.id,
+                    _id: targetTutorId,
                     hourlyRate: hourlyRateValue,
                     pricePerSession: Number(tutor.pricePerSession || 0) || Math.round((hourlyRateValue * 90) / 60),
                   });
+                  if (targetTutorId) {
+                    getTutor(targetTutorId)
+                      .then((fresh: any) => {
+                        const detail = fresh?.data && typeof fresh.data === 'object' ? fresh.data : fresh;
+                        if (!detail || typeof detail !== 'object') return;
+                        setBookingTutor((current: any) => (
+                          current && String(current._id || current.id) === targetTutorId
+                            ? {
+                                ...current,
+                                ...(Array.isArray(detail.busySlots) ? { busySlots: detail.busySlots } : {}),
+                                ...(Array.isArray(detail.bookedSlots) ? { bookedSlots: detail.bookedSlots } : {}),
+                                ...(Array.isArray(detail.availability) ? { availability: detail.availability } : {}),
+                              }
+                            : current
+                        ));
+                      })
+                      .catch(() => {});
+                  }
                 }}
               />
             ) : (
@@ -1013,13 +1083,21 @@ export default function StudentDashboard() {
                 <BookingSelect
                   label="Ngày học hàng tuần"
                   value={bookingDay}
-                  options={['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ Nhật'].map((day,index)=>({ label: day, value: (index+1)%7 }))}
+                  options={['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ Nhật'].map((day,index)=>{
+                    const value = (index+1)%7;
+                    const busy = isTutorSlotBusy(bookingTutor, value, bookingShift, bookingStartDate, bookingEndDate);
+                    return { label: busy ? `${day} — Gia sư đã bận` : day, value, disabled: busy };
+                  })}
                   onChange={(day) => { setBookingDay(day); if (day === bookingSecondDay) setBookingSecondDay((day + 1) % 7); }}
                 />
                 <BookingSelect
                   label="Buổi thứ hai trong tuần"
                   value={bookingSecondDay}
-                  options={['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ Nhật'].map((day,index)=>({ label: day, value: (index+1)%7 })).filter((day)=>day.value!==bookingDay)}
+                  options={['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ Nhật'].map((day,index)=>{
+                    const value = (index+1)%7;
+                    const busy = isTutorSlotBusy(bookingTutor, value, bookingShift, bookingStartDate, bookingEndDate);
+                    return { label: busy ? `${day} — Gia sư đã bận` : day, value, disabled: busy };
+                  }).filter((day)=>day.value!==bookingDay)}
                   onChange={setBookingSecondDay}
                 />
               </div>
@@ -1028,7 +1106,11 @@ export default function StudentDashboard() {
                 <BookingSelect
                   label="Giờ bắt đầu"
                   value={bookingTime}
-                  options={['08:00','10:00','14:00','18:00','20:00'].map((time)=>({ label: time, value: time }))}
+                  options={['08:00','10:00','14:00','18:00','20:00'].map((time)=>{
+                    const shift = getShiftFromTime(time);
+                    const busy = bookingDays.some((day) => isTutorSlotBusy(bookingTutor, day, shift, bookingStartDate, bookingEndDate));
+                    return { label: busy ? `${time} — Gia sư đã bận` : time, value: time };
+                  })}
                   onChange={setBookingTime}
                 />
               </div>
@@ -1048,8 +1130,9 @@ export default function StudentDashboard() {
             {bookingFeePerSession <= 0 && <p className="booking-modal-message" role="status">Trung tâm chưa thiết lập học phí cho khóa này.</p>}
             {bookingEndDate && bookingScheduledSessionCount === 0 && <p className="booking-modal-message" role="status">Khoảng thời gian đã chọn không có buổi học theo các ngày trong tuần.</p>}
             {bookingScheduledSessionCount > 500 && <p className="booking-modal-message" role="status">Khóa học không thể vượt quá 500 buổi.</p>}
+            {bookingConflictWarning && <p className="booking-modal-message" role="alert">{bookingConflictWarning}</p>}
             {bookingMessage&&<p className="booking-modal-message" role="status">{bookingMessage}</p>}
-            <footer className="booking-modal-footer"><button className="booking-cancel-button" onClick={()=>setBookingTutor(null)}>Hủy</button><button className="booking-confirm-button" onClick={saveEnrollment} disabled={bookingFeePerSession <= 0 || !bookingEndDate || bookingScheduledSessionCount <= 0 || bookingScheduledSessionCount > 500}><Save size={17}/> Xác nhận đăng ký</button></footer>
+            <footer className="booking-modal-footer"><button className="booking-cancel-button" onClick={()=>setBookingTutor(null)}>Hủy</button><button className="booking-confirm-button" onClick={saveEnrollment} disabled={bookingFeePerSession <= 0 || !bookingEndDate || bookingScheduledSessionCount <= 0 || bookingScheduledSessionCount > 500 || bookingBusyDays.length > 0}><Save size={17}/> Xác nhận đăng ký</button></footer>
           </section>
         </div>
       )}
