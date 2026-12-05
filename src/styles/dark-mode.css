@@ -1051,9 +1051,9 @@ html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell:hover:not(
 }
 
 html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell.selected {
-  background: rgba(52, 211, 153, 0.18);
-  border-color: #34d399;
-  color: #6ee7b7;
+  background: rgba(56, 189, 248, 0.18);
+  border-color: var(--accent);
+  color: #bae6fd;
 }
 
 html[data-theme="dark"] .tutor-availability-theme-blue .schedule-cell.booked {

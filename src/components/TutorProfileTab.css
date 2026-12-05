@@ -401,15 +401,18 @@
   color: #1470b0;
 }
 
-.tutor-availability-theme-blue .schedule-cell.selected,
+.tutor-availability-theme-blue .schedule-cell.selected {
+  border-color: #1683cb;
+  background: #e8f6ff;
+  color: #0f5f96;
+  font-weight: 800;
+}
+
 .tutor-availability-theme-blue .schedule-cell.booked {
   border-color: #34d399;
   background: #ecfdf5;
   color: #047857;
   font-weight: 800;
-}
-
-.tutor-availability-theme-blue .schedule-cell.booked {
   cursor: not-allowed;
 }
 
