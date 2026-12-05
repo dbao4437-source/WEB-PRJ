@@ -19,7 +19,7 @@ export default function TuitionPayment() {
   const [enrollment, setEnrollment] = useState<PaymentEnrollment | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const paymentUrl = `http://localhost:5000/api/auth/enrollments/${enrollmentId}`;
+  const paymentUrl = `https://web-prj-2eg8.onrender.com/api/auth/enrollments/${enrollmentId}`;
 
   const loadPayment = useCallback(async (signal: AbortSignal, showError: boolean) => {
     const token = localStorage.getItem('token');

@@ -3,7 +3,7 @@ import { Check, ImageUp, QrCode, ReceiptText, RefreshCw, Wallet } from 'lucide-r
 import type { AdminEnrollment } from '../../../AdminDashboard';
 import '../enrollments.css';
 
-const tuitionApi = 'http://localhost:5000/api/auth/admin';
+const tuitionApi = 'https://web-prj-2eg8.onrender.com/api/auth/admin';
 const qrEndpoint = '/tuition/qr';
 const formatVnd = (amount = 0) => `${amount.toLocaleString('vi-VN')} ₫`;
 const formatDate = (value: string) => new Date(value).toLocaleString('vi-VN');

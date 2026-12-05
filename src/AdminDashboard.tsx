@@ -237,7 +237,7 @@ export default function AdminDashboard() {
     setError("");
     try {
       const response = await fetch(
-        "http://localhost:5000/api/auth/admin/dashboard",
+        "https://web-prj-2eg8.onrender.com/api/auth/admin/dashboard",
         { headers: { Authorization: `Bearer ${token}` } },
       );
       const result = await response.json();
@@ -282,7 +282,7 @@ export default function AdminDashboard() {
       setActivityError("");
       try {
         const response = await fetch(
-          `http://localhost:5000/api/auth/admin/audit-logs?search=${encodeURIComponent(searchTerm)}`,
+          `https://web-prj-2eg8.onrender.com/api/auth/admin/audit-logs?search=${encodeURIComponent(searchTerm)}`,
           {
             headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
             signal: controller.signal,
@@ -402,7 +402,7 @@ export default function AdminDashboard() {
     setError("");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/admin/status/${user._id}`,
+        `https://web-prj-2eg8.onrender.com/api/auth/admin/status/${user._id}`,
         {
           method: "PUT",
           headers: {
@@ -434,7 +434,7 @@ export default function AdminDashboard() {
     setError("");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/admin/students/${enrollment.studentId}/enrollments/${enrollment._id}/meeting-link`,
+        `https://web-prj-2eg8.onrender.com/api/auth/admin/students/${enrollment.studentId}/enrollments/${enrollment._id}/meeting-link`,
         {
           method: "PUT",
           headers: {
@@ -480,7 +480,7 @@ export default function AdminDashboard() {
     setError("");
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/admin/students/${enrollment.studentId}/enrollments/${enrollment._id}/status`,
+        `https://web-prj-2eg8.onrender.com/api/auth/admin/students/${enrollment.studentId}/enrollments/${enrollment._id}/status`,
         {
           method: "PUT",
           headers: {
@@ -514,7 +514,7 @@ export default function AdminDashboard() {
 
   const stats = data?.stats;
   const saveTutorCourseSettings = async (id: string, settings: Pick<AdminTutor, "pricePerSession">) => {
-    const response = await fetch(`http://localhost:5000/api/auth/admin/tutors/${id}/course-settings`, {
+    const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/admin/tutors/${id}/course-settings`, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${localStorage.getItem("token")}`,

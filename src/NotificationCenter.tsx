@@ -16,7 +16,7 @@ type AppNotification = {
   readAt: string | null;
 };
 
-const apiBase = "http://localhost:5000/api/notifications";
+const apiBase = "https://web-prj-2eg8.onrender.com/api/notifications";
 
 const base64UrlToBytes = (value: string) => {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);

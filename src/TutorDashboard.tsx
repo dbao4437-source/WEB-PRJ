@@ -465,7 +465,7 @@ export default function TutorDashboard() {
       }
 
       try {
-        const response = await fetch('http://localhost:5000/api/auth/tutor/dashboard', {
+        const response = await fetch('https://web-prj-2eg8.onrender.com/api/auth/tutor/dashboard', {
           headers: { Authorization: `Bearer ${token}` },
           signal: controller.signal,
         });
@@ -505,7 +505,7 @@ export default function TutorDashboard() {
       const token = localStorage.getItem('token');
       if (!token) return;
       try {
-        const response = await fetch('http://localhost:5000/api/auth/tutor/dashboard', {
+        const response = await fetch('https://web-prj-2eg8.onrender.com/api/auth/tutor/dashboard', {
           headers: { Authorization: `Bearer ${token}` },
         });
         const result = await readApiResponse(response);
@@ -619,7 +619,7 @@ export default function TutorDashboard() {
     setIsProfileSaved(false);
     setProfileError('');
     try {
-      const response = await fetch('http://localhost:5000/api/auth/profile', {
+      const response = await fetch('https://web-prj-2eg8.onrender.com/api/auth/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -669,7 +669,7 @@ export default function TutorDashboard() {
         reader.onerror = () => reject(new Error('Không đọc được tệp đã chọn.'));
         reader.readAsDataURL(file);
       });
-      const response = await fetch(`http://localhost:5000/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}/materials`, {
+      const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}/materials`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -703,7 +703,7 @@ export default function TutorDashboard() {
 
   const handleDownloadClassMaterial = async (enrollment: TutorEnrollment, material: ClassMaterial) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/auth/students/${enrollment.studentId}/enrollments/${enrollment._id}/materials/${material._id}`, {
+      const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/students/${enrollment.studentId}/enrollments/${enrollment._id}/materials/${material._id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
       if (!response.ok) {
@@ -735,7 +735,7 @@ export default function TutorDashboard() {
     setRequestError('');
     setRequestMessage('');
     try {
-      const response = await fetch(`http://localhost:5000/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}`, {
+      const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -764,7 +764,7 @@ export default function TutorDashboard() {
     setReportMessage('');
     try {
       const response = await fetch(
-        `http://localhost:5000/api/auth/tutor/students/${reportEnrollment.studentId}/enrollments/${reportEnrollment._id}/sessions/${reportDate}/complete`,
+        `https://web-prj-2eg8.onrender.com/api/auth/tutor/students/${reportEnrollment.studentId}/enrollments/${reportEnrollment._id}/sessions/${reportDate}/complete`,
         {
           method: 'PUT',
           headers: {
@@ -846,7 +846,7 @@ export default function TutorDashboard() {
     try {
       const { enrollment, lessonDate } = selectedScheduleLesson;
       const response = await fetch(
-        `http://localhost:5000/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}/sessions/${lessonDate}/cancellation-requests`,
+        `https://web-prj-2eg8.onrender.com/api/auth/tutor/students/${enrollment.studentId}/enrollments/${enrollment._id}/sessions/${lessonDate}/cancellation-requests`,
         {
           method: 'POST',
           headers: {

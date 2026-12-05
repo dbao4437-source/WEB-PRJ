@@ -29,7 +29,7 @@ Tài liệu mô tả kiến trúc, API, schema dữ liệu, luồng hoạt độ
 
 ## 2. Danh sách API
 
-Base URL frontend gọi qua Vite proxy `/api` (mặc định chuyển về `http://localhost:5000/api`).
+Base URL frontend gọi qua Vite proxy `/api` (mặc định chuyển về `https://web-prj-2eg8.onrender.com/api`).
 
 | Method | Đường dẫn | Quyền truy cập | Tham số / Body | Mã trả về |
 |---|---|---|---|---|
@@ -83,7 +83,7 @@ React UI (TutorList / TutorProfile / TutorProfileTab / AvailabilityGrid)
   │
   ├──► API Client (src/api/tutorApi.js → src/api/client.js: gắn Bearer JWT, FormData, bắt 401)
   │
-  ▼ (Vite proxy /api & /uploads → http://localhost:5000)
+  ▼ (Vite proxy /api & /uploads → https://web-prj-2eg8.onrender.com)
 Express App (backend/server.js)
   ├── /uploads/class-materials ─► 404 (chặn truy cập trực tiếp tài liệu lớp)
   ├── /uploads ─► express.static(backend/uploads)

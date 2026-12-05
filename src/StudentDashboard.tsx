@@ -339,7 +339,7 @@ export default function StudentDashboard() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch('http://localhost:5000/api/overview')
+    fetch('https://web-prj-2eg8.onrender.com/api/overview')
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok) throw new Error('Không thể tải trang tổng quan.');
@@ -370,7 +370,7 @@ export default function StudentDashboard() {
       return;
     }
     try {
-      const response = await fetch('http://localhost:5000/api/auth/enrollments', {
+      const response = await fetch('https://web-prj-2eg8.onrender.com/api/auth/enrollments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` },
         body: JSON.stringify({
@@ -397,7 +397,7 @@ export default function StudentDashboard() {
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) return;
-    fetch('http://localhost:5000/api/auth/profile', { headers: { Authorization: `Bearer ${token}` } })
+    fetch('https://web-prj-2eg8.onrender.com/api/auth/profile', { headers: { Authorization: `Bearer ${token}` } })
       .then(async (response) => {
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || 'Unable to load student profile');
@@ -415,7 +415,7 @@ export default function StudentDashboard() {
       const token = localStorage.getItem('token');
       if (!token) return;
       try {
-        const response = await fetch('http://localhost:5000/api/auth/profile', {
+        const response = await fetch('https://web-prj-2eg8.onrender.com/api/auth/profile', {
           headers: { Authorization: `Bearer ${token}` },
         });
         const result = await response.json();
@@ -443,7 +443,7 @@ export default function StudentDashboard() {
     setDownloadingMaterialId(material._id);
     setMaterialDownloadError('');
     try {
-      const response = await fetch(`http://localhost:5000/api/auth/students/${localStorage.getItem('userId')}/enrollments/${enrollment._id}/materials/${material._id}`, {
+      const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/students/${localStorage.getItem('userId')}/enrollments/${enrollment._id}/materials/${material._id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('token')}` },
       });
       if (!response.ok) {
@@ -489,7 +489,7 @@ export default function StudentDashboard() {
     e.preventDefault();
 
     try {
-      const response = await fetch('http://localhost:5000/api/auth/profile', {
+      const response = await fetch('https://web-prj-2eg8.onrender.com/api/auth/profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -522,7 +522,7 @@ export default function StudentDashboard() {
       try {
         const query = new URLSearchParams({ keyword: searchTerm });
         if (selectedSubject !== '__all__') query.set('subject', selectedSubject);
-        const response = await fetch(`http://localhost:5000/api/auth/tutors?${query}`, { signal: controller.signal });
+        const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/tutors?${query}`, { signal: controller.signal });
         const data = await response.json();
         if (!response.ok || !Array.isArray(data)) throw new Error('Không thể tải danh sách gia sư.');
         setTutors(data);

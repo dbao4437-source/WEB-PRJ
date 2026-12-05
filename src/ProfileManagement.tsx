@@ -23,8 +23,8 @@ export default function ProfileManagement() {
       }
       try {
         const endpoint = role === "admin"
-          ? "http://localhost:5000/api/auth/admin/dashboard"
-          : "http://localhost:5000/api/auth/profile";
+          ? "https://web-prj-2eg8.onrender.com/api/auth/admin/dashboard"
+          : "https://web-prj-2eg8.onrender.com/api/auth/profile";
         const response = await fetch(endpoint, { headers: { Authorization: `Bearer ${token}` } });
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || "Could not load data.");
@@ -55,7 +55,7 @@ export default function ProfileManagement() {
     setError("");
     setFeedback("");
     try {
-      const response = await fetch("http://localhost:5000/api/auth/profile", {
+      const response = await fetch("https://web-prj-2eg8.onrender.com/api/auth/profile", {
         method: "PUT",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
         body: JSON.stringify({
@@ -79,7 +79,7 @@ export default function ProfileManagement() {
     setError("");
     setFeedback("");
     try {
-      const response = await fetch(`http://localhost:5000/api/auth/admin/${userId}`, {
+      const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/admin/${userId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
