@@ -448,7 +448,7 @@ exports.updateAvailability = async (req, res, next) => {
       }
     }
 
-    const bookedSlots = await tutorService.getBookedSlotsForTutor(tutor._id);
+    const bookedSlots = await tutorService.getBookedSlotsForTutor(tutor._id, tutor.userId);
     const bookedKeys = new Set(bookedSlots.map((slot) => `${slot.day}|${slot.shift}`));
 
     let rawBusy = req.body?.busySlots;

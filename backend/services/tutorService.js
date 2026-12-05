@@ -1,9 +1,13 @@
 const mongoose = require('mongoose');
 const Tutor = require('../models/Tutor');
-const User = require('../models/User');
 const { resolveTutorAvatar } = require('../data/tutorAvatars');
+const {
+  DAY_NAMES: dayNames,
+  getShiftFromStartTime,
+  getTutorBookedSlots,
+  getTutorOccupiedSlots,
+} = require('../features/enrollments/services/scheduleConflictService');
 
-const dayNames = ['Chủ Nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
 const ALL_DAYS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật'];
 const ALL_SHIFTS = ['Sáng', 'Chiều', 'Tối'];
 
@@ -21,53 +25,8 @@ function computeFreeAvailability(busySlots = [], bookedSlots = []) {
   return free;
 }
 
-const getShiftFromStartTime = (startTime = '') => {
-  const [hourText] = String(startTime).split(':');
-  const hour = Number(hourText);
-  if (!Number.isFinite(hour)) return '';
-  if (hour < 12) return 'Sáng';
-  if (hour < 18) return 'Chiều';
-  return 'Tối';
-};
-
-async function getBookedSlotsForTutor(tutorId, tutorUserId = null) {
-  const candidateIds = [tutorId, tutorUserId]
-    .filter((id) => id && mongoose.isValidObjectId(id))
-    .map((id) => new mongoose.Types.ObjectId(String(id)));
-  if (!candidateIds.length) return [];
-  const idSet = new Set(candidateIds.map((id) => String(id)));
-  const students = await User.find({
-    role: 'student',
-    'enrollments.tutorId': { $in: candidateIds },
-  }).select('fullName enrollments').lean();
-
-  const seen = new Set();
-  const slots = [];
-  for (const student of students) {
-    for (const enrollment of student.enrollments || []) {
-      if (!idSet.has(String(enrollment.tutorId)) || enrollment.status !== 'active') continue;
-      const shift = getShiftFromStartTime(enrollment.startTime);
-      if (!shift) continue;
-      const days = enrollment.daysOfWeek?.length
-        ? enrollment.daysOfWeek
-        : [enrollment.dayOfWeek];
-      for (const dayIdx of days) {
-        if (!Number.isInteger(dayIdx) || dayIdx < 0 || dayIdx > 6) continue;
-        const day = dayNames[dayIdx];
-        const key = `${day}|${shift}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        slots.push({
-          day,
-          shift,
-          studentName: student.fullName || '',
-          subject: enrollment.subject || '',
-          startTime: enrollment.startTime || '',
-        });
-      }
-    }
-  }
-  return slots;
+async function getBookedSlotsForTutor(tutorId, tutorUserId = null, options = {}) {
+  return getTutorBookedSlots({ tutorId, tutorUserId, now: options.now });
 }
 
 const oldDayIndex = (day) => Math.max(0, dayNames.indexOf(day));
@@ -264,10 +223,17 @@ async function findTutorById(id, { includePrivate = false, includeLoginEmail = f
   const tutor = await query.lean();
   const dto = tutorDTO(tutor, { includePrivate });
   if (!dto) return null;
-  const bookedSlots = await getBookedSlotsForTutor(tutor._id, tutor.userId?._id || tutor.userId);
-  const busySlots = Array.isArray(tutor.busySlots) ? tutor.busySlots : [];
+  const { busySlots, bookedSlots, occupiedSlots } = await getTutorOccupiedSlots({
+    tutorId: tutor._id,
+    tutorUserId: tutor.userId?._id || tutor.userId,
+    tutor: {
+      ...tutor,
+      busySlots: Array.isArray(tutor.busySlots) ? tutor.busySlots : [],
+    },
+  });
   dto.busySlots = busySlots;
   dto.bookedSlots = bookedSlots;
+  dto.occupiedSlots = occupiedSlots;
   dto.availability = computeFreeAvailability(busySlots, bookedSlots);
   return dto;
 }
