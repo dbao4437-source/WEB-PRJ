@@ -1,18 +1,27 @@
-# Bỏ qua thư mục thư viện (rất nặng, có thể cài lại bằng lệnh)
+# Dependencies
 node_modules/
+backend/node_modules/
 venv/
 __pycache__/
 vendor/
 
-# Bỏ qua file chứa mật khẩu, cấu hình bảo mật
+# Environment & secrets
 .env
 .env.local
 .env.production
-
-# Bỏ qua file hệ thống
-.DS_Store
-Thumbs.dbnode_modules/
-backend/node_modules/
-.env
 backend/.env
+backend/.env.local
+backend/.env.production
+
+# Build output
 dist/
+
+# Uploaded files (keep placeholder .gitignore)
+backend/uploads/*
+!backend/uploads/class-materials/
+backend/uploads/class-materials/*
+!backend/uploads/class-materials/.gitignore
+
+# OS files
+.DS_Store
+Thumbs.db
