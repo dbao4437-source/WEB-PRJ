@@ -718,6 +718,7 @@ html[data-theme="dark"] .tutor-profile-page {
 
 html[data-theme="dark"] .tutor-profile-page .profile-header-card,
 html[data-theme="dark"] .tutor-profile-page .profile-panel,
+html[data-theme="dark"] .tutor-profile-page .profile-identity,
 html[data-theme="dark"] .tutor-profile-page .tc-empty {
   background: var(--bg-card);
   border-color: var(--border);
@@ -732,9 +733,26 @@ html[data-theme="dark"] .tutor-profile-page .profile-cover {
     linear-gradient(118deg, #172540 0%, #1e293b 50%, #0f172a 100%);
 }
 
+html[data-theme="dark"] .tutor-profile-page .profile-cover span,
+html[data-theme="dark"] .tutor-profile-page .profile-identity-text p strong,
+html[data-theme="dark"] .tutor-profile-page .profile-review-head span {
+  color: var(--accent-gold);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-avatar {
+  border-color: var(--bg-card);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-avatar-fallback {
+  background: var(--bg-elevated);
+  color: var(--accent-gold);
+}
+
 html[data-theme="dark"] .tutor-profile-page h1,
 html[data-theme="dark"] .tutor-profile-page h2,
 html[data-theme="dark"] .tutor-profile-page h3,
+html[data-theme="dark"] .tutor-profile-page .profile-info-item strong,
+html[data-theme="dark"] .tutor-profile-page .profile-rating-score,
 html[data-theme="dark"] .tutor-profile-page .profile-review-head strong,
 html[data-theme="dark"] .tutor-profile-page .profile-stats article strong {
   color: var(--text-primary);
@@ -742,23 +760,47 @@ html[data-theme="dark"] .tutor-profile-page .profile-stats article strong {
 
 html[data-theme="dark"] .tutor-profile-page .profile-subtitle,
 html[data-theme="dark"] .tutor-profile-page .profile-meta,
+html[data-theme="dark"] .tutor-profile-page .profile-identity-text p,
+html[data-theme="dark"] .tutor-profile-page .profile-rating-meta > span,
 html[data-theme="dark"] .tutor-profile-page .profile-content-section > p,
 html[data-theme="dark"] .tutor-profile-page .profile-achievements,
 html[data-theme="dark"] .tutor-profile-page .profile-content-section .profile-note,
-html[data-theme="dark"] .tutor-profile-page .profile-stats article span {
+html[data-theme="dark"] .tutor-profile-page .profile-stats article span,
+html[data-theme="dark"] .tutor-profile-page .profile-reviews article p {
   color: var(--text-secondary);
 }
 
-html[data-theme="dark"] .tutor-profile-page .profile-stats article,
-html[data-theme="dark"] .tutor-profile-page .profile-schedule span,
 html[data-theme="dark"] .tutor-profile-page .profile-info-item {
+  background: transparent;
+  border-bottom-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-info-item span,
+html[data-theme="dark"] .tutor-profile-page .profile-identity-text p i,
+html[data-theme="dark"] .tutor-profile-page .profile-review-head i {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .tutor-profile-page .profile-rating-summary,
+html[data-theme="dark"] .tutor-profile-page .profile-stats article,
+html[data-theme="dark"] .tutor-profile-page .profile-schedule span {
   background: var(--bg-elevated);
   border-color: var(--border-strong);
   color: var(--text-primary);
 }
 
+html[data-theme="dark"] .tutor-profile-page .profile-rating-stars {
+  color: var(--border-strong);
+}
+
 html[data-theme="dark"] .tutor-profile-page .profile-reviews article {
   border-top-color: var(--border);
+}
+
+html[data-theme="dark"] .tutor-profile-page .tc-notice.error {
+  background: rgba(159, 18, 57, 0.22);
+  border-color: rgba(244, 63, 94, 0.45);
+  color: #fda4af;
 }
 
 /* Tutor Dashboard, Requests, Classes, History & Modals */
