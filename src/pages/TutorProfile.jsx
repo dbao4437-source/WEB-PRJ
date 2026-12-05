@@ -25,6 +25,11 @@ export default function TutorProfile({ tutorIdProp = '', onBook } = {}) {
   const [missing, setMissing] = useState(false);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [id, tutor?.avatar]);
 
   useEffect(() => {
     if (!id) {
@@ -106,8 +111,13 @@ export default function TutorProfile({ tutorIdProp = '', onBook } = {}) {
         <div className="profile-cover"><span>TRI THỨC · TẬN TÂM · TIẾN BỘ</span></div>
         <div className="profile-identity">
           <div className="profile-identity-left">
-            {tutor.avatar ? (
-              <img className="profile-avatar" src={avatarUrl(tutor.avatar)} alt={`Ảnh đại diện gia sư ${tutor.name}`} />
+            {tutor.avatar && !imgError ? (
+              <img
+                className="profile-avatar"
+                src={avatarUrl(tutor.avatar)}
+                alt={`Ảnh đại diện gia sư ${tutor.name}`}
+                onError={() => setImgError(true)}
+              />
             ) : (
               <span className="profile-avatar profile-avatar-fallback" aria-hidden="true">{tutor.name?.charAt(0) || '?'}</span>
             )}

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Briefcase, CalendarDays, MapPin, Star } from 'lucide-react';
 import { avatarUrl } from '../utils/avatarUrl.js';
@@ -12,6 +13,12 @@ const SHORT_LEVEL_LABELS = {
 };
 
 export default function TutorCard({ tutor }) {
+  const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [tutor.avatar]);
+
   const subjects = tutor.subjects || [];
   const visibleSubjects = subjects.slice(0, 2);
   const extraSubjectsCount = Math.max(0, subjects.length - 2);
@@ -35,8 +42,13 @@ export default function TutorCard({ tutor }) {
   return (
     <article className="tc-tutor-card">
       <div className="tc-card-head">
-        {tutor.avatar ? (
-          <img className="tc-card-avatar" src={avatarUrl(tutor.avatar)} alt={tutor.name} />
+        {tutor.avatar && !imgError ? (
+          <img
+            className="tc-card-avatar"
+            src={avatarUrl(tutor.avatar)}
+            alt={tutor.name}
+            onError={() => setImgError(true)}
+          />
         ) : (
           <span className="tc-card-avatar-fallback" aria-hidden="true">{tutor.name?.charAt(0) || '?'}</span>
         )}
