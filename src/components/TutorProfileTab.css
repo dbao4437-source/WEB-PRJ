@@ -1,0 +1,488 @@
+.tutor-profile-theme-blue .tutor-profile-cover {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 22px;
+}
+
+.tutor-profile-theme-blue .tutor-profile-cover .tutor-profile-kicker {
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.14em;
+  font-size: 10px;
+}
+
+.tutor-profile-theme-blue .tutor-profile-completion {
+  width: min(210px, 28%);
+}
+
+.tutor-profile-theme-blue .tutor-profile-completion-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tutor-profile-theme-blue .tutor-profile-completion-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #edf2f7;
+}
+
+.tutor-profile-theme-blue .shared-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tutor-profile-theme-blue .shared-label {
+  display: block;
+  color: #596a81;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.tutor-profile-theme-blue .shared-input {
+  width: 100%;
+  min-height: 37px;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid #e0e7f0;
+  border-radius: 9px;
+  color: #34445c;
+  background: #fbfcfe;
+  font-size: 12px;
+  font: inherit;
+}
+
+.tutor-profile-theme-blue .shared-input:focus {
+  outline: 0;
+  border-color: #64b7e9;
+  box-shadow: 0 0 0 3px rgba(48, 166, 225, 0.14);
+}
+
+.tutor-profile-theme-blue .shared-hint {
+  color: #6b7d93;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.tutor-profile-theme-blue .field-error {
+  display: block;
+  color: #b42318;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.tutor-profile-theme-blue .chip-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 195px;
+  overflow: auto;
+  padding: 2px;
+}
+
+.tutor-profile-theme-blue .choice-chip {
+  padding: 7px 9px;
+  border: 1px solid #dbe6f2;
+  border-radius: 8px;
+  background: #fff;
+  color: #4f6078;
+  font-size: 12px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.tutor-profile-theme-blue .choice-chip:hover {
+  border-color: #79c4f0;
+}
+
+.tutor-profile-theme-blue .choice-chip:focus-visible {
+  outline: 2px solid #2596ea;
+  outline-offset: 1px;
+}
+
+.tutor-profile-theme-blue .choice-chip.selected {
+  border-color: #1683cb;
+  background: #e8f6ff;
+  color: #0f5f96;
+  font-weight: 750;
+}
+
+.tutor-profile-theme-blue .custom-chip b {
+  margin-left: 4px;
+}
+
+.tutor-profile-theme-blue .custom-chip-input {
+  margin-top: 5px;
+}
+
+.tutor-profile-theme-blue .image-uploader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tutor-profile-theme-blue .image-preview {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #cfe5f7;
+  border-radius: 14px;
+  background: #eaf6ff;
+  color: #1583cc;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.tutor-profile-theme-blue .image-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tutor-profile-theme-blue .image-upload-controls {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.tutor-profile-theme-blue .image-upload-controls small {
+  flex-basis: 100%;
+  color: #6b7d93;
+  font-size: 11px;
+}
+
+.tutor-profile-theme-blue .shared-file-button,
+.tutor-profile-theme-blue .shared-remove-button {
+  position: relative;
+  padding: 8px 10px;
+  border: 1px solid #b5e0fa;
+  border-radius: 8px;
+  background: #eef8ff;
+  color: #1271b5;
+  font-size: 11px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.tutor-profile-theme-blue .shared-file-button:hover {
+  background: #dff2ff;
+}
+
+.tutor-profile-theme-blue .shared-file-button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.tutor-profile-theme-blue .shared-remove-button {
+  border-color: #f0cccc;
+  background: #fff6f4;
+  color: #a8402d;
+}
+
+.tutor-profile-theme-blue .money-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1px solid #e0e7f0;
+  border-radius: 9px;
+  background: #fbfcfe;
+}
+
+.tutor-profile-theme-blue .money-input-wrap input {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+.tutor-profile-theme-blue .money-input-wrap > span {
+  padding: 0 10px;
+  color: #596a81;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.tutor-profile-theme-blue .money-input-wrap.disabled {
+  background: #f4f6f9;
+}
+
+.tutor-profile-theme-blue .school-picker {
+  position: relative;
+}
+
+.tutor-profile-theme-blue .school-options {
+  position: absolute;
+  z-index: 30;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 290px;
+  overflow: auto;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #cfe3f4;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(23, 55, 88, 0.14);
+}
+
+.tutor-profile-theme-blue .school-options > b {
+  display: block;
+  padding: 7px;
+  color: #1678ba;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.tutor-profile-theme-blue .school-options button {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: #fff;
+  text-align: left;
+  color: #2c3e55;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tutor-profile-theme-blue .school-options button:hover,
+.tutor-profile-theme-blue .school-options button[aria-selected='true'] {
+  background: #eff8ff;
+}
+
+.tutor-profile-theme-blue .school-options .school-other {
+  margin-top: 5px;
+  border-top: 1px solid #e4edf5;
+  color: #157ac0;
+  font-weight: 750;
+}
+
+.tutor-profile-theme-blue .school-no-results {
+  display: block;
+  padding: 10px;
+  color: #6b7d93;
+  font-size: 12px;
+}
+
+.tutor-profile-theme-blue .school-custom-reset {
+  margin-top: 4px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: #157ac0;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tutor-profile-theme-blue .custom-school-input {
+  margin-top: 2px;
+}
+
+.tutor-profile-theme-blue .tutor-profile-submit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tutor-profile-theme-blue .tutor-save-profile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tutor-profile-theme-blue .account-password-note {
+  margin: 0;
+  color: #6b7d93;
+  font-size: 12px;
+}
+
+/* Lịch rảnh trong dashboard gia sư */
+.tutor-availability-card {
+  display: grid;
+  gap: 14px;
+}
+
+.tutor-availability-card .tutor-section-heading p {
+  margin: 4px 0 0;
+  color: #7d8da3;
+  font-size: 12px;
+}
+
+.tutor-availability-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tutor-availability-legend span {
+  padding: 5px 10px;
+  border-radius: 99px;
+  border: 1px solid #e1e9f2;
+}
+
+.tutor-availability-legend .legend-free {
+  background: #e8f6ff;
+  border-color: #1683cb;
+  color: #0f5f96;
+}
+
+.tutor-availability-legend .legend-booked {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #047857;
+}
+
+.tutor-availability-legend .legend-empty {
+  background: #f8fafc;
+  color: #8290a5;
+}
+
+.schedule-grid-wrap {
+  overflow-x: auto;
+}
+
+.schedule-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.schedule-grid th,
+.schedule-grid td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e6eef6;
+}
+
+.schedule-grid th:first-child {
+  min-width: 110px;
+}
+
+.tutor-availability-theme-blue .schedule-grid thead {
+  background: #f2f8fd;
+  color: #46607e;
+  font-size: 11px;
+}
+
+.tutor-availability-theme-blue .schedule-cell {
+  width: 100%;
+  min-width: 86px;
+  padding: 10px;
+  border: 1px solid #dbe6f2;
+  border-radius: 8px;
+  background: #fff;
+  color: #7f8fa4;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.tutor-availability-theme-blue .schedule-cell:hover:not(:disabled) {
+  border-color: #64b7e9;
+  color: #1470b0;
+}
+
+.tutor-availability-theme-blue .schedule-cell.selected,
+.tutor-availability-theme-blue .schedule-cell.booked {
+  border-color: #34d399;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 800;
+}
+
+.tutor-availability-theme-blue .schedule-cell.booked {
+  cursor: not-allowed;
+}
+
+.tutor-availability-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Modal xác nhận rời tab chưa lưu */
+.role-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: rgba(15, 23, 42, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.role-modal.confirm-modal {
+  width: min(100%, 420px);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #dbe6f2;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+}
+
+.role-modal.confirm-modal h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: #1e293b;
+}
+
+.role-modal.confirm-modal > p {
+  margin: 0;
+  color: #475569;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.role-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.role-modal-actions > * {
+  width: auto;
+  min-width: 100px;
+}
+
+.confirm-danger-button {
+  min-width: 100px;
+  padding: 10px 14px;
+  border: 1px solid #c24132;
+  border-radius: 8px;
+  background: #b9382b;
+  color: #fff;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.confirm-danger-button:hover:not(:disabled) {
+  background: #982d22;
+}
+
+@media (max-width: 640px) {
+  .tutor-profile-theme-blue .tutor-profile-completion {
+    width: 100%;
+    margin: 0;
+  }
+}

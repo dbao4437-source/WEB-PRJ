@@ -1,0 +1,159 @@
+.tutor-schedule-page {
+  display: grid;
+  gap: 18px;
+  color: #3d2b0f;
+}
+
+.tutor-schedule-page .tutor-schedule-panel {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #f3e4b5;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px rgba(113, 63, 18, 0.05);
+}
+
+.tutor-schedule-page .tutor-schedule-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tutor-schedule-page .tutor-schedule-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #4a3510;
+}
+
+.tutor-schedule-page .tutor-schedule-back {
+  color: #854d0e;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tutor-schedule-page .tutor-schedule-back:hover {
+  text-decoration: underline;
+}
+
+.tutor-schedule-page .tutor-availability-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tutor-schedule-page .tutor-availability-legend span {
+  padding: 5px 10px;
+  border-radius: 99px;
+  border: 1px solid #e9ddbc;
+}
+
+.tutor-schedule-page .tutor-availability-legend .legend-free {
+  background: #fef9c3;
+  border-color: #eab308;
+  color: #854d0e;
+}
+
+.tutor-schedule-page .tutor-availability-legend .legend-booked {
+  background: #ecfdf5;
+  border-color: #34d399;
+  color: #047857;
+}
+
+.tutor-schedule-page .tutor-availability-legend .legend-empty {
+  background: #fffbeb;
+  color: #713f12;
+}
+
+.tutor-schedule-page .schedule-grid-wrap {
+  overflow-x: auto;
+}
+
+.tutor-schedule-page .schedule-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tutor-schedule-page .schedule-grid thead {
+  background: #fffbeb;
+  color: #80612b;
+  font-size: 11px;
+}
+
+.tutor-schedule-page .schedule-grid th,
+.tutor-schedule-page .schedule-grid td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #f1ecdf;
+}
+
+.tutor-schedule-page .schedule-grid th:first-child {
+  min-width: 110px;
+}
+
+.tutor-schedule-page .schedule-cell {
+  width: 100%;
+  min-width: 86px;
+  padding: 10px;
+  border: 1px solid #eee5d2;
+  border-radius: 8px;
+  background: #fff;
+  color: #9a8a70;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tutor-schedule-page .schedule-cell.selected {
+  border-color: #eab308;
+  background: #fef3c7;
+  color: #805b00;
+  font-weight: 800;
+}
+
+.tutor-schedule-page .schedule-cell.booked {
+  border-color: #34d399;
+  background: #ecfdf5;
+  color: #047857;
+  font-weight: 800;
+  cursor: not-allowed;
+}
+
+.tutor-schedule-page .tutor-schedule-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid #fecdd3;
+  border-radius: 10px;
+  background: #fff1f2;
+  color: #be123c;
+  font-size: 13px;
+}
+
+.tutor-schedule-page .tutor-schedule-error .btn-outline-custom {
+  width: auto;
+  padding: 7px 12px;
+}
+
+.tutor-schedule-page .tutor-schedule-success {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 13px;
+}
+
+.tutor-schedule-page .tutor-schedule-save {
+  width: auto;
+  min-width: 150px;
+  justify-self: start;
+}

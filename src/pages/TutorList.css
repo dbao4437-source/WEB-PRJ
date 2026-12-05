@@ -767,3 +767,9 @@ div.tutor-list-page .tc-tutor-grid {
     grid-template-columns: 1fr;
   }
 }
+
+.tc-tutors-v2-host ~ .student-banner,
+.tc-tutors-v2-host ~ .tutor-filter-bar,
+.tc-tutors-v2-host ~ .tutor-card-list {
+  display: none;
+}

@@ -43,6 +43,7 @@ function readStoredSession() {
   };
 }
 
+/** @type {import('react').Context<{user: {id:string,name:string,fullName?:string,email?:string,role:string,tutorId:string|null,avatar?:string}|null, token:string|null, setSession:(nextToken:string,rawUser:object)=>object|null, syncFromStorage:()=>{token:string|null,user:object|null}, logout:()=>void, updateUser:(partial:object)=>void}|null>} */
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {

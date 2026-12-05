@@ -143,10 +143,42 @@ exports.createTutor = async (req, res) => {
 };
 
 // === Added for Tutor Search & Profile (WEB-PRJ integration) ===
+const fs = require('node:fs');
+const path = require('node:path');
 const UserModel = require('../models/User');
 const tutorService = require('../services/tutorService');
 
 const isValidProfileEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || '').trim());
+const UPLOAD_AVATAR_RE = /^\/uploads\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i;
+const DEFAULT_AVATAR_RE = /^\/images\/(?!.*\.\.)[A-Za-z0-9._/-]+\.(?:jpg|jpeg|png|webp|svg)$/i;
+const isAllowedAvatarPath = (value) => value === '' || UPLOAD_AVATAR_RE.test(value) || DEFAULT_AVATAR_RE.test(value);
+
+const safeDeleteOldAvatar = async (previousAvatar, currentTutorId, currentUserId) => {
+  if (!previousAvatar || !previousAvatar.startsWith('/uploads/')) return;
+  const fileName = path.basename(previousAvatar);
+  if (previousAvatar !== `/uploads/${fileName}`) return;
+
+  const uploadsDir = path.resolve(__dirname, '..', 'uploads');
+  const classMaterialsDir = path.resolve(uploadsDir, 'class-materials');
+  const targetPath = path.resolve(uploadsDir, fileName);
+
+  if (!targetPath.startsWith(`${uploadsDir}${path.sep}`)) return;
+  if (targetPath === classMaterialsDir || targetPath.startsWith(`${classMaterialsDir}${path.sep}`)) return;
+
+  const [usedByTutor, usedByUser] = await Promise.all([
+    Tutor.exists({ _id: { $ne: currentTutorId }, avatar: previousAvatar }),
+    UserModel.exists({ _id: { $ne: currentUserId }, avatar: previousAvatar }),
+  ]);
+  if (usedByTutor || usedByUser) return;
+
+  try {
+    await fs.promises.unlink(targetPath);
+  } catch (err) {
+    if (err?.code !== 'ENOENT') {
+      console.warn(`Không thể xóa ảnh đại diện cũ (${targetPath}):`, err?.message || err);
+    }
+  }
+};
 
 exports.listTutors = async (req, res, next) => {
   try {
@@ -196,7 +228,7 @@ const mergeTutorAndUserProfile = (tutorDoc, userDoc) => {
   const education = dto.education || userObj.institution || '';
   const major = dto.major || userObj.major || '';
   const bio = dto.bio || userObj.bio || '';
-  const avatar = dto.avatar || userObj.avatar || '';
+  const avatar = String(tutorObj.avatar || userObj.avatar || '').trim();
   const phone = dto.phone || userObj.phone || '';
   const title = String(tutorObj.title || '').trim() || userObj.title || '';
   const loginEmail = userObj.email || dto.loginEmail || '';
@@ -302,7 +334,8 @@ exports.updateMyTutor = async (req, res, next) => {
     const fullName = body.fullName !== undefined || body.name !== undefined
       ? String(body.fullName ?? body.name ?? '').trim()
       : (current.fullName || current.name || user.fullName || '');
-    const avatar = body.avatar !== undefined ? String(body.avatar || '').trim() : (current.avatar || '');
+    const previousAvatar = String(current.avatar || '').trim();
+    const avatar = body.avatar !== undefined ? String(body.avatar || '').trim() : previousAvatar;
     const gender = body.gender !== undefined ? String(body.gender || '').trim() : (user.gender || '');
     const rawBirthYear = body.birthYear !== undefined ? body.birthYear : user.birthYear;
     const birthYear = rawBirthYear === null || rawBirthYear === undefined || rawBirthYear === '' ? null : Number(rawBirthYear);
@@ -327,6 +360,9 @@ exports.updateMyTutor = async (req, res, next) => {
     const errors = {};
     const maxBirthYear = new Date().getFullYear() - 16;
     if (!fullName) errors.fullName = 'Vui lòng nhập họ tên gia sư.';
+    if (!isAllowedAvatarPath(avatar)) {
+      errors.avatar = 'Đường dẫn ảnh đại diện không hợp lệ. Chỉ chấp nhận ảnh tải lên (/uploads/...) hoặc ảnh mặc định (/images/...).';
+    }
     if (!subjects.length || subjects.length > 5) errors.subjects = 'Chọn từ 1 đến 5 môn dạy.';
     if (!grades.length) errors.grades = 'Chọn ít nhất một cấp lớp.';
     if (!areas.length) errors.areas = 'Chọn ít nhất một khu vực dạy.';
@@ -388,6 +424,9 @@ exports.updateMyTutor = async (req, res, next) => {
     });
 
     await Promise.all([current.save(), user.save()]);
+    if (previousAvatar && previousAvatar !== avatar) {
+      await safeDeleteOldAvatar(previousAvatar, current._id, user._id);
+    }
     return res.json(mergeTutorAndUserProfile(current, user));
   } catch (error) {
     return next(error);
@@ -397,7 +436,7 @@ exports.updateMyTutor = async (req, res, next) => {
 exports.updateTutorProfileById = async (req, res, next) => {
   try {
     if (req.user.role === 'admin') {
-      return res.status(400).json({ message: 'Admin hãy dùng /api/admin/tutors/:id để chỉnh sửa hồ sơ.' });
+      return res.status(400).json({ message: 'Tài khoản quản trị không sử dụng chức năng tự cập nhật hồ sơ gia sư này.' });
     }
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(400).json({ message: 'Mã gia sư không hợp lệ.' });

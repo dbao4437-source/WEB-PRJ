@@ -12,6 +12,16 @@ import TutorDashboard from "./TutorDashboard";
 import AdminDashboard from "./AdminDashboard";
 import TuitionPayment from "./features/enrollments/pages/TuitionPayment";
 import "./login.css";
+import type { ReactNode } from "react";
+import { Navigate, useLocation } from "react-router-dom";
+import { CalendarDays, LayoutDashboard, LogOut, Search } from "lucide-react";
+import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
+import TutorList from "./pages/TutorList.jsx";
+import TutorProfile from "./pages/TutorProfile.jsx";
+import TutorSchedule from "./pages/TutorSchedule.jsx";
+import { avatarUrl } from "./utils/avatarUrl.js";
+import "./StudentDashboard.css";
 
 function Home() {
   const navigate = useNavigate();
@@ -237,8 +247,109 @@ function Home() {
   );
 }
 
+function PublicTutorLayout({ children }: { children: ReactNode }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const token = localStorage.getItem("token");
+  const role = user?.role || localStorage.getItem("role") || "";
+  const displayName = user?.fullName || user?.name || localStorage.getItem("userName") || "Tài khoản";
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
+  return (
+    <div className="student-dashboard">
+      <header className="student-header">
+        <Link to="/" className="student-brand" style={{ textDecoration: "none" }}>
+          <span className="student-logo-box">T</span>
+          <span>
+            <b className="student-brand-title" style={{ display: "block" }}>
+              Tutor<span>Center</span>
+            </b>
+            <small className="student-brand-subtitle">Hệ thống học tập thông minh</small>
+          </span>
+        </Link>
+
+        <nav className="student-nav-links" aria-label="Điều hướng công khai">
+          <Link className="nav-link-item" to="/">
+            <LayoutDashboard size={15} aria-hidden="true" /> Trang chủ
+          </Link>
+          <Link className={`nav-link-item${location.pathname.startsWith("/tutors") ? " active" : ""}`} to="/tutors">
+            <Search size={15} aria-hidden="true" /> Tìm kiếm gia sư
+          </Link>
+          {token && role === "tutor" && (
+            <Link className={`nav-link-item${location.pathname === "/tutor/schedule" ? " active" : ""}`} to="/tutor/schedule">
+              <CalendarDays size={15} aria-hidden="true" /> Lịch rảnh
+            </Link>
+          )}
+        </nav>
+
+        <div className="student-header-actions">
+          {token ? (
+            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              {user?.avatar ? (
+                <img
+                  src={avatarUrl(user.avatar)}
+                  alt={displayName}
+                  style={{ width: 34, height: 34, borderRadius: "50%", objectFit: "cover" }}
+                />
+              ) : null}
+              <span style={{ fontSize: 13, fontWeight: 700, color: "#713f12" }}>{displayName}</span>
+              <button type="button" className="logout-btn" onClick={handleLogout}>
+                <LogOut size={14} aria-hidden="true" /> Đăng xuất
+              </button>
+            </div>
+          ) : (
+            <div style={{ display: "flex", gap: "8px" }}>
+              <Link className="logout-btn" to="/login">
+                Đăng nhập
+              </Link>
+              <Link className="logout-btn" to="/register">
+                Đăng ký
+              </Link>
+            </div>
+          )}
+        </div>
+      </header>
+      <main className="student-container">{children}</main>
+    </div>
+  );
+}
+
+function TutorsRoute() {
+  const { user } = useAuth();
+  const activeToken = localStorage.getItem("token");
+  const role = user?.role || localStorage.getItem("role");
+  if (activeToken && role === "student") {
+    return <Navigate replace to="/?tab=tutors" />;
+  }
+  return (
+    <PublicTutorLayout>
+      <TutorList />
+    </PublicTutorLayout>
+  );
+}
+
+function TutorProfileRoute() {
+  const { user } = useAuth();
+  const activeToken = localStorage.getItem("token");
+  const role = user?.role || localStorage.getItem("role");
+  if (activeToken && role === "student") {
+    return <StudentDashboard />;
+  }
+  return (
+    <PublicTutorLayout>
+      <TutorProfile />
+    </PublicTutorLayout>
+  );
+}
+
 export default function App() {
   return (
+    <AuthProvider>
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -246,7 +357,28 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/payment/:enrollmentId" element={<TuitionPayment />} />
         <Route path="/payment/test/:enrollmentId" element={<TuitionPayment />} />
+        <Route path="/tutors" element={<TutorsRoute />} />
+        <Route path="/tutors/:id" element={<TutorProfileRoute />} />
+        <Route
+          path="/tutor/account"
+          element={
+            <ProtectedRoute roles={["tutor"]}>
+              <Navigate replace to="/?tab=profile" />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tutor/schedule"
+          element={
+            <ProtectedRoute roles={["tutor"]}>
+              <PublicTutorLayout>
+                <TutorSchedule />
+              </PublicTutorLayout>
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </Router>
+    </AuthProvider>
   );
 }

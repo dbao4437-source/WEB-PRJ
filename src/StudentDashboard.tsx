@@ -233,7 +233,6 @@ export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState(state?.studentTab === 'payments' ? 'payments' : 'overview');
   const { id: routeTutorId = '' } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
-  const showTutorDirectoryV2 = true;
   useEffect(() => {
     if (routeTutorId) {
       setActiveTab('tutors');
@@ -630,49 +629,50 @@ export default function StudentDashboard() {
           </section>
         )}
 
-        {showTutorDirectoryV2 && activeTab === 'tutors' && (
-          routeTutorId ? (
-            <TutorProfile
-              tutorIdProp={routeTutorId}
-              onBook={(tutor: any) => {
-                setBookingMessage('');
-                setBookingStartDate(getLocalDateKey(new Date()));
-                setBookingSubject(tutor.subjects?.[0] || tutor.subjectsTaught?.[0] || '');
-                const freeSlots: Array<{ day: string; shift: string }> = Array.isArray(tutor.availability) ? tutor.availability : [];
-                const dayToNum: Record<string, number> = {
-                  'Chủ Nhật': 0, 'Thứ 2': 1, 'Thứ 3': 2, 'Thứ 4': 3, 'Thứ 5': 4, 'Thứ 6': 5, 'Thứ 7': 6,
-                };
-                const shiftToTime: Record<string, string> = { 'Sáng': '08:00', 'Chiều': '14:00', 'Tối': '18:00' };
-                if (freeSlots.length > 0) {
-                  const byShift = new Map<string, number[]>();
-                  for (const slot of freeSlots) {
-                    const dayNum = dayToNum[slot.day];
-                    if (dayNum === undefined) continue;
-                    const arr = byShift.get(slot.shift) || [];
-                    if (!arr.includes(dayNum)) arr.push(dayNum);
-                    byShift.set(slot.shift, arr);
+        {activeTab === 'tutors' && (
+          <div className="tc-tutors-v2-host">
+            {routeTutorId ? (
+              <TutorProfile
+                tutorIdProp={routeTutorId}
+                onBook={(tutor: any) => {
+                  setBookingMessage('');
+                  setBookingStartDate(getLocalDateKey(new Date()));
+                  setBookingSubject(tutor.subjects?.[0] || tutor.subjectsTaught?.[0] || '');
+                  const freeSlots: Array<{ day: string; shift: string }> = Array.isArray(tutor.availability) ? tutor.availability : [];
+                  const dayToNum: Record<string, number> = {
+                    'Chủ Nhật': 0, 'Thứ 2': 1, 'Thứ 3': 2, 'Thứ 4': 3, 'Thứ 5': 4, 'Thứ 6': 5, 'Thứ 7': 6,
+                  };
+                  const shiftToTime: Record<string, string> = { 'Sáng': '08:00', 'Chiều': '14:00', 'Tối': '18:00' };
+                  if (freeSlots.length > 0) {
+                    const byShift = new Map<string, number[]>();
+                    for (const slot of freeSlots) {
+                      const dayNum = dayToNum[slot.day];
+                      if (dayNum === undefined) continue;
+                      const arr = byShift.get(slot.shift) || [];
+                      if (!arr.includes(dayNum)) arr.push(dayNum);
+                      byShift.set(slot.shift, arr);
+                    }
+                    const preferred = Array.from(byShift.entries()).find(([, d]) => d.length >= 2) || Array.from(byShift.entries())[0];
+                    if (preferred) {
+                      const [shiftName, d] = preferred;
+                      setBookingTime(shiftToTime[shiftName] || '18:00');
+                      setBookingDay(d[0]);
+                      setBookingSecondDay(d[1] ?? d[0]);
+                    }
                   }
-                  const preferred = Array.from(byShift.entries()).find(([, d]) => d.length >= 2) || Array.from(byShift.entries())[0];
-                  if (preferred) {
-                    const [shiftName, d] = preferred;
-                    setBookingTime(shiftToTime[shiftName] || '18:00');
-                    setBookingDay(d[0]);
-                    setBookingSecondDay(d[1] ?? d[0]);
-                  }
-                }
-                setBookingTutor({
-                  ...tutor,
-                  _id: tutor._id || tutor.id,
-                  pricePerSession: tutor.pricePerSession || Math.round((Number(tutor.fee || tutor.hourlyRate || 0)) * 1.5),
-                });
-              }}
-            />
-          ) : (
-            <TutorList />
-          )
+                  setBookingTutor({
+                    ...tutor,
+                    _id: tutor._id || tutor.id,
+                    pricePerSession: tutor.pricePerSession || Math.round((Number(tutor.fee || tutor.hourlyRate || 0)) * 1.5),
+                  });
+                }}
+              />
+            ) : (
+              <TutorList />
+            )}
+          </div>
         )}
 
-        {!showTutorDirectoryV2 && (<>
         {activeTab === 'tutors' && (
           <>
             <div className="student-banner">
@@ -712,7 +712,6 @@ export default function StudentDashboard() {
             </div>
           </>
         )}
-        </>)}
 
         {activeTab === 'courses' && (
 <<<<<<< HEAD

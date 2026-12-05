@@ -27,6 +27,12 @@ import {
 } from 'lucide-react';
 import NotificationCenter from './NotificationCenter';
 import './TutorDashboard.css';
+import { useSearchParams } from 'react-router-dom';
+import AvailabilityGrid from './components/AvailabilityGrid.jsx';
+import ConfirmDialog from './components/shared/ConfirmDialog.jsx';
+import TutorProfileTab from './components/TutorProfileTab';
+import type { MergedTutorProfile } from './components/TutorProfileTab';
+import { getMyTutorProfile, getTutor, updateAvailability } from './api/tutorApi.js';
 
 type LessonSession = {
   lessonDate: string;
@@ -328,6 +334,105 @@ export default function TutorDashboard() {
   const [loadError, setLoadError] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
   const [subjectsInput, setSubjectsInput] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const showTutorProfileV2 = true;
+  const [profileDirty, setProfileDirty] = useState(false);
+  const [pendingTab, setPendingTab] = useState<string | null>(null);
+  const prevTabRef = React.useRef(activeTab);
+  const [tutorProfileIdV2, setTutorProfileIdV2] = useState('');
+  const [busySlots, setBusySlots] = useState<Array<{ day: string; shift: string }>>([]);
+  const [bookedSlotsV2, setBookedSlotsV2] = useState<Array<{ day: string; shift: string; studentName?: string; subject?: string; startTime?: string }>>([]);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [savingAvailability, setSavingAvailability] = useState(false);
+  const [availabilityMessage, setAvailabilityMessage] = useState('');
+  const [availabilityError, setAvailabilityError] = useState('');
+
+  useEffect(() => {
+    const tabFromUrl = searchParams.get('tab');
+    if (tabFromUrl && ['overview', 'schedule', 'classes', 'requests', 'history', 'profile'].includes(tabFromUrl)) {
+      setActiveTab(tabFromUrl);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (prevTabRef.current === 'profile' && activeTab !== 'profile' && profileDirty) {
+      setPendingTab(activeTab);
+      setActiveTab('profile');
+      return;
+    }
+    prevTabRef.current = activeTab;
+    const expected = activeTab === 'overview' ? null : activeTab;
+    if (searchParams.get('tab') !== expected) {
+      setSearchParams(expected ? { tab: expected } : {}, { replace: true });
+    }
+  }, [activeTab, profileDirty, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setAvailabilityLoading(true);
+    getMyTutorProfile()
+      .then(async (myTutor: MergedTutorProfile) => {
+        if (cancelled) return;
+        const id = String(myTutor?._id || (myTutor as MergedTutorProfile & { id?: string })?.id || '');
+        if (!id) return;
+        setTutorProfileIdV2(id);
+        const detail = await getTutor(id);
+        if (cancelled) return;
+        setBusySlots(Array.isArray(detail?.busySlots) ? detail.busySlots : []);
+        setBookedSlotsV2(Array.isArray(detail?.bookedSlots) ? detail.bookedSlots : []);
+      })
+      .catch(() => {
+        // Keep silent if tutor profile has not been initialized yet.
+      })
+      .finally(() => {
+        if (!cancelled) setAvailabilityLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshKey]);
+
+  const handleSaveAvailability = async () => {
+    if (!tutorProfileIdV2) {
+      setAvailabilityError('Chưa xác định được hồ sơ gia sư để lưu lịch.');
+      return;
+    }
+    setSavingAvailability(true);
+    setAvailabilityMessage('');
+    setAvailabilityError('');
+    try {
+      const updated = await updateAvailability(tutorProfileIdV2, { busySlots });
+      setBusySlots(Array.isArray(updated?.busySlots) ? updated.busySlots : busySlots);
+      setBookedSlotsV2(Array.isArray(updated?.bookedSlots) ? updated.bookedSlots : bookedSlotsV2);
+      setAvailabilityMessage('Đã lưu lịch rảnh thành công.');
+    } catch (error) {
+      setAvailabilityError(error instanceof Error ? error.message : 'Không thể lưu lịch rảnh.');
+    } finally {
+      setSavingAvailability(false);
+    }
+  };
+
+  const handleProfileUpdatedV2 = (updated: MergedTutorProfile) => {
+    if (updated?._id) setTutorProfileIdV2(String(updated._id));
+    setProfile((current) => ({
+      ...current,
+      fullName: updated.fullName || current.fullName,
+      avatar: updated.avatar ?? current.avatar,
+      phone: updated.phone ?? current.phone,
+      gender: updated.gender ?? current.gender,
+      birthYear: updated.birthYear ?? current.birthYear,
+      region: updated.region ?? current.region,
+      city: updated.city ?? current.city,
+      institution: updated.education ?? current.institution,
+      major: updated.major ?? current.major,
+      title: updated.title ?? current.title,
+      bio: updated.bio ?? current.bio,
+      subjectsTaught: Array.isArray(updated.subjectsTaught) ? updated.subjectsTaught : current.subjectsTaught,
+    }));
+    if (Array.isArray(updated.subjectsTaught)) {
+      setSubjectsInput(updated.subjectsTaught.join(', '));
+    }
+  };
   const [isSaving, setIsSaving] = useState(false);
   const [isProfileSaved, setIsProfileSaved] = useState(false);
   const [profileError, setProfileError] = useState('');
@@ -1172,6 +1277,48 @@ export default function TutorDashboard() {
                   <div className="tutor-request-list">{activeEnrollments.filter((item) => !Number.isInteger(item.dayOfWeek) || !item.startTime).map((item) => renderEnrollmentCard(item))}</div>
                 </section>
               )}
+
+              <section className="tutor-section-card tutor-availability-card">
+                <header className="tutor-section-heading">
+                  <div>
+                    <span className="tutor-section-kicker">LỊCH RẢNH TRONG TUẦN</span>
+                    <h2>Cài đặt khung giờ nhận dạy</h2>
+                    <p>Đánh dấu các ca bạn đã bận. Các ô trống (—) sẽ hiển thị là lịch rảnh cho học viên.</p>
+                  </div>
+                </header>
+                <div className="tutor-availability-legend" aria-label="Chú thích trạng thái ô lịch">
+                  <span className="legend-empty">— : Đang rảnh</span>
+                  <span className="legend-free">Có lịch : Tự đánh dấu bận</span>
+                  <span className="legend-booked">Có lịch : Đã có lớp học viên</span>
+                </div>
+                {availabilityLoading ? (
+                  <p className="tutor-feedback" role="status">Đang tải lịch rảnh…</p>
+                ) : (
+                  <AvailabilityGrid
+                    className="tutor-availability-theme-blue"
+                    busySlots={busySlots}
+                    bookedSlots={bookedSlotsV2}
+                    onChange={(next) => {
+                      setBusySlots(next);
+                      setAvailabilityMessage('');
+                      setAvailabilityError('');
+                    }}
+                  />
+                )}
+                {availabilityError && <p className="tutor-feedback tutor-feedback-error" role="alert">{availabilityError}</p>}
+                {availabilityMessage && <p className="tutor-feedback tutor-feedback-success" role="status">{availabilityMessage}</p>}
+                <div className="tutor-availability-actions">
+                  <button
+                    type="button"
+                    className="tutor-save-profile"
+                    disabled={availabilityLoading || savingAvailability || !tutorProfileIdV2}
+                    onClick={handleSaveAvailability}
+                  >
+                    <Save size={16} aria-hidden="true" />
+                    {savingAvailability ? 'Đang lưu...' : 'Lưu lịch rảnh'}
+                  </button>
+                </div>
+              </section>
             </>
           )}
 
@@ -1260,6 +1407,32 @@ export default function TutorDashboard() {
             </>
           )}
 
+          {showTutorProfileV2 && !loading && !loadError && (activeTab === 'profile' || profileDirty) && (
+            <div hidden={activeTab !== 'profile'}>
+              <TutorProfileTab
+                onProfileUpdated={handleProfileUpdatedV2}
+                onDirtyChange={setProfileDirty}
+              />
+            </div>
+          )}
+
+          {pendingTab && (
+            <ConfirmDialog
+              title="Thay đổi chưa lưu"
+              message="Bạn có thay đổi chưa lưu trong hồ sơ. Rời tab và bỏ thay đổi?"
+              confirmText="Rời tab"
+              onCancel={() => setPendingTab(null)}
+              onConfirm={() => {
+                const target = pendingTab;
+                setPendingTab(null);
+                setProfileDirty(false);
+                prevTabRef.current = target;
+                setActiveTab(target);
+              }}
+            />
+          )}
+
+          {!showTutorProfileV2 && (<>
           {!loading && !loadError && activeTab === 'profile' && (
             <div className="tutor-profile-page">
               <section className="tutor-profile-summary">
@@ -1336,6 +1509,7 @@ export default function TutorDashboard() {
               </form>
             </div>
           )}
+          </>)}
 
 <<<<<<< HEAD
           {selectedScheduleLesson && (
