@@ -2151,14 +2151,20 @@
 }
 
 .admin-tutor-course-form {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(180px, 1fr) auto auto;
   align-items: end;
-  gap: 11px;
+  gap: 10px 12px;
   padding-top: 16px;
 }
 
 .admin-tutor-course-form label {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
   gap: 7px;
   color: #52657e;
   font-size: 11px;
@@ -2166,6 +2172,8 @@
 }
 
 .admin-tutor-course-form input {
+  width: 100%;
+  box-sizing: border-box;
   min-height: 40px;
   padding: 8px 11px;
   border-color: #d7e2ee;
@@ -2179,13 +2187,42 @@
   border-color: #65b4e2;
 }
 
+.admin-tutor-course-form .admin-approve-button,
+.admin-tutor-course-form .admin-refresh-button {
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-tutor-course-form .admin-approve-button {
+  grid-column: 2;
+}
+
+.admin-tutor-course-form .admin-refresh-button {
+  grid-column: 3;
+}
+
 .admin-tutor-course-help,
 .admin-tutor-course-form > p {
   grid-column: 1 / -1;
 }
 
 .admin-tutor-course-help {
-  margin: -2px 0 1px;
+  grid-row: 2;
+  margin: 0;
+}
+
+.admin-tutor-course-form > p {
+  grid-row: 3;
+  font-size: 12px;
+  line-height: 1.45;
 }
 
 @media (max-width: 900px) {
@@ -2261,12 +2298,39 @@
   }
 
   .admin-tutor-course-form {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
 
   .admin-tutor-course-form label {
     grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .admin-tutor-course-help {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .admin-tutor-course-form .admin-approve-button,
+  .admin-tutor-course-form .admin-refresh-button {
+    grid-row: 3;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  .admin-tutor-course-form .admin-approve-button {
+    grid-column: 1;
+  }
+
+  .admin-tutor-course-form .admin-refresh-button {
+    grid-column: 2;
+  }
+
+  .admin-tutor-course-form > p {
+    grid-column: 1 / -1;
+    grid-row: 4;
   }
 }
 

@@ -1755,8 +1755,20 @@ html[data-theme="dark"] .admin-tutor-actions .admin-status {
   border-color: rgba(52, 211, 153, 0.35);
 }
 
+html[data-theme="dark"] .admin-tutor-course-form {
+  border-top-color: var(--border);
+}
+
 html[data-theme="dark"] .admin-tutor-course-form label {
   color: var(--text-secondary);
+}
+
+html[data-theme="dark"] .admin-tutor-course-help {
+  color: var(--text-muted);
+}
+
+html[data-theme="dark"] .admin-tutor-course-form > p {
+  color: #fda4af;
 }
 
 html[data-theme="dark"] .admin-meeting-link-form input,
