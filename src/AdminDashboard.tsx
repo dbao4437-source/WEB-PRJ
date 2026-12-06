@@ -85,6 +85,7 @@ export type AdminTutor = {
   reviewCount: number;
   classCount: number;
   pendingCount: number;
+  hourlyRate: number;
   pricePerSession: number;
 };
 export type AdminAlert = {
@@ -514,7 +515,7 @@ export default function AdminDashboard() {
   };
 
   const stats = data?.stats;
-  const saveTutorCourseSettings = async (id: string, settings: Pick<AdminTutor, "pricePerSession">) => {
+  const saveTutorCourseSettings = async (id: string, settings: Pick<AdminTutor, "hourlyRate">) => {
     const response = await fetch(`https://web-prj-2eg8.onrender.com/api/auth/admin/tutors/${id}/course-settings`, {
       method: "PUT",
       headers: {
@@ -525,9 +526,15 @@ export default function AdminDashboard() {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || "Không thể lưu học phí.");
+    const savedHourlyRate = Number(result.data?.hourlyRate ?? settings.hourlyRate);
+    const savedPricePerSession = Number(
+      result.data?.pricePerSession ?? Math.round((savedHourlyRate * 90) / 60),
+    );
     setData((current) => current && ({
       ...current,
-      tutors: current.tutors.map((tutor) => tutor._id === id ? { ...tutor, ...settings } : tutor),
+      tutors: current.tutors.map((tutor) => tutor._id === id
+        ? { ...tutor, hourlyRate: savedHourlyRate, pricePerSession: savedPricePerSession }
+        : tutor),
     }));
   };
 

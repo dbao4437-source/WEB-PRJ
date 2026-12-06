@@ -160,16 +160,25 @@ export function TutorPanel({
   tutors: AdminTutor[];
   savingId: string;
   onToggle: (user: AdminUser) => void;
-  onSaveCourse: (id: string, settings: Pick<AdminTutor, "pricePerSession">) => Promise<void>;
+  onSaveCourse: (id: string, settings: Pick<AdminTutor, "hourlyRate">) => Promise<void>;
 }) {
   const [editingId, setEditingId] = useState("");
   const [price, setPrice] = useState("");
   const [savingCourse, setSavingCourse] = useState(false);
   const [courseError, setCourseError] = useState("");
 
+  const getTutorHourlyRate = (tutor: AdminTutor) => (
+    tutor.hourlyRate > 0
+      ? tutor.hourlyRate
+      : tutor.pricePerSession > 0
+        ? Math.round((tutor.pricePerSession * 60) / 90)
+        : 0
+  );
+
   const editCourse = (tutor: AdminTutor) => {
+    const currentHourly = getTutorHourlyRate(tutor);
     setEditingId(tutor._id);
-    setPrice(tutor.pricePerSession ? String(tutor.pricePerSession) : "");
+    setPrice(currentHourly ? String(currentHourly) : "");
     setCourseError("");
   };
 
@@ -178,7 +187,7 @@ export function TutorPanel({
     setSavingCourse(true);
     setCourseError("");
     try {
-      await onSaveCourse(tutorId, { pricePerSession: Number(price) });
+      await onSaveCourse(tutorId, { hourlyRate: Number(price) });
       setEditingId("");
     } catch (error) {
       setCourseError(error instanceof Error ? error.message : "Không thể lưu học phí.");
@@ -213,8 +222,8 @@ export function TutorPanel({
                   {tutor.email} · {tutor.phone || "Chưa có số điện thoại"}
                 </small>
                 <small>
-                  {tutor.pricePerSession > 0
-                    ? `${tutor.pricePerSession.toLocaleString("vi-VN")} ₫/buổi`
+                  {getTutorHourlyRate(tutor) > 0
+                    ? `${getTutorHourlyRate(tutor).toLocaleString("vi-VN")} đ/giờ`
                     : "Chưa thiết lập học phí"}
                 </small>
                 <div className="admin-tutor-subjects">
@@ -263,12 +272,12 @@ export function TutorPanel({
               </div>
               {editingId === tutor._id && (
                 <form className="admin-tutor-course-form" onSubmit={(event) => void saveCourse(event, tutor._id)}>
-                  <label>Học phí một buổi (VND)
+                  <label>Học phí mỗi giờ (VND)
                     <input type="number" min={1} step={1} required disabled={savingCourse}
                       value={price} onChange={(event) => setPrice(event.target.value)} />
                   </label>
                   <small className="admin-tutor-course-help">
-                    Chỉ cần thiết lập học phí mỗi buổi. Số buổi sẽ tự tính theo lịch học và ngày kết thúc học viên chọn.
+                    Nhập học phí mỗi giờ (đ/giờ). Học phí mỗi buổi 90 phút và tổng khóa học sẽ tự quy đổi theo lịch học viên chọn.
                   </small>
                   <button className="admin-approve-button" disabled={savingCourse}>
                     {savingCourse ? "Đang lưu…" : "Lưu cấu hình"}

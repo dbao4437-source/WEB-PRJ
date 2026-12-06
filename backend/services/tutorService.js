@@ -40,7 +40,19 @@ function tutorDTO(document, { includePrivate = false } = {}) {
   const subjects = tutor.subjects?.length ? tutor.subjects : (tutor.subjectsTaught || []);
   const levels = tutor.grades || [];
   const format = tutor.teachingFormat || tutor.teachingForm || tutor['teaching form'] || 'Cả hai';
-  const fee = Number(tutor.hourlyRate ?? tutor.price ?? tutor.pricePer25Min ?? 0) || 0;
+  const rawHourly = Number(tutor.hourlyRate || 0);
+  const rawPrice = Number(tutor.price || 0);
+  const rawSession = Number(tutor.pricePerSession || 0);
+  const raw25Min = Number(tutor.pricePer25Min || 0);
+  const fee = rawHourly > 0
+    ? Math.round(rawHourly)
+    : rawPrice > 0
+      ? Math.round(rawPrice)
+      : rawSession > 0
+        ? Math.round((rawSession * 60) / 90)
+        : raw25Min > 0
+          ? Math.round((raw25Min * 60) / 25)
+          : 0;
   const dto = {
     id: String(tutor._id || tutor.id),
     _id: String(tutor._id || tutor.id),

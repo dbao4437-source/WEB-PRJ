@@ -28,6 +28,26 @@ const resolveSessionFee = (tutor, owner, durationMinutes = 90) => {
   return 0;
 };
 
+const resolveHourlyRate = (tutor, owner) => {
+  const explicitHourly = Number(tutor?.hourlyRate || owner?.hourlyRate || 0);
+  if (Number.isFinite(explicitHourly) && explicitHourly > 0) {
+    return Math.round(explicitHourly);
+  }
+  const fallbackPrice = Number(tutor?.price || 0);
+  if (Number.isFinite(fallbackPrice) && fallbackPrice > 0) {
+    return Math.round(fallbackPrice);
+  }
+  const explicitSession = Number(tutor?.pricePerSession || owner?.pricePerSession || 0);
+  if (Number.isFinite(explicitSession) && explicitSession > 0) {
+    return Math.round((explicitSession * 60) / 90);
+  }
+  const rate25Min = Number(tutor?.pricePer25Min || owner?.pricePer25Min || 0);
+  if (Number.isFinite(rate25Min) && rate25Min > 0) {
+    return Math.round((rate25Min * 60) / 25);
+  }
+  return 0;
+};
+
 const recordAdminActivity = async ({ actorId, action, targetType, targetId, targetLabel, details }) => {
   try {
     const actor = await User.findById(actorId).select('fullName').lean();
@@ -111,6 +131,7 @@ exports.getAdminDashboard = async (_req, res) => {
         institution: tutor.institution || '', major: tutor.major || '', rating: tutor.rating || 0,
         reviewCount: tutor.reviewCount || 0, classCount: tutorClasses.filter((item) => item.status === 'active').length,
         pendingCount: tutorClasses.filter((item) => item.status === 'pending').length,
+        hourlyRate: resolveHourlyRate(profile, tutor),
         pricePerSession: resolveSessionFee(profile, tutor),
       };
     });
@@ -494,28 +515,50 @@ exports.resolveTutorIdentityIds = resolveTutorIdentityIds;
 exports.updateTutorCourseSettings = async (req, res) => {
   try {
     const { id } = req.params;
-    const { pricePerSession } = req.body || {};
+    const { hourlyRate, pricePerSession } = req.body || {};
     if (!mongoose.isObjectIdOrHexString(id)) {
       return res.status(400).json({ message: 'Mã gia sư không hợp lệ.' });
     }
-    if (!Number.isSafeInteger(pricePerSession) || pricePerSession <= 0) {
-      return res.status(400).json({ message: 'Nhập học phí một buổi là số nguyên dương.' });
+
+    let nextHourlyRate;
+    let nextPricePerSession;
+    let auditDetail;
+    if (hourlyRate !== undefined) {
+      if (!Number.isSafeInteger(hourlyRate) || hourlyRate <= 0) {
+        return res.status(400).json({ message: 'Nhập học phí mỗi giờ là số nguyên dương.' });
+      }
+      nextHourlyRate = hourlyRate;
+      nextPricePerSession = Math.round((hourlyRate * 90) / 60);
+      auditDetail = `Đã cập nhật học phí: ${nextHourlyRate.toLocaleString('vi-VN')} đ/giờ (${nextPricePerSession.toLocaleString('vi-VN')} ₫/buổi)`;
+    } else {
+      if (!Number.isSafeInteger(pricePerSession) || pricePerSession <= 0) {
+        return res.status(400).json({ message: 'Nhập học phí một buổi là số nguyên dương.' });
+      }
+      nextPricePerSession = pricePerSession;
+      nextHourlyRate = Math.round((pricePerSession * 60) / 90);
+      auditDetail = `Đã cập nhật học phí: ${nextPricePerSession.toLocaleString('vi-VN')} ₫/buổi`;
     }
 
     const user = await User.findOne({ _id: id, role: 'tutor' });
     if (!user) return res.status(404).json({ message: 'Không tìm thấy tài khoản gia sư.' });
     const tutor = await ensureTutorProfile(user);
-    tutor.set({ pricePerSession });
-    await tutor.save();
+    tutor.set({
+      hourlyRate: nextHourlyRate,
+      price: nextHourlyRate,
+      pricePerSession: nextPricePerSession,
+    });
+    user.hourlyRate = nextHourlyRate;
+    user.pricePerSession = nextPricePerSession;
+    await Promise.all([tutor.save(), user.save()]);
     await recordAdminActivity({
       actorId: req.user.id,
       action: 'tutor_course_settings_updated',
       targetType: 'user',
       targetId: user._id,
       targetLabel: user.fullName,
-      details: `Đã cập nhật học phí: ${pricePerSession.toLocaleString('vi-VN')} ₫/buổi`,
+      details: auditDetail,
     });
-    res.json({ success: true, data: { pricePerSession } });
+    res.json({ success: true, data: { hourlyRate: nextHourlyRate, pricePerSession: nextPricePerSession } });
   } catch (error) {
     console.error('Không thể lưu cấu hình khóa học:', error.message);
     res.status(500).json({ message: 'Không thể lưu học phí của gia sư.' });
